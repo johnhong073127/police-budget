@@ -44,8 +44,15 @@ button:disabled{opacity:.5;cursor:default}
 @keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.012) translateY(-1px)}}
 @keyframes talk{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px) rotate(-1deg)}}
 @keyframes blink{50%{opacity:.15}}
-.hud{position:absolute;z-index:5;background:rgba(9,14,34,.78);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:7px 11px;font-size:12px;line-height:1.55}
-.hud.tl{left:10px;top:10px}.hud.tr{right:10px;top:10px;text-align:right}
+.stwrap{position:relative}
+.hudrow{position:absolute;left:10px;right:10px;top:10px;z-index:7;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
+.hud{background:rgba(9,14,34,.78);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:7px 11px;font-size:12px;line-height:1.55}
+.hud.tr{text-align:right}
+.fixtag{font-size:10px;padding:1px 6px;border-radius:6px;background:#3a4a85;color:#dfe6ff;margin-left:4px}
+.syncdot{font-size:12px;color:var(--muted);white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+a{color:var(--gold)}
+#syQR img{margin-top:8px;border-radius:8px;background:#fff;padding:6px;max-width:220px}
 .hud b{font-size:15px}
 .grade{font-size:28px;font-weight:900;line-height:1}
 .bubble{position:absolute;z-index:9;transform:translate(-50%,-100%);background:#fff;color:#14224a;font-size:13px;font-weight:700;padding:8px 12px;border-radius:12px;max-width:min(320px,80%);width:max-content;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:0;transition:opacity .3s;pointer-events:none}
@@ -188,7 +195,9 @@ dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(2px)}
 #installBtn{display:none}
 @media (max-width:820px){
   .stats{grid-template-columns:repeat(2,1fr)}.jails,.grid2,.roster{grid-template-columns:1fr}.row4{grid-template-columns:1fr 1fr}
-  .station{aspect-ratio:16/10}.cop .nm{font-size:9px}.hud{font-size:11px}.gLeft{font-size:24px}
+  .station{aspect-ratio:16/10}.cop .nm{font-size:9px}.gLeft{font-size:24px}
+  .hudrow{position:static;margin-bottom:8px}.hud{flex:1;font-size:11px}.grade{font-size:22px}
+  header h1 small{display:none}
   .bars{background:repeating-linear-gradient(90deg,transparent 0,transparent 30px,#16191f 30px,#5d6570 32px,#c9d1db 33px,#7d8590 35px,#2a2e35 37px,transparent 37px)}
   .pri .tag{font-size:9px;padding:1px 5px}
 }
@@ -200,16 +209,21 @@ dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(2px)}
     <img src="icons/icon-96.png" alt="">
     <h1>小小派出所 · 存款监狱<small>每一笔钱都是犯人 —— 警队盘查、分类、记账，所长批准才释放</small></h1>
     <span class="sp"></span>
+    <span class="syncdot" id="syncDot"></span>
     <button class="gold" id="installBtn">📲 安装 App</button>
     <button class="ghost" id="sndBtn" title="警报声音">🔊</button>
   </header>
 
-  <div class="station" id="station">
+  <div class="stwrap">
+  <div class="hudrow">
     <div class="hud tl"><b id="hA">⛓ 待审 0 名</b><div id="hB"></div><div id="hG" class="goldc"></div></div>
     <div class="hud tr"><div class="muted">本月治安评分</div><div class="grade" id="hGrade">—</div><div id="hGradeTxt"></div><div id="hRate" class="muted"></div></div>
+  </div>
+  <div class="station" id="station">
     <div class="sirenbar">🚨 预算超支警报 🚨</div>
     <div id="cops"></div>
     <div class="bubble" id="bubble"></div>
+  </div>
   </div>
 
   <div class="card goal">
@@ -284,6 +298,20 @@ dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(2px)}
     </div>
 
     <div class="card pad">
+      <h3>📌 每月固定开销 <span>每月自动登记，不用重复记</span></h3>
+      <div class="row2"><div><label>名称</label><input id="xName" maxlength="20" placeholder="例如：房租、手机费、保险"></div><div><label>每月金额</label><input id="xAmt" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div></div>
+      <div class="row4">
+        <div><label>货币</label><select id="xCur"><option value="MYR">🟦 马币</option><option value="SGD">🟧 新币</option></select></div>
+        <div><label>类别</label><select id="xCat"></select></div>
+        <div><label>每月几号</label><input id="xDay" type="number" min="1" max="31" value="1" inputmode="numeric"></div>
+        <div><label>监狱</label><select id="xNeed"><option value="need">✅ 必要</option><option value="want">❌ 不必要</option></select></div>
+      </div>
+      <button class="gold" id="xAdd" style="width:100%;margin-top:10px">➕ 加入固定开销</button>
+      <div class="list" id="fixList" style="margin-top:8px;max-height:260px"></div>
+      <div class="muted" id="fixSum" style="margin-top:6px"></div>
+    </div>
+
+    <div class="card pad">
       <h3>👮 警员值班表 <span>点警员听汇报</span></h3>
       <div class="roster" id="roster"></div>
     </div>
@@ -301,6 +329,31 @@ dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(2px)}
       <h3>📊 年度走势 <span><span class="chip" style="background:#33c27f"></span> 收入　<span class="chip" style="background:#ef4b56"></span> 开销</span></h3>
       <div class="trend" id="trend"></div>
       <div class="muted" style="margin-top:8px" id="yearSum"></div>
+    </div>
+
+    <div class="card pad">
+      <h3>🔄 电脑 ⇄ 手机同步 <span id="syncState">未开启</span></h3>
+      <div id="syncOff">
+        <div class="muted" style="line-height:1.7"><b style="color:#fff">第一步 · 在电脑上开启</b><br>① <a href="https://github.com/settings/tokens/new?scopes=gist&description=police-budget-sync" target="_blank" rel="noopener">点这里建一个 GitHub 令牌</a>（只勾 <b>gist</b>，Expiration 选 No expiration，按 Generate token）<br>② 把令牌贴到下面，再自己设一个同步密码</div>
+        <label>GitHub 令牌</label><input id="syTok" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_…">
+        <label>同步密码（账本先用它加密，才会上传）</label><input id="syPass" type="password" autocomplete="new-password">
+        <button class="gold" id="syCreate" style="width:100%;margin-top:10px">🔐 开启同步</button>
+        <hr>
+        <div class="muted"><b style="color:#fff">第二步 · 在手机上连接</b><br>把电脑上显示的「同步码」贴到这里</div>
+        <input id="syCode" autocomplete="off" spellcheck="false" placeholder="PCS1.…" style="margin-top:6px">
+        <button id="syJoin" style="width:100%;margin-top:8px">📲 连接同步</button>
+      </div>
+      <div id="syncOn" hidden>
+        <div id="syncInfo" style="font-size:13px;line-height:1.7"></div>
+        <div class="tools"><button id="syNow">🔄 立即同步</button><button class="ghost" id="syShow">🔑 显示同步码</button><button class="danger" id="syOff">关闭同步</button></div>
+        <div id="syCodeBox" hidden style="margin-top:10px">
+          <div class="muted">在手机 App 里粘贴这个同步码（或用手机相机扫二维码再复制）：</div>
+          <textarea id="syCodeTxt" rows="3" readonly style="margin-top:6px"></textarea>
+          <div class="tools" style="margin-top:6px"><button class="ghost" id="syCopy">📋 复制</button></div>
+          <div id="syQR"></div>
+          <div class="muted" style="color:#ffb35c">⚠ 同步码就是钥匙，只给自己的设备，不要发给别人。</div>
+        </div>
+      </div>
     </div>
 
     <div class="card pad wide">
@@ -367,7 +420,9 @@ const OFF=[
  {k:'depc',name:'存款书记',img:'o_depc',x:63,job:'登记每笔存款'},
  {k:'vault',name:'金库守卫',img:'o_vault',x:90,job:'看守金库、盯存款目标'}];
 
-const DEF=()=>({v:3,base:'MYR',rate:3.3,budget:{SGD:0,MYR:0},want:{SGD:0,MYR:0},needCats:[...DEFAULT_NEED],sound:true,seq:1,rules:[],entries:[],goalName:'',goalAmt:0,goalStart:'',rateAuto:true,rateAt:0,rateSrc:''});
+const DEF=()=>({v:3,base:'MYR',rate:3.3,budget:{SGD:0,MYR:0},want:{SGD:0,MYR:0},needCats:[...DEFAULT_NEED],sound:true,seq:1,rules:[],entries:[],goalName:'',goalAmt:0,goalStart:'',rateAuto:true,rateAt:0,rateSrc:'',fixed:[],fixedDone:{},del:{},fu:{}});
+// 需要在设备间同步的设置字段（汇率、声音每台设备各自保存）
+const SYNCF=['base','budget','want','needCats','rules','goalName','goalAmt','goalStart','fixed'];
 let S=load();
 function load(){
   let d;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -375,12 +430,23 @@ function load(){
   const s=Object.assign(DEF(),d);
   if(typeof s.budget!=='object')s.budget={SGD:0,MYR:s.budget||0};
   if(!s.want)s.want={SGD:0,MYR:0};if(!Array.isArray(s.needCats))s.needCats=[...DEFAULT_NEED];
+  ['fixedDone','del','fu'].forEach(k=>{if(!s[k]||typeof s[k]!=='object')s[k]={}});if(!Array.isArray(s.fixed))s.fixed=[];
   s.entries.forEach(e=>{if(!e.cur)e.cur=s.base;if(e.approved===undefined)e.approved=true;if(e.desc===undefined)e.desc='';if(!e.src)e.src='manual';if(!e.why)e.why='手动选择';
     if(e.type==='expense'&&!e.need)e.need=s.needCats.includes(e.cat)?'need':'want'});
   s.seq=Math.max(s.seq||1,...s.entries.map(e=>(e.id%1e6)+1),1);
   return s}
-function save(){localStorage.setItem(KEY,JSON.stringify(S))}
-const newId=()=>S.seq++;
+// 变更追踪：每笔记录带修改时间 u，删除留下墓碑 del，设置字段各自带时间 fu —— 同步时按时间合并
+let SNAP=new Map(),FSNAP={};
+const entKey=e=>{const{u,...r}=e;return JSON.stringify(r)};
+function snap(){SNAP=new Map(S.entries.map(e=>[e.id,entKey(e)]));FSNAP={};SYNCF.forEach(f=>FSNAP[f]=JSON.stringify(S[f]))}
+function save(){
+  const now=Date.now(),ids=new Set();
+  for(const e of S.entries){ids.add(e.id);if(SNAP.get(e.id)!==entKey(e))e.u=now}
+  for(const id of SNAP.keys())if(!ids.has(id))S.del[id]=now;
+  SYNCF.forEach(f=>{if(JSON.stringify(S[f])!==FSNAP[f])S.fu[f]=now});
+  localStorage.setItem(KEY,JSON.stringify(S));snap();if(typeof queueSync==='function')queueSync()}
+snap();
+const newId=()=>Date.now()*1000+Math.floor(Math.random()*1000);
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
 let view=today().slice(0,7),ftype='expense',fcur='MYR';
@@ -433,7 +499,7 @@ $('cops').innerHTML=OFF.map(o=>`<div class="cop" data-k="${o.k}" style="left:${o
 const bubble=$('bubble');let bubbleT;
 function speak(txt,k='acct',ms=3200){
   const o=OFF.find(x=>x.k===k)||OFF[2];const el=document.querySelector(`.cop[data-k="${k}"]`);
-  bubble.style.left=Math.max(14,Math.min(86,o.x))+'%';bubble.style.top='24%';bubble.textContent=txt;bubble.style.opacity=1;
+  bubble.style.left=(innerWidth<820?50:Math.max(18,Math.min(82,o.x)))+'%';bubble.style.top='24%';bubble.textContent=txt;bubble.style.opacity=1;
   document.querySelectorAll('.cop.talk').forEach(c=>c.classList.remove('talk'));if(el){void el.offsetWidth;el.classList.add('talk')}
   clearTimeout(bubbleT);bubbleT=setTimeout(()=>bubble.style.opacity=0,ms)}
 let AC;function sirenSound(){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';g.gain.value=.03;o.connect(g);g.connect(AC.destination);const n=AC.currentTime;for(let i=0;i<4;i++){o.frequency.setValueAtTime(900,n+i*.42);o.frequency.linearRampToValueAtTime(560,n+i*.42+.4)}o.start(n);o.stop(n+1.7)}catch(_){}}
@@ -529,7 +595,9 @@ function officerLine(k){
     case'vault':{const g=goalInfo();return g?`「${S.goalName||'目标'}」还差 ${fmtB(Math.max(0,g.left))}（${Math.round(g.pct)}%）。累计金库 ${fmtB(totalSaved())}。`:`累计金库 ${fmtB(totalSaved())}。在设置里定个存款目标，我帮你盯着！`}}}
 
 function render(){
+  if(ensureFixed())save();
   BYID=new Map(S.entries.map(e=>[e.id,e]));
+  renderFixed();setSyncUI(syncBusy?'busy':'ok');
   const[y,mo]=view.split('-').map(Number);$('monthLbl').textContent=`${y}年${mo}月`;
   const m=monthSum(view);
   $('sInc').textContent=fmtB(m.inc);$('sExp').textContent=fmtB(m.exp);$('sNet').textContent=fmtB(m.net);$('sNet').className='v '+(m.net<0?'exp':'goldc');
@@ -597,7 +665,7 @@ function openPrisoner(id){
     <div><b>罪名</b><span>${inc?'💰 存款 / 收入':'🚨 开销 / 花费'}</span></div>
     <div><b>日期</b><span>${e.date}</span></div>
     <div><b>银行说明</b><span>${esc(e.desc||'—')}</span></div>
-    <div><b>来源</b><span>${e.src==='import'?'🏦 银行账单导入':'✍ 手动登记'}</span></div></div>
+    <div><b>来源</b><span>${e.src==='import'?'🏦 银行账单导入':e.src==='fixed'?'📌 每月固定开销（自动登记）':'✍ 手动登记'}</span></div></div>
   ${inc?'':`<label>🏛 关在哪个监狱（分错了就点另一个）</label><div class="jpick">${JAILS.map(j=>`<button type="button" data-j="${j.k}" class="${jailOf(e)===j.k?'on':''}">${jailTitle(j)}</button>`).join('')}</div>`}
   <label>类别（🕵 调查员依据：${esc(e.why||'—')}）</label><select id="dCat">${catOptions(e.type,e.cat)}</select>
   <div id="dLearn" hidden><label><input type="checkbox" id="dLearnOn" checked style="width:auto"> 🕵 教调查员：说明含有</label><input id="dKw" value="${esc(kw)}"><span class="muted">的都归为这个类别</span></div>
@@ -672,7 +740,7 @@ function startImport(text){
 function readMap(){return{date:+$('mDate').value,desc:[...$('mDesc').selectedOptions].map(o=>+o.value),mode:$('mMode').value,debit:+$('mDebit').value,credit:+$('mCredit').value,amt:+$('mAmt').value,posExp:$('mPosExp').checked}}
 function buildCandidates(){
   const mp=readMap(),cur=$('impCur').value,df=$('impDF').value,out=[];let bad=0;
-  const keys=new Set(S.entries.map(e=>[e.date,e.type,e.amount,e.cur,e.desc].join('|')));
+  const keys=new Set(S.entries.map(e=>[e.date,e.type,e.amount,e.cur,e.desc].join('|'))),usedFix=new Set();
   for(const r of IMP.data){
     const date=parseDate(r[mp.date],df);if(!date){bad++;continue}
     const desc=mp.desc.map(i=>r[i]).filter(Boolean).join(' ').replace(/\s+/g,' ').trim();let type,amount;
@@ -680,14 +748,16 @@ function buildCandidates(){
     else{const a=parseAmt(r[mp.amt]);if(a&&!isNaN(a)){const isExp=mp.posExp?a>0:a<0;type=isExp?'expense':'income';amount=Math.abs(a)}}
     if(!type||!(amount>0)){bad++;continue}
     amount=Math.round(amount*100)/100;const cl=classify(desc,type);
-    const k=[date,type,amount,cur,desc].join('|'),dup=keys.has(k);keys.add(k);
+    const k=[date,type,amount,cur,desc].join('|');let dup=keys.has(k)?'重复':'';keys.add(k);
+    // 已由「每月固定开销」自动登记的同月同额开销，不再重复入狱
+    if(!dup&&type==='expense'){const fx=S.entries.find(e=>e.src==='fixed'&&e.cur===cur&&e.date.slice(0,7)===date.slice(0,7)&&Math.abs(e.amount-amount)<0.01&&!usedFix.has(e.id));if(fx){usedFix.add(fx.id);dup='📌 固定开销「'+fx.note+'」已登记'}}
     out.push({date,type,amount,cur,desc,cat:cl.cat,why:cl.why,dup,need:type==='expense'?needOf(cl.cat):undefined})}
   return{out,bad}}
 function buildPreview(){
   $('mSplitBox').hidden=$('mMode').value!=='split';$('mSignBox').hidden=$('mMode').value==='split';
   const{out,bad}=buildCandidates(),ok=out.filter(x=>!x.dup),ne=ok.filter(x=>x.type==='expense').length,unk=ok.filter(x=>x.why.startsWith('未识别')).length;
   $('impPrev').innerHTML=`<div class="muted" style="margin-top:10px">🕵 调查员报告：可入狱 <b style="color:#fff">${ok.length}</b> 名（开销 ${ne} · 存款 ${ok.length-ne}）${out.length-ok.length?`，重复跳过 ${out.length-ok.length}`:''}${bad?`，无法识别 ${bad} 行`:''}${unk?`，${unk} 笔类别不明`:''}</div>
-  <table class="prev"><tr><th>日期</th><th>类型</th><th>金额</th><th>说明</th><th>调查员判定</th></tr>${out.slice(0,12).map(x=>`<tr style="${x.dup?'opacity:.4':''}"><td>${x.date}</td><td>${x.type==='income'?'<span class=inc>存入</span>':'<span class=exp>开销</span>'}</td><td>${fmtC(x.amount,x.cur)}</td><td class="ds">${esc(x.desc)}</td><td>${icon(x.type,x.cat)} ${esc(x.cat)}${x.type==='expense'?(x.need==='need'?' · 必要':' · 不必要'):''}${x.dup?'（重复）':''}</td></tr>`).join('')}</table>${out.length>12?`<div class="muted">…还有 ${out.length-12} 行</div>`:''}`;
+  <table class="prev"><tr><th>日期</th><th>类型</th><th>金额</th><th>说明</th><th>调查员判定</th></tr>${out.slice(0,12).map(x=>`<tr style="${x.dup?'opacity:.4':''}"><td>${x.date}</td><td>${x.type==='income'?'<span class=inc>存入</span>':'<span class=exp>开销</span>'}</td><td>${fmtC(x.amount,x.cur)}</td><td class="ds">${esc(x.desc)}</td><td>${icon(x.type,x.cat)} ${esc(x.cat)}${x.type==='expense'?(x.need==='need'?' · 必要':' · 不必要'):''}${x.dup?`（${esc(x.dup)}，跳过）`:''}</td></tr>`).join('')}</table>${out.length>12?`<div class="muted">…还有 ${out.length-12} 行</div>`:''}`;
   $('impGo').textContent=`🚔 押送 ${ok.length} 名犯人入狱`;$('impGo').disabled=!ok.length}
 $('impParse').onclick=()=>{const t=$('impText').value.trim();if(!t){$('impMsg').textContent='请先选择 CSV、上传截图或粘贴交易记录。';return}$('impMsg').textContent='';startImport(t)};
 $('impFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('impText').value=r.result;startImport(r.result)};r.readAsText(f)};
@@ -753,6 +823,134 @@ async function ocrFiles(files){
   finally{if(worker)worker.terminate()}}
 $('impImg').onchange=async ev=>{const files=[...ev.target.files];if(files.length)await ocrFiles(files);ev.target.value=''};
 
+/* ======================= 每月固定开销 ======================= */
+// 每个固定项目从加入的月份起，每月自动登记一笔（已批准），ID 由项目+月份决定，两台设备不会重复生成
+const fixedEntryId=(f,k)=>{const[y,m]=k.split('-').map(Number);return f.id+(y*12+m-24000)};
+function ensureFixed(){
+  let changed=false;const now=today().slice(0,7);
+  for(const f of S.fixed){
+    let[y,m]=f.start.split('-').map(Number);
+    for(let guard=0;guard<600;guard++){
+      const k=`${y}-${pad(m)}`;if(k>now)break;
+      const key=f.id+'|'+k;
+      if(!S.fixedDone[key]){S.fixedDone[key]=1;changed=true;
+        const id=fixedEntryId(f,k),d=Math.min(f.day,new Date(y,m,0).getDate());
+        if(!byIdAny(id)&&!S.del[id])S.entries.push({id,type:'expense',cat:f.cat,amount:f.amount,cur:f.cur,date:`${k}-${pad(d)}`,note:f.name,desc:f.name,approved:true,src:'fixed',fixedId:f.id,why:'📌 每月固定开销',need:f.need,needBy:'所长指定'})}
+      m++;if(m>12){m=1;y++}}}
+  return changed}
+const byIdAny=id=>S.entries.some(e=>e.id===id);
+function renderFixed(){
+  const k=view;
+  $('fixList').innerHTML=S.fixed.length?S.fixed.map(f=>{const e=S.entries.find(x=>x.id===fixedEntryId(f,k));
+    const st=k<f.start?'<span class="muted">未开始</span>':e?'<span class="inc">✔ 本月已登记</span>':'<span class="muted">本月已删除</span>';
+    return`<div class="item" style="grid-template-columns:12px 1fr auto auto;cursor:default"><span class="chip ${f.cur}"></span><div><div>${icon('expense',f.cat)} ${esc(f.name)} <span class="tg ${f.need}" style="font-size:10px;padding:1px 5px;border-radius:6px">${f.need==='want'?'不必要':'必要'}</span></div><div class="n">每月 ${f.day} 号 · ${esc(f.cat)} · ${st}</div></div><div class="a exp">${fmtC(f.amount,f.cur)}</div><button class="ghost" data-fx="${f.id}" title="停止这项固定开销">✕</button></div>`}).join('')
+    :'<div class="muted" style="text-align:center;padding:14px">还没有固定开销。把房租、水电、手机费、保险、贷款等每月都要付的加进来，以后每月自动登记。</div>';
+  const t={SGD:0,MYR:0};S.fixed.forEach(f=>t[f.cur]+=f.amount);
+  $('fixSum').innerHTML=S.fixed.length?`每月固定合计：<span class="chip SGD"></span> ${fmtC(t.SGD,'SGD')}　<span class="chip MYR"></span> ${fmtC(t.MYR,'MYR')}　≈ ${fmtB(toBase(t.SGD,'SGD')+toBase(t.MYR,'MYR'))}`:''}
+$('xCat').innerHTML=catOptions('expense','住房');
+$('xCat').onchange=()=>{$('xNeed').value=needOf($('xCat').value)};
+$('xAdd').onclick=()=>{
+  const name=$('xName').value.trim(),amount=Math.round(parseFloat($('xAmt').value)*100)/100,day=Math.min(31,Math.max(1,parseInt($('xDay').value)||1));
+  if(!name){speak('请填写固定开销的名称','expc');return}if(!(amount>0)){speak('金额要大于 0 哦！','expc');return}
+  const f={id:newId(),name,amount,cur:$('xCur').value,cat:$('xCat').value,day,need:$('xNeed').value,start:today().slice(0,7)};
+  S.fixed.push(f);ensureFixed();save();render();$('xName').value='';$('xAmt').value='';
+  speak(`📌 已加入：${name} 每月 ${fmtC(amount,f.cur)}，本月已自动登记`,'expc',3500)};
+$('fixList').onclick=ev=>{const b=ev.target.closest('[data-fx]');if(!b)return;const f=S.fixed.find(x=>x.id===+b.dataset.fx);if(!f)return;
+  if(confirm(`停止「${f.name}」这项固定开销？\n以后不再自动登记，已经登记的记录会保留。`)){S.fixed=S.fixed.filter(x=>x!==f);save();render();speak(`已停止「${f.name}」`,'expc')}};
+
+/* ======================= 电脑 ⇄ 手机同步（GitHub Gist，端到端加密） ======================= */
+const SKEY='policeBudget.sync';
+let SY=null;try{SY=JSON.parse(localStorage.getItem(SKEY))}catch(_){}
+const saveSY=()=>SY?localStorage.setItem(SKEY,JSON.stringify(SY)):localStorage.removeItem(SKEY);
+const FILE='police-budget.enc.json';
+const u8b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const b64u8=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+const keyCache={};
+async function deriveKey(pass,salt){const ck=u8b64(salt);if(keyCache[ck]&&keyCache[ck].p===pass)return keyCache[ck].k;
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  keyCache[ck]={p:pass,k};return k}
+async function encrypt(obj,pass){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await deriveKey(pass,salt),new TextEncoder().encode(JSON.stringify(obj)));
+  return JSON.stringify({app:'police-budget',v:1,s:u8b64(salt),i:u8b64(iv),c:u8b64(new Uint8Array(ct))})}
+async function decrypt(txt,pass){const o=JSON.parse(txt);if(!o.c)return null;
+  try{const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64u8(o.i)},await deriveKey(pass,b64u8(o.s)),b64u8(o.c));return JSON.parse(new TextDecoder().decode(pt))}
+  catch(_){throw new Error('同步密码不对，无法解开云端账本')}}
+async function gh(path,opt={},tok=SY&&SY.t){
+  const r=await fetch('https://api.github.com'+path,{...opt,cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+tok,'Content-Type':'application/json'}});
+  if(r.status===401)throw new Error('GitHub 令牌无效或已过期');if(r.status===404)throw new Error('找不到云端账本（Gist 被删了？）');
+  if(!r.ok)throw new Error('GitHub 返回错误 '+r.status);return r.json()}
+// 规范化后比较（键排序、记录按编号排序），避免没变化也重复上传
+const canon=v=>JSON.stringify(v,(k,x)=>Array.isArray(x)?(k==='entries'?[...x].sort((a,b)=>a.id-b.id):x):(x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(q=>[q,x[q]])):x));
+const payload=s=>{const p={entries:s.entries,del:s.del,fu:s.fu,fixedDone:s.fixedDone};SYNCF.forEach(f=>p[f]=s[f]);return p};
+function mergeData(L,R){
+  const out=Object.assign({},L);
+  out.del=Object.assign({},R.del||{});for(const[k,v]of Object.entries(L.del||{}))out.del[k]=Math.max(v,out.del[k]||0);
+  const m=new Map();for(const e of R.entries||[])m.set(e.id,e);
+  for(const e of L.entries){const r=m.get(e.id);if(!r||(e.u||0)>(r.u||0))m.set(e.id,e)}
+  out.entries=[...m.values()].filter(e=>!(out.del[e.id]>=(e.u||0)));
+  out.fu=Object.assign({},L.fu);
+  for(const f of SYNCF){const lu=(L.fu||{})[f]||0,ru=(R.fu||{})[f]||0;if(R[f]!==undefined&&ru>=lu){out[f]=R[f];out.fu[f]=ru}}
+  out.fixedDone=Object.assign({},R.fixedDone||{},L.fixedDone||{});
+  return out}
+function remapOldIds(){ // 旧版本的小编号在两台设备上会撞号，开启同步前换成唯一编号
+  let n=0;S.entries.forEach(e=>{if(e.id<1e12){e.id=newId()+n++}});if(n){S.del={};save()}}
+let syncBusy=false,syncAgain=false,syncT=0;
+function setSyncUI(state,msg){
+  $('syncOff').hidden=!!SY;$('syncOn').hidden=!SY;
+  const txt=!SY?'':state==='busy'?'⏳ 同步中…':state==='err'?'⚠ '+msg:SY.at?'✅ 已同步 '+new Date(SY.at).toLocaleTimeString('zh-CN',{hour12:false,hour:'2-digit',minute:'2-digit'}):'';
+  $('syncState').textContent=SY?(state==='err'?'⚠ 出错':'已开启'):'未开启';$('syncDot').textContent=txt;
+  if(SY)$('syncInfo').innerHTML=`${state==='err'?`<span class="exp">⚠ ${esc(msg)}</span>`:state==='busy'?'⏳ 正在同步…':'✅ 同步正常'}<br><span class="muted">上次同步：${SY.at?new Date(SY.at).toLocaleString('zh-CN',{hour12:false}):'—'} · 打开 App、切回 App、每次修改后都会自动同步。账本在上传前已用你的同步密码加密。</span>`}
+async function syncNow(){
+  if(!SY)return;if(syncBusy){syncAgain=true;return}syncBusy=true;setSyncUI('busy');
+  try{
+    const g=await gh('/gists/'+SY.g);const fl=g.files&&g.files[FILE];let txt=fl?fl.content:'';
+    if(fl&&fl.truncated)txt=await (await fetch(fl.raw_url,{cache:'no-store'})).text();
+    const remote=txt?await decrypt(txt,SY.p):null;
+    const before=JSON.stringify(payload(S));
+    const merged=remote?mergeData(S,remote):S;
+    S=Object.assign(S,merged);ensureFixed();
+    localStorage.setItem(KEY,JSON.stringify(S));snap();
+    const out=payload(S);
+    if(!remote||canon(out)!==canon(payload(Object.assign(DEF(),remote))))
+      await gh('/gists/'+SY.g,{method:'PATCH',body:JSON.stringify({files:{[FILE]:{content:await encrypt(out,SY.p)}}})});
+    SY.at=Date.now();saveSY();
+    if(JSON.stringify(payload(S))!==before){lastLeft=null;render()}
+    setSyncUI('ok')}
+  catch(err){setSyncUI('err',err.message||String(err))}
+  finally{syncBusy=false;if(syncAgain){syncAgain=false;setTimeout(syncNow,300)}}}
+function queueSync(){if(!SY)return;clearTimeout(syncT);syncT=setTimeout(syncNow,2500)}
+const makeCode=()=>'PCS1.'+u8b64(new TextEncoder().encode(JSON.stringify({t:SY.t,g:SY.g,p:SY.p})));
+$('syCreate').onclick=async()=>{
+  const t=$('syTok').value.trim(),p=$('syPass').value;
+  if(!/^(ghp_|github_pat_)/.test(t)){alert('请贴上 GitHub 令牌（以 ghp_ 或 github_pat_ 开头）。');return}
+  if(p.length<6){alert('同步密码至少 6 位。');return}
+  $('syCreate').disabled=true;$('syCreate').textContent='⏳ 正在开启…';
+  try{remapOldIds();
+    const g=await gh('/gists',{method:'POST',body:JSON.stringify({description:'派出所账本同步（已加密）',public:false,files:{[FILE]:{content:await encrypt(payload(S),p)}}})},t);
+    SY={t,g:g.id,p,at:Date.now()};saveSY();$('syTok').value='';$('syPass').value='';setSyncUI('ok');showCode();speak('同步已开启！把同步码贴到手机 App 里就能连接。','vault',4000)}
+  catch(err){alert('开启失败：'+(err.message||err))}
+  finally{$('syCreate').disabled=false;$('syCreate').textContent='🔐 开启同步'}};
+$('syJoin').onclick=async()=>{
+  const c=$('syCode').value.trim();let o;
+  try{if(!c.startsWith('PCS1.'))throw 0;o=JSON.parse(new TextDecoder().decode(b64u8(c.slice(5))));if(!o.t||!o.g||!o.p)throw 0}catch(_){alert('同步码不对，请从电脑上完整复制（以 PCS1. 开头）。');return}
+  $('syJoin').disabled=true;$('syJoin').textContent='⏳ 正在连接…';
+  try{const g=await gh('/gists/'+o.g,{},o.t);const fl=g.files[FILE];await decrypt(fl.truncated?await (await fetch(fl.raw_url)).text():fl.content,o.p);
+    remapOldIds();SY={t:o.t,g:o.g,p:o.p,at:0};saveSY();$('syCode').value='';await syncNow();speak('已连接！两台设备的记录合并好了。','vault',4000)}
+  catch(err){alert('连接失败：'+(err.message||err))}
+  finally{$('syJoin').disabled=false;$('syJoin').textContent='📲 连接同步'}};
+$('syNow').onclick=()=>syncNow();
+function showCode(){$('syCodeBox').hidden=false;$('syCodeTxt').value=makeCode();
+  const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+  s.onload=()=>{try{const q=qrcode(0,'L');q.addData(makeCode());q.make();$('syQR').innerHTML=q.createImgTag(4,8)}catch(_){}};
+  if(window.qrcode)s.onload();else document.head.appendChild(s)}
+$('syShow').onclick=()=>{if($('syCodeBox').hidden)showCode();else{$('syCodeBox').hidden=true;$('syQR').innerHTML=''}};
+$('syCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('syCodeTxt').value);$('syCopy').textContent='✅ 已复制'}catch(_){$('syCodeTxt').select()}};
+$('syOff').onclick=()=>{if(confirm('在这台设备上关闭同步？\n本机记录会保留，云端备份也不会删除，之后可以用同步码重新连接。')){SY=null;saveSY();$('syCodeBox').hidden=true;$('syQR').innerHTML='';setSyncUI()}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow()});
+window.addEventListener('online',()=>syncNow());
+setInterval(()=>{if(document.visibilityState==='visible')syncNow()},90e3);
+
 /* ======================= 实时汇率 ======================= */
 let rateBusy=false;
 async function fetchRate(force){
@@ -803,7 +1001,7 @@ $('cfgRateAuto').onchange=e=>{S.rateAuto=e.target.checked;save();if(S.rateAuto)f
 $('rateBtn').onclick=()=>fetchRate(true);
 $('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download=`派出所账本-${today()}.json`;a.click()};
 $('impBtn').onclick=()=>$('imp').click();
-$('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.entries))throw 0;localStorage.setItem(KEY,JSON.stringify(d));S=load();render();speak('备份导入成功！')}catch(_){alert('文件格式不对，无法导入。')}};r.readAsText(f);e.target.value=''};
+$('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.entries))throw 0;const old=S;localStorage.setItem(KEY,JSON.stringify(d));S=load();S.del=Object.assign({},old.del,S.del);if(SY)S.entries.forEach(e=>{if(e.id<1e12)e.id=newId()+Math.floor(Math.random()*999)});save();render();speak('备份导入成功！')}catch(_){alert('文件格式不对，无法导入。')}};r.readAsText(f);e.target.value=''};
 $('clr').onclick=()=>{if(confirm('确定清空全部记录和设置吗？此操作无法撤销（建议先导出备份）。')){S=DEF();save();lastLeft=null;render();speak('档案已清空，重新开张！')}};
 
 /* ======================= App 安装 / 离线 ======================= */
@@ -813,7 +1011,7 @@ $('installBtn').onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.promp
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 setType('expense');setCur(S.base);$('fDate').value=defaultDate();render();lastAlarmKey=alarmInfo(monthSum(view)).out.length?view+alarmInfo(monthSum(view)).out.join('|'):'';
-fetchRate();setInterval(()=>fetchRate(),3600e3);
+fetchRate();setInterval(()=>fetchRate(),3600e3);syncNow();
 setTimeout(()=>{const m=monthSum(view);speak(m.pend?`所长好！牢房里有 ${m.pend} 名犯人等你批准。`:'所长好！导入银行账单，把犯人押进来吧。','insp',3500)},700);
 </script>
 </body>

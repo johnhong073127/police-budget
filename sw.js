@@ -1,5 +1,5 @@
 // 离线缓存：App 外壳和图片缓存在设备上，没网也能打开；汇率、文字识别引擎走网络。
-const V = 'pcs-v1';
+const V = 'pcs-v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest',
   'img/cell.jpg', 'img/office.jpg',
   'img/p_sgd.png', 'img/p_sgd_big.png', 'img/p_myr.png', 'img/p_myr_big.png',
