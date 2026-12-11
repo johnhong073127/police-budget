@@ -1,7 +1,38 @@
 [
- {"asset_id":"825cf0e5-190d-4fc2-bbd5-59fcaafa87da","label":"prisoners sheet (p_*.png)"},
- {"asset_id":"d5674b8a-07ee-48ee-b615-cd6b36ba32b8","label":"officers sheet (o_*.png)"},
- {"asset_id":"561711a2-0c9e-4469-a743-7b1c8d0111ea","label":"cell.jpg"},
- {"asset_id":"56a9f846-414f-43ea-a355-605f71c215b6","label":"office.jpg"},
- {"asset_id":"49c4abcf-a8e8-4bc1-a081-832da936223a","label":"app icon"}
+ {
+  "asset_id": "825cf0e5-190d-4fc2-bbd5-59fcaafa87da",
+  "label": "prisoners sheet (p_*.png)"
+ },
+ {
+  "asset_id": "d5674b8a-07ee-48ee-b615-cd6b36ba32b8",
+  "label": "officers sheet (o_*.png)"
+ },
+ {
+  "asset_id": "561711a2-0c9e-4469-a743-7b1c8d0111ea",
+  "label": "cell.jpg"
+ },
+ {
+  "asset_id": "56a9f846-414f-43ea-a355-605f71c215b6",
+  "label": "office.jpg"
+ },
+ {
+  "asset_id": "49c4abcf-a8e8-4bc1-a081-832da936223a",
+  "label": "app icon"
+ },
+ {
+  "asset_id": "5f9fffd2-33d3-4548-a558-00cf458a8fd5",
+  "label": "prisoner front (walk source)"
+ },
+ {
+  "asset_id": "7f25e61f-037e-4d09-af51-51f2ca43e93f",
+  "label": "prisoner walk cycle -> w_pr_sgd/w_pr_myr"
+ },
+ {
+  "asset_id": "d8b97fea-4520-46c7-bcf3-8d3672395c52",
+  "label": "officer front (walk source)"
+ },
+ {
+  "asset_id": "3c782921-b374-4458-ab3d-27b0d9af5b7b",
+  "label": "officer walk cycle -> w_cop"
+ }
 ]

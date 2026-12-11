@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="派出所账本">
 <link rel="manifest" href="manifest.webmanifest">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link rel="icon" type="image/png" sizes="96x96" href="icons/icon-96.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
@@ -32,8 +33,25 @@ button:disabled{opacity:.5;cursor:default}
 .inc{color:#5fe0a0}.exp{color:#ff8a92}.goldc{color:var(--gold)}.muted{color:var(--muted);font-size:12px}
 
 /* ---- 派出所大厅（真实照片场景） ---- */
-.station{position:relative;aspect-ratio:16/7.2;border-radius:var(--r);overflow:hidden;background:#1b2340 url(img/office.jpg) center 35%/cover;border:1px solid var(--line)}
-.station:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,12,28,.15),rgba(8,12,28,0) 40%,rgba(8,12,28,.55));pointer-events:none}
+.station{position:relative;aspect-ratio:16/9;max-height:78vh;width:100%;border-radius:var(--r);overflow:hidden;background:#0b1226;border:1px solid var(--line)}
+#scene3d{position:absolute;inset:0;touch-action:none}
+#scene3d canvas{display:block}
+#sceneMsg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:14px;line-height:1.8;padding:20px}
+#scene3d.ready #sceneMsg{display:none}
+.s3-labels{position:absolute!important;inset:0;pointer-events:none}
+.s3-tools{position:absolute;right:10px;bottom:10px;z-index:6}
+.s3-tools button{padding:6px 10px;font-size:12px;background:rgba(20,29,56,.85)}
+.s3-hint{position:absolute;left:10px;bottom:12px;z-index:6;font-size:11px;color:#c9d2ea;background:rgba(9,14,34,.6);padding:3px 8px;border-radius:8px;pointer-events:none}
+.s3-lbl{display:flex;flex-direction:column;align-items:center;transform:translateY(-50%);pointer-events:auto;cursor:pointer;user-select:none}
+.s3-tag{font-size:11px;font-weight:800;padding:2px 7px;border-radius:8px;white-space:nowrap;color:#fff;background:rgba(182,48,59,.92);box-shadow:0 2px 6px rgba(0,0,0,.45);display:flex;gap:5px;align-items:center}
+.s3-tag small{font-weight:600;opacity:.85}
+.s3-lbl.cop .s3-tag{background:rgba(15,26,58,.9);border:1px solid rgba(242,201,76,.7);color:var(--gold)}
+.s3-lbl:hover .s3-tag{transform:scale(1.12)}
+.s3-bub{position:relative;margin-bottom:6px;background:#fff;color:#14224a;font-size:12px;font-weight:700;padding:6px 10px;border-radius:10px;max-width:220px;width:max-content;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:0;transform:translateY(6px);transition:.25s;pointer-events:none}
+.s3-bub.on{opacity:1;transform:none}
+.s3-bub:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
+.s3-desk{font-size:10px;color:#dfe6ff;background:rgba(9,14,34,.7);padding:1px 6px;border-radius:6px;white-space:nowrap;pointer-events:none}
+.jail .jbody{padding:2px 12px 12px}
 .cop{position:absolute;bottom:3%;height:74%;transform:translateX(-50%);cursor:pointer;z-index:3;filter:drop-shadow(0 10px 10px rgba(0,0,0,.45))}
 .cop img{height:100%;display:block;transform-origin:bottom center;animation:breathe 3.6s ease-in-out infinite}
 .cop:hover img{filter:brightness(1.1)}
@@ -195,7 +213,7 @@ dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(2px)}
 #installBtn{display:none}
 @media (max-width:820px){
   .stats{grid-template-columns:repeat(2,1fr)}.jails,.grid2,.roster{grid-template-columns:1fr}.row4{grid-template-columns:1fr 1fr}
-  .station{aspect-ratio:16/10}.cop .nm{font-size:9px}.gLeft{font-size:24px}
+  .station{aspect-ratio:1/1}.gLeft{font-size:24px}.s3-tag{font-size:9px;padding:1px 5px}.s3-hint{display:none}.s3-desk{display:none}
   .hudrow{position:static;margin-bottom:8px}.hud{flex:1;font-size:11px}.grade{font-size:22px}
   header h1 small{display:none}
   .bars{background:repeating-linear-gradient(90deg,transparent 0,transparent 30px,#16191f 30px,#5d6570 32px,#c9d1db 33px,#7d8590 35px,#2a2e35 37px,transparent 37px)}
@@ -221,8 +239,9 @@ dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(2px)}
   </div>
   <div class="station" id="station">
     <div class="sirenbar">🚨 预算超支警报 🚨</div>
-    <div id="cops"></div>
-    <div class="bubble" id="bubble"></div>
+    <div id="scene3d"><div id="sceneMsg">🚔 正在载入 3D 警局…<br><small>第一次打开需要下载 3D 人物模型（约 3MB）</small></div></div>
+    <div class="s3-tools"><button class="ghost" id="camReset" title="回到全景">🎥 全景</button></div>
+    <div class="s3-hint">拖动旋转 · 双指/滚轮缩放 · 点人物看档案</div>
   </div>
   </div>
 
@@ -495,71 +514,36 @@ function classify(text,type){
 
 /* ======================= 场景：派出所大厅 ======================= */
 const $=id=>document.getElementById(id);
-$('cops').innerHTML=OFF.map(o=>`<div class="cop" data-k="${o.k}" style="left:${o.x}%"><img src="img/${o.img}.png" alt="${o.name}" style="animation-delay:-${(o.x%7)*.5}s"><div class="al"></div><div class="nm">${o.name}</div></div>`).join('');
-const bubble=$('bubble');let bubbleT;
-function speak(txt,k='acct',ms=3200){
-  const o=OFF.find(x=>x.k===k)||OFF[2];const el=document.querySelector(`.cop[data-k="${k}"]`);
-  bubble.style.left=(innerWidth<820?50:Math.max(18,Math.min(82,o.x)))+'%';bubble.style.top='24%';bubble.textContent=txt;bubble.style.opacity=1;
-  document.querySelectorAll('.cop.talk').forEach(c=>c.classList.remove('talk'));if(el){void el.offsetWidth;el.classList.add('talk')}
-  clearTimeout(bubbleT);bubbleT=setTimeout(()=>bubble.style.opacity=0,ms)}
+// 警员讲话：显示在 3D 场景里对应警员的头上
+let speakQ=[];
+function speak(txt,k='acct',ms=3200){if(window.Scene3D)Scene3D.speak(k,txt,ms);else speakQ.push([k,txt,ms])}
 let AC;function sirenSound(){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';g.gain.value=.03;o.connect(g);g.connect(AC.destination);const n=AC.currentTime;for(let i=0;i<4;i++){o.frequency.setValueAtTime(900,n+i*.42);o.frequency.linearRampToValueAtTime(560,n+i*.42+.4)}o.start(n);o.stop(n+1.7)}catch(_){}}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
-/* ======================= 监狱 ======================= */
+/* ======================= 监狱（统计卡片；犯人在 3D 场景里） ======================= */
 $('jails').innerHTML=JAILS.map(j=>`<div class="card jail ${j.cur} ${j.need}" id="J-${j.k}">
   <div class="jhead"><div class="t">${jailTitle(j)} <span class="tg ${j.need}">${j.need==='need'?'必要':'不必要'}</span></div><div class="sum"><b id="Js-${j.k}">0</b><span id="Jn-${j.k}"></span></div></div>
-  <div class="cell" data-jail="${j.k}"><div class="tint"></div><div class="jlight"></div><div class="bars"></div></div>
   <div class="jfoot"><div class="row"><span id="Jl-${j.k}"></span><span id="Jr-${j.k}"></span></div><div class="pbar"><i id="Jb-${j.k}"></i></div></div></div>`).join('');
 $('vaultRoom').innerHTML=`<div class="card jail vaultroom" id="J-vault"><div class="jhead"><div class="t">💰 存款候审室</div><div class="sum"><b id="Js-vault">0</b><span id="Jn-vault"></span></div></div>
-  <div class="cell" data-jail="vault"><div class="tint"></div><div class="bars"></div></div></div>`;
-const priEls=new Map();let spawn=new Set(),movedIds=new Set();
-function layout(n){ // 返回每个位置 {x,y(底部%),s(远近缩放),z}
-  const rows=n<=4?[n]:n<=9?[Math.ceil(n/2),Math.floor(n/2)]:[Math.ceil(n/3),Math.ceil((n-Math.ceil(n/3))/2),n-Math.ceil(n/3)-Math.ceil((n-Math.ceil(n/3))/2)];
-  const out=[];const R=rows.length;
-  rows.forEach((cnt,r)=>{const depth=R===1?1:.78+.22*(r/(R-1));const bottom=R===1?10:30-20*(r/(R-1));
-    for(let i=0;i<cnt;i++)out.push({x:cnt===1?50:10+80*(i+(r%2?.5:0))/(cnt-(r%2?0:1)||1),b:bottom,s:depth,z:10+r})});
-  return out.map(p=>({...p,x:Math.min(92,Math.max(8,p.x))}))}
+  <div class="jbody muted">存款犯人由存款书记押进金库旁的候审室，所长批准后走进金库。</div></div>`;
+let spawn=new Set(),sceneSpawn=new Set();
 function renderJails(){
   const all=inMonth(view),pend=all.filter(e=>!e.approved);
   const maxE=Math.max(0,...all.filter(e=>e.type==='expense').map(e=>toBase(e.amount,e.cur)));
   const maxI=Math.max(0,...all.filter(e=>e.type==='income').map(e=>toBase(e.amount,e.cur)));
-  const kingId=(pend.filter(e=>e.type==='expense').sort((a,b)=>toBase(b.amount,b.cur)-toBase(a.amount,a.cur))[0]||{}).id;
-  const seen=new Set();
-  [...JAILS.map(j=>j.k),'vault'].forEach(jk=>{
-    const cell=document.querySelector(`.cell[data-jail="${jk}"]`);
-    const list=pend.filter(e=>jailOf(e)===jk).sort((a,b)=>toBase(b.amount,b.cur)-toBase(a.amount,a.cur));
-    const MAX=jk==='vault'?8:12,shown=list.slice(0,MAX),pos=layout(shown.length);
-    let em=cell.querySelector('.empty');if(!list.length){if(!em){em=document.createElement('div');em.className='empty';cell.appendChild(em)}em.textContent=jk==='vault'?'暂无存款犯人':'牢房空空 ✔'}else if(em)em.remove();
-    let mo=cell.querySelector('.more');if(list.length>MAX){if(!mo){mo=document.createElement('div');mo.className='more';cell.appendChild(mo)}mo.textContent=`+${list.length-MAX} 名在走廊`}else if(mo)mo.remove();
-    shown.forEach((e,i)=>{
-      const b=toBase(e.amount,e.cur),inc=e.type==='income';
-      const r=inc?(maxI?b/maxI:0):(maxE?b/maxE:0);
-      const s=inc?1:1+.75*Math.sqrt(r)*Math.min(1,maxE/100);
-      const strong=!inc&&s>=1.35,p=pos[i];
-      let el=priEls.get(e.id),isNew=!el;
-      if(!el){el=document.createElement('div');el.innerHTML='<img alt=""><div class="tag"></div>';el.draggable=true;
-        el.addEventListener('click',()=>openPrisoner(e.id));
-        el.addEventListener('dragstart',ev=>{ev.dataTransfer.setData('text/plain',String(e.id))});
-        priEls.set(e.id,el)}
-      if(el.parentElement!==cell){if(!isNew&&el.parentElement)movedIds.add(e.id);cell.insertBefore(el,cell.querySelector('.bars'))}
-      el.className='pri'+(inc?' inc':'');
-      if(spawn.has(e.id)){el.classList.add('enter');el.style.animationDelay=(i*.25)+'s';el.querySelector('img').style.animationDelay=(i*.25)+'s'}
-      else if(movedIds.has(e.id))el.classList.add('moved');
-      const src=`img/p_${e.cur.toLowerCase()}${strong?'_big':''}.png`;const img=el.querySelector('img');if(!img.src.endsWith(src))img.src=src;
-      img.style.animationDelay=spawn.has(e.id)?img.style.animationDelay:`-${(e.id*0.37)%3}s`;
-      el.style.left=p.x+'%';el.style.bottom=p.b+'%';el.style.height=(44*s*p.s)+'%';el.style.zIndex=p.z+(strong?0:1);
-      const t=(e.id===kingId&&pend.filter(x=>x.type==='expense').length>1?'👑':'')+icon(e.type,e.cat)+' '+e.cat;
-      const tg=el.querySelector('.tag');if(tg.textContent!==t)tg.textContent=t;el.title=`${fmtC(e.amount,e.cur)} · ${e.note||e.desc||''}`;
-      seen.add(e.id)})});
-  for(const [id,el] of priEls)if(!seen.has(id)&&!el.classList.contains('leave')&&!el.classList.contains('vault')){el.remove();priEls.delete(id)}
-  spawn=new Set();movedIds=new Set()}
-function releaseEl(e){const el=priEls.get(e.id);if(!el)return;priEls.delete(e.id);el.classList.remove('enter','moved');el.style.animationDelay='0s';el.classList.add(e.type==='income'?'vault':'leave');setTimeout(()=>el.remove(),1400)}
-// 拖拽换监狱（电脑）
-document.querySelectorAll('.cell[data-jail]').forEach(c=>{
-  if(c.dataset.jail==='vault')return;
-  c.addEventListener('dragover',ev=>{ev.preventDefault();c.classList.add('drop')});
-  c.addEventListener('dragleave',()=>c.classList.remove('drop'));
-  c.addEventListener('drop',ev=>{ev.preventDefault();c.classList.remove('drop');const e=byId(+ev.dataTransfer.getData('text/plain'));if(e&&e.type==='expense')moveToJail(e,c.dataset.jail)})});
+  const pe=pend.filter(e=>e.type==='expense'),kingId=pe.length>1?pe.slice().sort((a,b)=>toBase(b.amount,b.cur)-toBase(a.amount,a.cur))[0].id:null;
+  const list=pend.sort((a,b)=>toBase(b.amount,b.cur)-toBase(a.amount,a.cur)).map(e=>{
+    const b=toBase(e.amount,e.cur),inc=e.type==='income',r=inc?(maxI?b/maxI:0):(maxE?b/maxE:0),s=inc?1:1+.75*Math.sqrt(r)*Math.min(1,maxE/100);
+    const jk=jailOf(e),j=JAILS.find(x=>x.k===jk);
+    return{id:e.id,zone:jk,cur:e.cur,inc,s,strong:!inc&&s>=1.35,amt:fmtC(e.amount,e.cur),tag:(e.id===kingId?'👑':'')+icon(e.type,e.cat)+' '+e.cat,
+      zoneTitle:j?jailTitle(j):'存款候审室',title:`${fmtC(e.amount,e.cur)} · ${e.note||e.desc||''}`}});
+  spawn.forEach(id=>sceneSpawn.add(id));spawn=new Set();
+  if(window.Scene3D){Scene3D.sync(list,sceneSpawn);sceneSpawn=new Set()}}
+window.__onSceneReady=()=>{
+  Scene3D.onPick=id=>openPrisoner(id);
+  Scene3D.onOfficer=k=>speak(officerLine(k),k,4500);
+  render();speakQ.forEach(([k,t,ms])=>Scene3D.speak(k,t,ms));speakQ=[]};
+$('camReset').onclick=()=>window.Scene3D&&Scene3D.resetView();
 function moveToJail(e,jk){
   const j=JAILS.find(x=>x.k===jk);if(!j||jailOf(e)===jk)return;
   const curChanged=e.cur!==j.cur;e.cur=j.cur;e.need=j.need;e.needBy='所长指定';save();render();
@@ -575,7 +559,7 @@ function animateLeft(v){
   const from=lastLeft,d=v-from,t0=performance.now();lastLeft=v;cancelAnimationFrame(leftAnim);
   const fx=$('gDelta');fx.textContent=(d<0?'▼ 差额减少 ':'▲ 差额增加 ')+fmtB(Math.abs(d));fx.className='gDelta '+(d<0?'good':'bad');void fx.offsetWidth;fx.classList.add('pop');
   const step=n=>{const k=Math.min(1,(n-t0)/900);show(from+d*(1-Math.pow(1-k,3)));if(k<1)leftAnim=requestAnimationFrame(step)};leftAnim=requestAnimationFrame(step);
-  setTimeout(()=>{if(bubble.style.opacity!=='1')speak(v>0?`距离「${S.goalName||'目标'}」还差 ${fmtB(v)}`:`🎉「${S.goalName||'目标'}」达成了！`,'vault',3200)},700)}
+  setTimeout(()=>{speak(v>0?`距离「${S.goalName||'目标'}」还差 ${fmtB(v)}`:`🎉「${S.goalName||'目标'}」达成了！`,'vault',3200)},700)}
 
 /* ======================= 渲染 ======================= */
 const catOptions=(t,sel,auto)=>(auto?'<option value="">🕵 让调查员判断</option>':'')+CATS[t].map(([n,i])=>`<option value="${n}" ${n===sel?'selected':''}>${i} ${n}</option>`).join('');
@@ -688,7 +672,7 @@ function openPrisoner(id){
   $('dClose').onclick=()=>dlg.close();
   dlg.showModal()}
 function approve(e,quiet){
-  if(!e||e.approved)return;e.approved=true;releaseEl(e);save();render();
+  if(!e||e.approved)return;e.approved=true;window.Scene3D&&Scene3D.release(e.id);save();render();
   if(!quiet)speak(e.type==='income'?pick(['存款押进金库！','金库 +'+fmtC(e.amount,e.cur)+'，漂亮！']):pick(['批准释放，开销结案。','放人！'+e.cat+' '+fmtC(e.amount,e.cur)+' 结案。']),e.type==='income'?'vault':'insp')}
 
 /* ======================= 导入：CSV / 粘贴 ======================= */
@@ -974,9 +958,8 @@ $('form').onsubmit=ev=>{ev.preventDefault();
   S.entries.push(e);save();view=e.date.slice(0,7);spawn.add(e.id);render();$('fAmt').value='';$('fNote').value='';
   speak(ftype==='income'?`存款书记：已登记 ${fmtC(amount,fcur)}（${cat}）`:`开销书记：已登记 ${fmtC(amount,fcur)}（${cat}·${e.need==='want'?'不必要':'必要'}）`,ftype==='income'?'depc':'expc')};
 $('pendList').onclick=ev=>{const ok=ev.target.dataset.ok;if(ok){approve(byId(+ok));return}const it=ev.target.closest('[data-id]');if(it)openPrisoner(+it.dataset.id)};
-$('okAll').onclick=()=>{const p=inMonth(view).filter(e=>!e.approved);if(!p.length)return;if(confirm(`批准本月全部 ${p.length} 名犯人？`)){p.forEach(e=>{e.approved=true;releaseEl(e)});save();render();speak(`全部 ${p.length} 名已批准，本月结案！`,'acct')}};
+$('okAll').onclick=()=>{const p=inMonth(view).filter(e=>!e.approved);if(!p.length)return;if(confirm(`批准本月全部 ${p.length} 名犯人？`)){p.forEach(e=>{e.approved=true;window.Scene3D&&Scene3D.release(e.id)});save();render();speak(`全部 ${p.length} 名已批准，本月结案！`,'acct')}};
 $('roster').onclick=ev=>{const c=ev.target.closest('[data-k]');if(c){$('station').scrollIntoView({behavior:'smooth'});speak(officerLine(c.dataset.k),c.dataset.k,4500)}};
-$('cops').onclick=ev=>{const c=ev.target.closest('[data-k]');if(c)speak(officerLine(c.dataset.k),c.dataset.k,4500)};
 $('trend').onclick=ev=>{const m=ev.target.closest('[data-m]');if(m){view=m.dataset.m;$('fDate').value=defaultDate();render()}};
 function shift(d){let[y,m]=view.split('-').map(Number);m+=d;if(m<1){m=12;y--}if(m>12){m=1;y++}view=`${y}-${pad(m)}`;$('fDate').value=defaultDate();render()}
 $('prevM').onclick=()=>shift(-1);$('nextM').onclick=()=>shift(1);
@@ -1014,5 +997,6 @@ setType('expense');setCur(S.base);$('fDate').value=defaultDate();render();lastAl
 fetchRate();setInterval(()=>fetchRate(),3600e3);syncNow();
 setTimeout(()=>{const m=monthSum(view);speak(m.pend?`所长好！牢房里有 ${m.pend} 名犯人等你批准。`:'所长好！导入银行账单，把犯人押进来吧。','insp',3500)},700);
 </script>
+<script type="module" src="scene3d.js"></script>
 </body>
 </html>
