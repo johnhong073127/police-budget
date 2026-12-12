@@ -1,12 +1,12 @@
 // 离线缓存：App 外壳和图片缓存在设备上，没网也能打开；汇率、文字识别引擎走网络。
-const V = 'pcs-v5';
+const V = 'pcs-v6';
 const SHELL = ['./', 'index.html', 'scene3d.js', 'manifest.webmanifest',
   'img/cell.jpg', 'img/office.jpg',
   'img/p_sgd.png', 'img/p_sgd_big.png', 'img/p_myr.png', 'img/p_myr_big.png',
   'img/o_insp.png', 'img/o_inv.png', 'img/o_acct.png', 'img/o_expc.png', 'img/o_depc.png', 'img/o_vault.png', 'img/w_pr_sgd.png', 'img/w_pr_myr.png', 'img/w_cop.png',
   'icons/icon-96.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== 'pcs-state').map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET') return;
@@ -22,4 +22,19 @@ self.addEventListener('fetch', e => {
   } else {
     e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => { const c = res.clone(); caches.open(V).then(x => x.put(e.request, c)); return res; })));
   }
+});
+
+// 后台提醒（Android 上已安装的 App 支持）：读出上次打开 App 时存下的预算状况，推送到通知栏
+self.addEventListener('periodicsync', e => {
+  if (e.tag !== 'pcs-daily') return;
+  e.waitUntil(caches.open('pcs-state').then(c => c.match('state.json')).then(r => r && r.json()).then(st => {
+    if (!st || !st.on) return;
+    const body = (st.warn ? '⚠ ' + st.warn + '\n' : '') + st.brief + (st.pend ? `\n⛓ 还有 ${st.pend} 名犯人等你批准。` : '') + '\n今天的截图扫描了吗？';
+    return self.registration.showNotification('小小派出所 · 金库守卫报告', { body, tag: 'daily', icon: 'icons/icon-192.png', badge: 'icons/icon-96.png' });
+  }).catch(() => {}));
+});
+// 点通知 → 打开 App
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => { for (const c of cs) if ('focus' in c) return c.focus(); return self.clients.openWindow('./'); }));
 });

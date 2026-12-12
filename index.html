@@ -74,6 +74,7 @@ button:disabled{opacity:.5;cursor:default}
 .roomchips button{flex:none;padding:5px 10px;font-size:12px;border-radius:16px;background:rgba(13,16,28,.9);border:1px solid var(--c);color:#fff}
 .roomchips button.sel{background:var(--c);color:#111}
 .scanres{margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(13,16,28,.92);border:1px solid var(--gold);font-size:13px;line-height:1.6}
+.warnbox{margin-top:14px;padding:12px;border-radius:12px;border:1px solid rgba(242,201,76,.35);background:rgba(242,201,76,.06)}
 .scanres:empty{display:none}.scanres table{width:100%;font-size:12px;margin-top:6px;border-collapse:collapse}.scanres td{padding:2px 4px;border-top:1px solid rgba(255,255,255,.06)}
 .jail .jbody{padding:2px 12px 12px}
 .cop{position:absolute;bottom:3%;height:74%;transform:translateX(-50%);cursor:pointer;z-index:3;filter:drop-shadow(0 10px 10px rgba(0,0,0,.45))}
@@ -359,7 +360,8 @@ dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(2px)}
         <div id="xNeedBox"><label>监狱</label><select id="xNeed"><option value="need">✅ 必要</option><option value="want">❌ 不必要</option></select></div>
       </div>
       <button class="gold" id="xAdd" style="width:100%;margin-top:10px">➕ 加入固定开销</button>
-      <div class="muted" style="margin-top:6px">收入填到手的金额（扣除公积金/EPF/CPF 后）。之后导入银行账单时，同一个月的同一笔薪水会自动跳过，不会重复计算。</div>
+      <label id="xVaryBox" style="margin-top:8px;display:none"><input type="checkbox" id="xVary" checked style="width:auto"> 每月金额不一样（每月先按这个金额预估，入账后我确认实际金额）</label>
+      <div class="muted" style="margin-top:6px">收入填到手的金额（扣除公积金/EPF/CPF 后），填大概的平均数也可以。每个月可以点 ✏ 改成实际金额；导入银行账单或扫描截图时，如果看到同一个月的薪水，会自动改成银行上的实际金额，不会重复计算。</div>
       <div class="list" id="fixList" style="margin-top:8px;max-height:260px"></div>
       <div class="muted" id="fixSum" style="margin-top:6px"></div>
     </div>
@@ -420,6 +422,12 @@ dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(2px)}
         <div><label>🎯 存款目标名称</label><input id="cfgGName" maxlength="20" placeholder="例如：买车、旅行基金"></div>
         <div><label>🎯 目标金额（主货币）</label><input id="cfgGAmt" type="number" min="0" placeholder="0 = 不设"></div>
         <div><label>🎯 从哪天开始累计</label><input id="cfgGStart" type="date"></div>
+      </div>
+      <div class="warnbox">
+        <h3 style="margin:0 0 6px">🛡 金库守卫预警 · 📱 手机通知</h3>
+        <div class="muted">金库守卫每天会主动报告「今天还能花多少」，开销用到预算的 <b>70%、90%、100%</b>、或照目前速度月底会超支时，会马上警告你（同一个警告每月只响一次）。需要先在上面设好「总预算」或「不必要上限」。</div>
+        <div class="tools" style="margin-top:8px"><button class="gold" id="ntfBtn" type="button">📱 开启手机通知</button><button class="ghost" id="ntfTest" type="button">🔔 发一条测试通知</button><button class="ghost" id="brief" type="button">🛡 现在报告</button></div>
+        <div class="muted" id="ntfStat" style="margin-top:6px"></div>
       </div>
       <label style="margin-top:12px">✅ 哪些类别算「必要开销」？（点击切换；其余自动进「不必要」监狱）</label>
       <div class="chips" id="needChips"></div>
@@ -643,8 +651,9 @@ function officerLine(k){
     case'depc':return`已登记 ${inc.length} 笔存款：新币 ${fmtC(m.c.SGD.inc,'SGD')}，马币 ${fmtC(m.c.MYR.inc,'MYR')}。`;
     case'vault':{const g=goalInfo();return g?`「${S.goalName||'目标'}」还差 ${fmtB(Math.max(0,g.left))}（${Math.round(g.pct)}%）。累计金库 ${fmtB(totalSaved())}。`:`累计金库 ${fmtB(totalSaved())}。在设置里定个存款目标，我帮你盯着！`}}}
 
+let warnT=0;
 function render(){
-  if(ensureFixed())save();
+  if(ensureFixed())save();clearTimeout(warnT);warnT=setTimeout(()=>{if(typeof checkWarnings==='function')checkWarnings()},1500);
   BYID=new Map(S.entries.map(e=>[e.id,e]));
   renderFixed();setSyncUI(syncBusy?'busy':'ok');
   const[y,mo]=view.split('-').map(Number);$('monthLbl').textContent=`${y}年${mo}月`;
@@ -714,8 +723,9 @@ function openPrisoner(id){
     <div><b>罪名</b><span>${inc?'💰 存款 / 收入':'🚨 开销 / 花费'}</span></div>
     <div><b>日期</b><span>${e.date}</span></div>
     <div><b>银行说明</b><span>${esc(e.desc||'—')}</span></div>
-    <div><b>来源</b><span>${e.src==='import'?'🏦 银行账单导入':e.src==='fixed'?'📌 每月固定开销（自动登记）':'✍ 手动登记'}</span></div></div>
+    <div><b>来源</b><span>${e.src==='import'?'🏦 银行账单导入':e.src==='fixed'?(inc?'💼 每月固定收入（自动登记）':'📌 每月固定开销（自动登记）'):e.src==='scan'?'📸 截图扫描':'✍ 手动登记'}</span></div></div>
   ${inc?'':`<label>🏛 关在哪个监狱（分错了就点另一个）</label><div class="jpick">${JAILS.map(j=>`<button type="button" data-j="${j.k}" class="${jailOf(e)===j.k?'on':''}">${jailTitle(j)}</button>`).join('')}</div>`}
+  <label>金额（${e.cur}）${e.est?' —— 这是预估金额，请改成实际到手的金额':''}</label><input id="dAmt" type="number" min="0" step="0.01" inputmode="decimal" value="${e.amount}">
   <label>类别（🕵 调查员依据：${esc(e.why||'—')}）</label><select id="dCat">${catOptions(e.type,e.cat)}</select>
   <div id="dLearn" hidden><label><input type="checkbox" id="dLearnOn" checked style="width:auto"> 🕵 教调查员：说明含有</label><input id="dKw" value="${esc(kw)}"><span class="muted">的都归为这个类别</span></div>
   <label>原因 / 备注</label><input id="dNote" value="${esc(e.note||'')}" placeholder="写下这笔钱的原因…">
@@ -725,6 +735,7 @@ function openPrisoner(id){
   dlg.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{pickJ=b.dataset.j;dlg.querySelectorAll('[data-j]').forEach(x=>x.classList.toggle('on',x===b))});
   $('dCat').onchange=()=>{$('dLearn').hidden=!($('dCat').value!==e.cat&&kw)};
   const apply=()=>{const nc=$('dCat').value;e.note=$('dNote').value.trim();
+    const na=Math.round(parseFloat($('dAmt').value)*100)/100;if(na>0&&na!==e.amount){e.amount=na;if(e.est){e.est=undefined;e.why='💼 每月收入（所长确认金额）'}}else if(na>0&&e.est){e.est=undefined;e.why='💼 每月收入（所长确认金额）'}
     if(nc!==e.cat){e.cat=nc;e.why='所长指认';if(e.type==='expense'&&e.needBy!=='所长指定'&&pickJ===jailOf(e))e.need=needOf(nc);
       if(!$('dLearn').hidden&&$('dLearnOn').checked&&$('dKw').value.trim()){const k=$('dKw').value.trim().toUpperCase();S.rules=S.rules.filter(r=>!(r.k===k&&r.t===e.type));S.rules.push({k,c:nc,t:e.type});
         let n=0;S.entries.forEach(x=>{if(x!==e&&x.type===e.type&&!x.approved&&x.why!=='所长指认'&&kwRe(k).test(' '+(x.desc||x.note||'').toUpperCase()+' ')){x.cat=nc;x.why=`所长规则「${k}」`;if(x.needBy!=='所长指定')x.need=needOf(nc);n++}});
@@ -803,9 +814,14 @@ function candOf(date,type,amount,cur,desc,keys,usedFix){
   amount=Math.round(amount*100)/100;const cl=classify(desc,type);
   const k=[date,type,amount,cur,desc].join('|');let dup=keys.has(k)?'重复':'';keys.add(k);
   // 已由「每月固定收入/开销」自动登记的同月同一笔，不再重复入狱（薪水允许 ±10% 差额）
-  if(!dup){const fx=S.entries.find(e=>e.src==='fixed'&&e.type===type&&e.cur===cur&&e.date.slice(0,7)===date.slice(0,7)&&!usedFix.has(e.id)&&(Math.abs(e.amount-amount)<0.01||(type==='income'&&e.cat===cl.cat&&Math.abs(e.amount-amount)<=e.amount*0.1)));
-    if(fx){usedFix.add(fx.id);dup=(type==='income'?'💼 每月收入「':'📌 固定开销「')+fx.note+'」已登记'}}
-  return{date,type,amount,cur,desc,cat:cl.cat,why:cl.why,dup,need:type==='expense'?needOf(cl.cat):undefined}}
+  let fixUpd=null;
+  if(!dup){const fx=S.entries.find(e=>e.src==='fixed'&&e.type===type&&e.cur===cur&&e.date.slice(0,7)===date.slice(0,7)&&!usedFix.has(e.id)&&(Math.abs(e.amount-amount)<0.01||(type==='income'&&e.cat===cl.cat)));
+    if(fx){usedFix.add(fx.id);const diff=Math.abs(fx.amount-amount)>=0.01;if(diff||fx.est)fixUpd={id:fx.id,amount};
+      dup=(type==='income'?'💼 每月收入「':'📌 固定开销「')+fx.note+'」已登记'+(diff?`，金额按银行改成 ${fmtC(amount,cur)}`:'')}}
+  return{date,type,amount,cur,desc,cat:cl.cat,why:cl.why,dup,fixUpd,need:type==='expense'?needOf(cl.cat):undefined}}
+// 银行上看到的实际薪水：直接改本月那笔固定收入，并视为已确认
+function applyFixUpd(list){let n=0;for(const c of list)if(c.fixUpd){const e=S.entries.find(x=>x.id===c.fixUpd.id);if(!e)continue;e.amount=c.fixUpd.amount;e.est=undefined;e.why='🏦 按银行账单确认金额';if(!e.approved){e.approved=true;window.Scene3D&&Scene3D.release(e.id)}n++}
+  if(n)setTimeout(()=>speak(`💼 按银行账单更新了 ${n} 笔每月收入的实际金额`,'depc',3500),1200);return n}
 function buildPreview(){
   $('mSplitBox').hidden=$('mMode').value!=='split';$('mSignBox').hidden=$('mMode').value==='split';
   const{out,bad}=buildCandidates(),ok=out.filter(x=>!x.dup),ne=ok.filter(x=>x.type==='expense').length,unk=ok.filter(x=>x.why.startsWith('未识别')).length;
@@ -820,7 +836,7 @@ $('impDemo').onclick=()=>{const d=new Date(),y=d.getFullYear(),mo=pad(d.getMonth
   $('impText').value=`Transaction Date,Description,Withdrawals,Deposits\n01/${mo}/${y},SALARY ${mo}/${y} ACME PTE LTD,,5200.00\n02/${mo}/${y},GRAB* RIDE SINGAPORE,18.50,\n03/${mo}/${y},FAIRPRICE FINEST BUKIT TIMAH,86.40,\n04/${mo}/${y},SP SERVICES BILL PAYMENT,132.90,\n05/${mo}/${y},SHOPEE SINGAPORE MP,245.00,\n05/${mo}/${y},TOAST BOX VIVOCITY,7.80,\n06/${mo}/${y},NETFLIX.COM,19.98,\n07/${mo}/${y},RENTAL ROOM ${mo},1200.00,\n08/${mo}/${y},INTEREST CREDIT,,3.12\n08/${mo}/${y},UNKNOWN MERCHANT 8823,45.00,`;
   $('impCur').value='SGD';startImport($('impText').value)};
 $('impGo').onclick=()=>{
-  const{out}=buildCandidates(),ok=out.filter(x=>!x.dup);if(!ok.length)return;
+  const{out}=buildCandidates(),ok=out.filter(x=>!x.dup),upd=applyFixUpd(out);if(!ok.length){if(upd){save();render()}return}
   const added=ok.map(x=>({id:newId(),type:x.type,cat:x.cat,amount:x.amount,cur:x.cur,date:x.date,note:'',desc:x.desc,approved:false,src:'import',why:x.why,need:x.need}));
   S.entries.push(...added);save();
   const cnt={};added.forEach(e=>{const k=e.date.slice(0,7);cnt[k]=(cnt[k]||0)+1});view=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||b.localeCompare(a))[0];
@@ -899,7 +915,8 @@ async function scanFiles(files){
     for(const r of rows){const a=parseFloat(r.amt),type=a<0?'expense':'income',amount=Math.abs(a);if(!(amount>0))continue;
       const c=candOf(r.date,type,amount,r.cur,r.desc,keys,usedFix),sk=[c.date,c.type,c.amount,c.cur].join('|');
       if(!c.dup&&seen.has(sk))c.dup='重叠截图里的同一笔';seen.add(sk);(c.dup?skip:ok).push(c)}
-    if(!ok.length){say(rows.length?`⚠ 识别到 ${rows.length} 笔，但全部已经登记过了（${skip.map(x=>x.dup).filter((v,i,a)=>a.indexOf(v)===i).join('、')}）。`:'⚠ 没在截图里找到金额（需要像 12.50 这样带两位小数）。请用银行 App 的交易列表截图，尽量清晰、不要裁掉金额。');speak('截图里没有新的犯人。','inv');return}
+    const upd=applyFixUpd(skip);if(upd){save();render()}
+    if(!ok.length){say(upd?`✅ 没有新的犯人；按截图更新了 ${upd} 笔每月收入的实际金额。`:rows.length?`⚠ 识别到 ${rows.length} 笔，但全部已经登记过了（${skip.map(x=>x.dup).filter((v,i,a)=>a.indexOf(v)===i).join('、')}）。`:'⚠ 没在截图里找到金额（需要像 12.50 这样带两位小数）。请用银行 App 的交易列表截图，尽量清晰、不要裁掉金额。');speak('截图里没有新的犯人。','inv');return}
     const added=ok.map(x=>({id:newId(),type:x.type,cat:x.cat,amount:x.amount,cur:x.cur,date:x.date,note:'',desc:x.desc,approved:false,src:'scan',why:x.why,need:x.need}));
     S.entries.push(...added);save();lastScan=added.map(e=>e.id);
     const cnt={};added.forEach(e=>{const k=e.date.slice(0,7);cnt[k]=(cnt[k]||0)+1});view=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||b.localeCompare(a))[0];
@@ -920,6 +937,61 @@ async function scanFiles(files){
   catch(err){say('⚠ 文字识别失败：'+(err&&err.message==='load'?'无法下载识别引擎，请检查网络。':esc(String((err&&err.message)||err))))}
   finally{scanBusy=false;if(worker)worker.terminate()}}
 
+/* ======================= 金库守卫预警 + 手机通知 ======================= */
+const WKEY='policeBudget.warned',NKEY='policeBudget.notify';
+const warned=()=>{try{return JSON.parse(localStorage.getItem(WKEY))||{}}catch(_){return{}}};
+const ntfOn=()=>localStorage.getItem(NKEY)==='1'&&'Notification' in window&&Notification.permission==='granted';
+// 本月（真实的今天所在月份）的花费状况：每种货币的总预算 / 不必要上限、用了多少、照速度月底会花多少、今天起每天还能花多少
+function budgetStatus(){
+  const k=today().slice(0,7),m=monthSum(k),d=new Date(),day=d.getDate(),days=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),left=days-day+1,out=[];
+  ['MYR','SGD'].forEach(c=>{const nm=CUR[c].name;
+    [['budget','总开销',S.budget[c]||0,m.c[c].exp],['want','不必要开销',S.want[c]||0,m.c[c].want]].forEach(([kind,lbl,lim,used])=>{if(!(lim>0))return;
+      out.push({c,kind,lbl:nm+lbl,lim,used,pct:used/lim,proj:day>=5?used/day*days:used,perDay:Math.max(0,lim-used)/left})})});
+  return{k,day,days,left,list:out}}
+function warnings(){
+  const st=budgetStatus(),w=[];
+  for(const b of st.list){const lv=b.pct>=1?100:b.pct>=0.9?90:b.pct>=0.7?70:0;
+    if(lv)w.push({key:`${st.k}|${b.c}|${b.kind}|${lv}`,lv,title:lv>=100?`🚨 ${b.lbl}已超支！`:`⚠ ${b.lbl}已用 ${Math.round(b.pct*100)}%`,
+      body:lv>=100?`本月 ${fmtC(b.used,b.c)}，超出上限 ${fmtC(b.used-b.lim,b.c)}。剩下 ${st.left} 天请冻结这类开销。`:`本月已花 ${fmtC(b.used,b.c)} / ${fmtC(b.lim,b.c)}，剩下 ${st.left} 天每天最多 ${fmtC(b.perDay,b.c)}。`});
+    else if(st.day>=5&&b.proj>b.lim*1.05)w.push({key:`${st.k}|${b.c}|${b.kind}|pace`,lv:60,title:`⏱ ${b.lbl}花得太快`,
+      body:`照现在的速度，月底会花到 ${fmtC(b.proj,b.c)}，超出 ${fmtC(b.proj-b.lim,b.c)}。接下来每天最多花 ${fmtC(b.perDay,b.c)}。`})}
+  const est=S.entries.filter(e=>e.est&&!e.approved&&e.date<=today());
+  if(est.length)w.push({key:`${st.k}|est|${est.map(e=>e.id).join(',')}`,lv:50,title:'💼 本月收入待确认',body:`${est.map(e=>e.note).join('、')} 还是预估金额。入账后请到「每月固定收入」点 ✏ 填实际金额。`});
+  return w}
+function dailyBrief(){
+  const st=budgetStatus(),parts=st.list.filter(b=>b.pct<1).map(b=>`${b.lbl}今天起每天 ${fmtC(b.perDay,b.c)}`),over=st.list.filter(b=>b.pct>=1).map(b=>b.lbl);
+  if(!st.list.length)return'所长，还没设预算。到「所长设置」填总预算或不必要上限，我才能帮你盯着。';
+  return`🛡 今日报告（还剩 ${st.left} 天）：`+(parts.length?parts.join('；'):'')+(over.length?`${parts.length?'；':''}已超支：${over.join('、')}`:'')}
+async function notify(title,body,tag){
+  if(!ntfOn())return false;const opt={body,tag:tag||title,icon:'icons/icon-192.png',badge:'icons/icon-96.png',renotify:true};
+  try{const r=await navigator.serviceWorker?.getRegistration();if(r){await r.showNotification(title,opt);return true}new Notification(title,opt);return true}catch(_){return false}}
+function checkWarnings(){
+  const W=warned(),list=warnings().filter(w=>!W[w.key]);
+  const today_=today();if(W.brief!==today_){W.brief=today_;setTimeout(()=>speak(dailyBrief(),'vault',7000),2500)}
+  list.sort((a,b)=>b.lv-a.lv).forEach((w,i)=>{W[w.key]=1;setTimeout(()=>{speak(w.title+' '+w.body,'vault',7000);if(w.lv>=90)sirenSound();notify('小小派出所 · '+w.title,w.body,w.key.split('|').slice(0,3).join('|'))},4000+i*4500)});
+  localStorage.setItem(WKEY,JSON.stringify(W));saveBgState()}
+// 给后台（Android 已安装的 App）用：把最新的预算状况存进缓存，服务进程可以在 App 关着时读出来提醒
+let bgT=0;function saveBgState(){clearTimeout(bgT);bgT=setTimeout(async()=>{try{if(!('caches' in window))return;const st=budgetStatus(),pend=S.entries.filter(e=>!e.approved).length;
+  const body=JSON.stringify({t:Date.now(),on:ntfOn(),brief:dailyBrief().replace('🛡 ',''),warn:warnings().filter(w=>w.lv>=70).map(w=>w.title).join('；'),pend});
+  const c=await caches.open('pcs-state');await c.put('state.json',new Response(body,{headers:{'Content-Type':'application/json'}}))}catch(_){}},800)}
+function setNtfUI(){
+  const sup='Notification' in window,perm=sup?Notification.permission:'unsupported',on=ntfOn(),ios=/iPhone|iPad/.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  $('ntfBtn').textContent=on?'🔕 关闭手机通知':'📱 开启手机通知';$('ntfTest').disabled=!on;
+  $('ntfStat').innerHTML=!sup?(ios&&!standalone?'⚠ iPhone 需要先「加入主屏幕」，从主屏幕的 App 图标打开，才能开启通知（iOS 16.4 以上）。':'⚠ 这个浏览器不支持通知。')
+    :perm==='denied'?'⚠ 通知被浏览器封锁了。请到手机「设置 → 通知」或浏览器网站设置里允许本 App 的通知。'
+    :on?'✅ 通知已开启。打开 App、同步或记账时，有警告就会推送到手机通知栏。'+('periodicSync' in ServiceWorkerRegistration.prototype?' 这台设备还支持后台检查：App 关着时，大约每天会提醒一次。':' 这台设备不支持后台定时检查，所以要打开过 App 才会检查。')
+    :'未开启。'}
+$('ntfBtn').onclick=async()=>{
+  if(ntfOn()){localStorage.setItem(NKEY,'0');setNtfUI();saveBgState();return}
+  if(!('Notification' in window)){setNtfUI();return}
+  const p=await Notification.requestPermission();if(p!=='granted'){setNtfUI();return}
+  localStorage.setItem(NKEY,'1');setNtfUI();
+  try{const r=await navigator.serviceWorker.ready;if(r.periodicSync){const ps=await navigator.permissions.query({name:'periodic-background-sync'}).catch(()=>null);if(!ps||ps.state==='granted')await r.periodicSync.register('pcs-daily',{minInterval:12*3600e3})}}catch(_){}
+  saveBgState();notify('小小派出所 · 通知已开启','金库守卫会在预算快用完、花得太快、收入待确认时提醒你。','hello')};
+$('ntfTest').onclick=()=>notify('小小派出所 · 测试通知',dailyBrief().replace('🛡 ',''),'test');
+$('brief').onclick=()=>{speak(dailyBrief(),'vault',7000);const w=warnings();w.sort((a,b)=>b.lv-a.lv).slice(0,2).forEach((x,i)=>setTimeout(()=>speak(x.title+' '+x.body,'vault',6500),3500+i*4000));if(!w.length)setTimeout(()=>speak('目前没有警告，继续保持！','vault'),3500);$('station').scrollIntoView({behavior:'smooth'})};
+setNtfUI();
+
 /* ======================= 每月固定开销 ======================= */
 // 每个固定项目从加入的月份起，每月自动登记一笔（已批准），ID 由项目+月份决定，两台设备不会重复生成
 const fixedEntryId=(f,k)=>{const[y,m]=k.split('-').map(Number);return f.id+(y*12+m-24000)};
@@ -933,7 +1005,9 @@ function ensureFixed(){
       if(!S.fixedDone[key]){S.fixedDone[key]=1;changed=true;
         const id=fixedEntryId(f,k),d=Math.min(f.day,new Date(y,m,0).getDate());
         const inc=f.type==='income';
-        if(!byIdAny(id)&&!S.del[id])S.entries.push({id,type:inc?'income':'expense',cat:f.cat,amount:f.amount,cur:f.cur,date:`${k}-${pad(d)}`,note:f.name,desc:f.name,approved:true,src:'fixed',fixedId:f.id,why:inc?'📌 每月固定收入':'📌 每月固定开销',need:inc?undefined:f.need,needBy:inc?undefined:'所长指定'})}
+        // 金额不固定的收入：先按预估金额关进存款候审室，等所长确认实际金额再批准
+        const vary=inc&&f.vary;
+        if(!byIdAny(id)&&!S.del[id])S.entries.push({id,type:inc?'income':'expense',cat:f.cat,amount:f.amount,cur:f.cur,date:`${k}-${pad(d)}`,note:f.name,desc:f.name,approved:!vary,src:'fixed',fixedId:f.id,why:vary?'💼 每月收入（预估金额，待确认）':inc?'📌 每月固定收入':'📌 每月固定开销',need:inc?undefined:f.need,needBy:inc?undefined:'所长指定',est:vary||undefined})}
       m++;if(m>12){m=1;y++}}}
   return changed}
 const byIdAny=id=>S.entries.some(e=>e.id===id);
@@ -942,14 +1016,14 @@ function renderFixed(){
   $('fixList').innerHTML=S.fixed.length?S.fixed.map(f=>{const e=S.entries.find(x=>x.id===fixedEntryId(f,k));
     const st=k<f.start?'<span class="muted">未开始</span>':e?'<span class="inc">✔ 本月已登记</span>':'<span class="muted">本月已删除</span>';
     const inc=f.type==='income';
-    return`<div class="item" style="grid-template-columns:12px 1fr auto auto;cursor:default"><span class="chip ${f.cur}"></span><div><div>${icon(inc?'income':'expense',f.cat)} ${esc(f.name)} ${inc?'<span class="tg need" style="font-size:10px;padding:1px 5px;border-radius:6px">收入</span>':`<span class="tg ${f.need}" style="font-size:10px;padding:1px 5px;border-radius:6px">${f.need==='want'?'不必要':'必要'}</span>`}</div><div class="n">每月 ${f.day} 号 · ${esc(f.cat)} · ${st}</div></div><div class="a ${inc?'inc':'exp'}">${inc?'+':'−'}${fmtC(f.amount,f.cur)}</div><button class="ghost" data-fx="${f.id}" title="停止这一项">✕</button></div>`}).join('')
+    return`<div class="item" style="grid-template-columns:12px 1fr auto auto;cursor:default"><span class="chip ${f.cur}"></span><div><div>${icon(inc?'income':'expense',f.cat)} ${esc(f.name)} ${inc?'<span class="tg need" style="font-size:10px;padding:1px 5px;border-radius:6px">收入</span>':`<span class="tg ${f.need}" style="font-size:10px;padding:1px 5px;border-radius:6px">${f.need==='want'?'不必要':'必要'}</span>`}</div><div class="n">每月 ${f.day} 号 · ${esc(f.cat)} · ${st}</div></div><div class="a ${inc?'inc':'exp'}">${inc?'+':'−'}${fmtC(e?e.amount:f.amount,f.cur)}${e&&e.amount!==f.amount?`<div class="n">预设 ${fmtC(f.amount,f.cur)}</div>`:''}${e&&e.est?'<div class="n" style="color:var(--gold)">待确认</div>':''}</div><div style="display:flex;gap:4px">${e?`<button class="ghost" data-fe="${f.id}" title="改本月金额">✏</button>`:''}<button class="ghost" data-fx="${f.id}" title="停止这一项">✕</button></div></div>`}).join('')
     :'<div class="muted" style="text-align:center;padding:14px">还没有固定项目。先把每月薪水加进「每月收入」，再把房租、水电、手机费、保险、贷款加进「固定开销」，以后每月自动登记。</div>';
   const tot=t=>{const r={SGD:0,MYR:0};S.fixed.filter(f=>(f.type||'expense')===t).forEach(f=>r[f.cur]+=f.amount);return r},ti=tot('income'),te=tot('expense'),b=r=>toBase(r.SGD,'SGD')+toBase(r.MYR,'MYR');
   const line=(lbl,r)=>`${lbl}：${r.SGD?`<span class="chip SGD"></span> ${fmtC(r.SGD,'SGD')}　`:''}${r.MYR?`<span class="chip MYR"></span> ${fmtC(r.MYR,'MYR')}　`:''}≈ ${fmtB(b(r))}`;
   $('fixSum').innerHTML=S.fixed.length?[b(ti)?line('💼 每月固定收入',ti):'',b(te)?line('📌 每月固定开销',te):'',b(ti)?`🏦 扣掉固定开销后每月可支配：<b class="${b(ti)-b(te)<0?'exp':'inc'}">${fmtB(b(ti)-b(te))}</b>`:''].filter(Boolean).join('<br>'):''}
 let xType='expense';
 function setXType(t){xType=t;$('xtInc').classList.toggle('on',t==='income');$('xtExp').classList.toggle('on',t==='expense');
-  $('xCat').innerHTML=catOptions(t,t==='income'?'薪水':'住房');$('xNeedBox').style.visibility=t==='income'?'hidden':'visible';
+  $('xCat').innerHTML=catOptions(t,t==='income'?'薪水':'住房');$('xNeedBox').style.visibility=t==='income'?'hidden':'visible';$('xVaryBox').style.display=t==='income'?'block':'none';
   $('xName').placeholder=t==='income'?'例如：月薪、房租收入、副业':'例如：房租、手机费、保险';$('xAdd').textContent=t==='income'?'➕ 加入每月收入':'➕ 加入固定开销';
   if(t==='income'&&!$('xName').value)$('xDay').value=25}
 $('xtInc').onclick=()=>setXType('income');$('xtExp').onclick=()=>setXType('expense');setXType('expense');
@@ -958,10 +1032,20 @@ $('xAdd').onclick=()=>{
   const name=$('xName').value.trim(),amount=Math.round(parseFloat($('xAmt').value)*100)/100,day=Math.min(31,Math.max(1,parseInt($('xDay').value)||1));
   const inc=xType==='income',who=inc?'depc':'expc';
   if(!name){speak(inc?'请填写收入名称，例如：月薪':'请填写固定开销的名称',who);return}if(!(amount>0)){speak('金额要大于 0 哦！',who);return}
-  const f={id:newId(),type:xType,name,amount,cur:$('xCur').value,cat:$('xCat').value,day,start:today().slice(0,7)};if(!inc)f.need=$('xNeed').value;
+  const f={id:newId(),type:xType,name,amount,cur:$('xCur').value,cat:$('xCat').value,day,start:today().slice(0,7)};if(!inc)f.need=$('xNeed').value;else if($('xVary').checked)f.vary=true;
   S.fixed.push(f);ensureFixed();save();render();$('xName').value='';$('xAmt').value='';
-  speak(inc?`💼 已加入每月收入：${name} ${fmtC(amount,f.cur)}，本月已存入金库`:`📌 已加入：${name} 每月 ${fmtC(amount,f.cur)}，本月已自动登记`,who,3500)};
-$('fixList').onclick=ev=>{const b=ev.target.closest('[data-fx]');if(!b)return;const f=S.fixed.find(x=>x.id===+b.dataset.fx);if(!f)return;
+  speak(inc?(f.vary?`💼 已加入每月收入：${name} 预估 ${fmtC(amount,f.cur)}，每月入账后点 ✏ 填实际金额`:`💼 已加入每月收入：${name} ${fmtC(amount,f.cur)}，本月已存入金库`):`📌 已加入：${name} 每月 ${fmtC(amount,f.cur)}，本月已自动登记`,who,3500)};
+function editFixedMonth(f){
+  const e=S.entries.find(x=>x.id===fixedEntryId(f,view));if(!e)return;const[y,m]=view.split('-');
+  const v=prompt(`${y}年${+m}月「${f.name}」的实际金额（${f.cur}）：`,e.amount);if(v===null)return;
+  const a=Math.round(parseFloat(v)*100)/100;if(!(a>0)){speak('金额要大于 0 哦！','depc');return}
+  e.amount=a;e.est=undefined;e.why=f.type==='income'?'💼 每月收入（所长确认金额）':'📌 每月固定开销（所长改过金额）';
+  const conf=e.type==='income'&&!e.approved;if(conf)e.approved=true;
+  if(a!==f.amount&&confirm(`以后每个月的预设金额也改成 ${fmtC(a,f.cur)} 吗？\n（按「取消」只改这个月）`))f.amount=a;
+  save();render();if(conf)window.Scene3D&&Scene3D.release(e.id);
+  speak(f.type==='income'?`💼 ${+m}月${f.name}确认：${fmtC(a,f.cur)}，押进金库！`:`📌 ${+m}月${f.name}改成 ${fmtC(a,f.cur)}`,f.type==='income'?'depc':'expc',3500)}
+$('fixList').onclick=ev=>{const be=ev.target.closest('[data-fe]');if(be){const f=S.fixed.find(x=>x.id===+be.dataset.fe);if(f)editFixedMonth(f);return}
+  const b=ev.target.closest('[data-fx]');if(!b)return;const f=S.fixed.find(x=>x.id===+b.dataset.fx);if(!f)return;
   if(confirm(`停止「${f.name}」这一项？\n以后不再自动登记，已经登记的记录会保留。`)){S.fixed=S.fixed.filter(x=>x!==f);save();render();speak(`已停止「${f.name}」`,'expc')}};
 
 /* ======================= 电脑 ⇄ 手机同步（GitHub Gist，端到端加密） ======================= */
