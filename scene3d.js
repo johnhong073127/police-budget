@@ -29,6 +29,7 @@ const OFFICERS = [
   { k: 'vault', img: 'o_vault', name: '金库守卫', home: [7.3, -1.9],  },
 ];
 const INTAKE = [-8.6, 2.3];
+const HUB = [1.0, 5.6];
 
 /* ---------------- 寻路网格 ---------------- */
 const RES = 0.25, COLS = Math.round((X1 - X0) / RES), ROWS = Math.round((Z1 - Z0) / RES);
@@ -42,9 +43,10 @@ Object.values(ZONES).forEach(z => { if (z.k === 'vault') return; block(z.x0, CEL
 // 金库房
 block(7.92, Z0, 8.08, -4.3); block(7.92, -2.8, 8.08, -1.8); block(8, -1.88, X1, -1.72); block(9, -8, 11, -7.6);
 // 办公桌
-Object.values(DESKS).forEach(([x, z]) => block(x - 0.85, z - 0.42, x + 0.85, z + 0.42));
+Object.values(DESKS).forEach(([x, z]) => { block(x - 0.85, z - 0.42, x + 0.85, z + 0.42); block(x - 1.6, z - 1.53, x + 1.6, z - 1.37); });
+block(HUB[0] - 0.8, HUB[1] - 0.8, HUB[0] + 0.8, HUB[1] + 0.8); block(8.3, 6.7, 10.9, 7.9); block(9.1, 5.75, 10.1, 6.45);
 // 摆设
-block(-11.9, -3.6, -11.2, -1.4); block(11.2, 0.2, 11.9, 3.2); block(-11.8, 7.0, -11.0, 7.8); block(11.0, 7.0, 11.8, 7.8); block(6.95, -7.8, 7.75, -7.0);
+block(-11.9, -3.6, -11.2, -1.4); block(-11.8, 2.2, -11.0, 3.0); block(11.2, 0.2, 11.9, 3.2); block(-11.8, 7.0, -11.0, 7.8); block(11.0, 7.0, 11.8, 7.8); block(6.95, -7.8, 7.75, -7.0);
 (function buildGrid() {
   const inf = 0.26;
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
@@ -101,109 +103,170 @@ function randIn(rect) {
 let renderer, labelRenderer, scene, camera, controls, clock, base, clips, host;
 const actors = new Map();   // 犯人 id -> Actor
 const cops = {};            // 警员 k -> Actor
-const signs = {};
 let alarmOn = false, hot = new Set(), sirenLights = [];
 const API = { onPick: null, onOfficer: null };
+
+/* ---------------- 房间：夜景城市里的玻璃办公层 ---------------- */
+// 每个场景（房间）：名称、颜色、标签位置、镜头对准点
+const ROOMS = [
+  { k: 'MYR-need', ic: '🟦', name: '马币 · 必要监狱', c: '#4f8cff', carpet: 0x1d3a86, at: [ZONES['MYR-need'].cx, 3.5, -6.1], look: [ZONES['MYR-need'].cx, -6.0], cop: 'inv' },
+  { k: 'MYR-want', ic: '🟦', name: '马币 · 不必要监狱', c: '#b06cff', carpet: 0x4a2378, at: [ZONES['MYR-want'].cx, 3.5, -6.1], look: [ZONES['MYR-want'].cx, -6.0], cop: 'inv' },
+  { k: 'SGD-need', ic: '🟧', name: '新币 · 必要监狱', c: '#f2a541', carpet: 0x7a4a1c, at: [ZONES['SGD-need'].cx, 3.5, -6.1], look: [ZONES['SGD-need'].cx, -6.0], cop: 'expc' },
+  { k: 'SGD-want', ic: '🟧', name: '新币 · 不必要监狱', c: '#ff4d6d', carpet: 0x6e1a30, at: [ZONES['SGD-want'].cx, 3.5, -6.1], look: [ZONES['SGD-want'].cx, -6.0], cop: 'expc' },
+  { k: 'vault', ic: '💰', name: '存款候审室 · 金库', c: '#f2c94c', carpet: 0x4a3a12, at: [10, 3.5, -4.9], look: [10, -4.9], cop: 'vault' },
+  { k: 'insp', ic: '🔍', name: '盘查组', c: '#38d0c8', carpet: 0x124a4a, at: [-8.6, 2.6, -0.4], look: [-8.6, 0.6], cop: 'insp', desk: 1 },
+  { k: 'inv', ic: '🕵', name: '调查分类组', c: '#8f7bff', carpet: 0x2c2470, at: [-4.6, 2.6, -0.4], look: [-4.6, 0.6], cop: 'inv', desk: 1 },
+  { k: 'acct', ic: '🧮', name: '会计室', c: '#33c27f', carpet: 0x174a33, at: [-0.6, 2.6, -0.4], look: [-0.6, 0.6], cop: 'acct', desk: 1 },
+  { k: 'expc', ic: '🚨', name: '开销登记处', c: '#ff6b70', carpet: 0x5a1c24, at: [3.4, 2.6, -0.4], look: [3.4, 0.6], cop: 'expc', desk: 1 },
+  { k: 'depc', ic: '💵', name: '存款登记处', c: '#f2c94c', carpet: 0x4f3d10, at: [6.6, 2.6, 2.4], look: [6.6, 3.0], cop: 'depc', desk: 1 },
+  { k: 'hub', ic: '🚔', name: '所长指挥中枢', c: '#ffd166', at: [HUB[0], 3.4, HUB[1]], look: [HUB[0], HUB[1]], cop: 'acct' },
+];
+const roomEls = {};
+let hubParts = null;
 
 function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 const box = (w, h, d, mat, x, y, z, parent = scene) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0.05, ...o });
-
+let GLASS, FRAME;
+// 玻璃墙：一片玻璃 + 上下框 + 竖框
+function glassWall(x0, z0, x1, z1, h = 2.9, posts = 2) {
+  const len = Math.hypot(x1 - x0, z1 - z0), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, ang = Math.atan2(z1 - z0, x1 - x0);
+  const g = new THREE.Group(); g.position.set(cx, 0, cz); g.rotation.y = -ang; scene.add(g);
+  const p = new THREE.Mesh(new THREE.BoxGeometry(len, h, 0.04), GLASS); p.position.y = h / 2; p.renderOrder = 2; g.add(p);
+  box(len, 0.06, 0.08, FRAME, 0, h, 0, g).castShadow = false; box(len, 0.08, 0.1, FRAME, 0, 0.04, 0, g).castShadow = false;
+  const n = Math.max(1, Math.round(len / posts));
+  for (let i = 0; i <= n; i++) box(0.06, h, 0.08, FRAME, -len / 2 + (len * i) / n, h / 2, 0, g).castShadow = false;
+  return g;
+}
+function carpet(x0, z0, x1, z1, color) {
+  const col = new THREE.Color(color), lite = col.clone().lerp(new THREE.Color(0xffffff), 0.35);
+  const tex = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#' + lite.getHexString(); g.fillRect(0, 0, w, h);
+    g.fillStyle = '#' + col.getHexString(); g.fillRect(18, 18, w - 36, h - 36);
+    g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 3; g.strokeRect(30, 30, w - 60, h - 60);
+    for (let i = 0; i < 1400; i++) { g.fillStyle = `rgba(0,0,0,${Math.random() * 0.12})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+  });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), std(0xffffff, { map: tex, roughness: 0.95, emissive: col, emissiveIntensity: 0.12 }));
+  m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, 0.008, (z0 + z1) / 2); m.receiveShadow = true; scene.add(m); return m;
+}
+function skyline() {
+  // 远处的城市：亮着窗灯的大楼，镜头前方的楼都在地板以下，不挡视线
+  const texs = [0, 1, 2, 3].map(s => { const t = canvasTex(64, 128, (g, w, h) => {
+    g.fillStyle = ['#151a26', '#121722', '#191d2b', '#10141e'][s]; g.fillRect(0, 0, w, h);
+    for (let r = 0; r < 16; r++) for (let c = 0; c < 6; c++) { const on = Math.random() < 0.38; g.fillStyle = on ? pick(['#ffd58a', '#ffe9b8', '#f6b860', '#bcd6ff']) : 'rgba(80,95,130,.25)'; g.fillRect(4 + c * 10, 4 + r * 7.8, 6, 4.4); }
+  }); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; });
+  const mats = texs.map(t => new THREE.MeshBasicMaterial({ map: t }));
+  for (let i = 0; i < 120; i++) {
+    const a = Math.random() * Math.PI * 2, r = 34 + Math.random() * 40, x = Math.cos(a) * r * 1.25, z = Math.sin(a) * r;
+    const w = 3 + Math.random() * 6, d = 3 + Math.random() * 6;
+    let top = z < -10 ? -6 + Math.random() * 34 : z < 4 ? -8 + Math.random() * 22 : -20 + Math.random() * 14;
+    if (Math.abs(x) < 16 && z > 4) top = Math.min(top, -6);
+    const h = top + 60;
+    const geo = new THREE.BoxGeometry(w, h, d), uv = geo.attributes.uv;
+    for (let j = 0; j < uv.count; j++) uv.setXY(j, uv.getX(j) * Math.max(1, Math.round(w / 3)), uv.getY(j) * Math.max(1, Math.round(h / 7)));
+    const m = new THREE.Mesh(geo, mats[i % 4]); m.position.set(x, top - h / 2, z); scene.add(m);
+  }
+}
 function buildRoom() {
-  // 地板
-  const floorTex = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#d9dde3'; g.fillRect(0, 0, w, h); g.strokeStyle = '#b9bfc8'; g.lineWidth = 3; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 128, 0); g.lineTo(i * 128, h); g.stroke(); g.beginPath(); g.moveTo(0, i * 128); g.lineTo(w, i * 128); g.stroke(); } for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(0,0,0,${Math.random() * 0.04})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } });
+  GLASS = new THREE.MeshStandardMaterial({ color: 0xa9cfff, transparent: true, opacity: 0.13, roughness: 0.05, metalness: 0.3, depthWrite: false });
+  FRAME = std(0xc9ced8, { metalness: 0.7, roughness: 0.3 });
+  skyline();
+  // 漂浮的楼层：黑色亮面地板 + 金色边线
+  const floorTex = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#1b1e26'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(255,255,255,.05)'; g.lineWidth = 2; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 128, 0); g.lineTo(i * 128, h); g.stroke(); g.beginPath(); g.moveTo(0, i * 128); g.lineTo(w, i * 128); g.stroke(); } });
   floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(12, 8);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0, Z1 - Z0), std(0xffffff, { map: floorTex, roughness: 0.35 }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0, Z1 - Z0), std(0xffffff, { map: floorTex, roughness: 0.28, metalness: 0.35 }));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-  // 外面的地面
-  const out = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), std(0x1a2238)); out.rotation.x = -Math.PI / 2; out.position.y = -0.02; scene.add(out);
-  // 墙
-  const wall = std(0xc9d0da), wallDark = std(0x2b3f74), concrete = std(0x8a9099, { roughness: 0.9 });
-  box(X1 - X0 + 0.2, 3.2, 0.2, wall, 0, 1.6, Z0 - 0.1);
-  box(X1 - X0 + 0.2, 1.0, 0.22, wallDark, 0, 0.5, Z0 - 0.09);
-  box(0.2, 3.2, 12.2, wall, X0 - 0.1, 1.6, -1.9); box(0.2, 3.2, 1.8, wall, X0 - 0.1, 1.6, 7.1); box(0.2, 0.8, 2.0, wall, X0 - 0.1, 2.8, 5.2);
-  box(0.22, 1.0, 12.2, wallDark, X0 - 0.09, 0.5, -1.9);
-  // 监狱
-  const cellFloor = std(0x7c828a, { roughness: 0.6 });
-  const barMat = std(0xb8c0ca, { metalness: 0.85, roughness: 0.3 });
-  const barGeo = new THREE.CylinderGeometry(0.028, 0.028, 2.7, 8);
-  let barCount = 0; const barPos = [];
-  Object.values(ZONES).forEach(z => {
-    if (z.k === 'vault') return;
-    const f = new THREE.Mesh(new THREE.PlaneGeometry(z.x1 - z.x0, CELL_FRONT - Z0), cellFloor); f.rotation.x = -Math.PI / 2; f.position.set(z.cx, 0.005, (CELL_FRONT + Z0) / 2); f.receiveShadow = true; scene.add(f);
-    const stripe = new THREE.Mesh(new THREE.PlaneGeometry(z.x1 - z.x0 - 0.2, 0.25), std(z.cur === 'SGD' ? 0xf28c28 : 0x2f7fd8, { emissive: z.cur === 'SGD' ? 0x5a2a00 : 0x0a2a5a })); stripe.rotation.x = -Math.PI / 2; stripe.position.set(z.cx, 0.01, CELL_FRONT + 0.25); scene.add(stripe);
+  box(X1 - X0 + 0.4, 0.6, Z1 - Z0 + 0.4, std(0x0d0f14, { roughness: 0.6 }), 0, -0.31, 0).receiveShadow = false;
+  const goldLine = std(0xd4af37, { emissive: 0xb8860b, emissiveIntensity: 0.9, metalness: 0.8, roughness: 0.3 });
+  box(X1 - X0 + 0.4, 0.05, 0.08, goldLine, 0, 0.02, Z1 + 0.2); box(X1 - X0 + 0.4, 0.05, 0.08, goldLine, 0, 0.02, Z0 - 0.2);
+  box(0.08, 0.05, Z1 - Z0 + 0.4, goldLine, X0 - 0.2, 0.02, 0); box(0.08, 0.05, Z1 - Z0 + 0.4, goldLine, X1 + 0.2, 0.02, 0);
+  // 走道金线：入口 → 指挥中枢 → 各部门
+  [[-11.2, 5.2, HUB[0], 5.2], [-8.6, 2.0, -8.6, 5.2], [HUB[0], 5.2, 6.6, 5.2], [-6.6, -2.4, 9.0, -2.4]].forEach(([a, b, c, d]) => { const l = Math.hypot(c - a, d - b); const m = box(l, 0.012, 0.05, goldLine, (a + c) / 2, 0.006, (b + d) / 2); m.rotation.y = -Math.atan2(d - b, c - a); m.castShadow = m.receiveShadow = false; });
+  // 外墙：玻璃幕墙（左边留入口）
+  glassWall(X0, Z0, X1, Z0, 3.2, 2.4);
+  glassWall(X0, Z0, X0, 4.3, 3.0, 2.4); glassWall(X0, 6.1, X0, Z1, 3.0, 2.4);
+  glassWall(X1, -1.8, X1, Z1, 3.0, 2.4);
+  // 监狱：彩色地毯 + 玻璃隔间 + 正面铁栏
+  const barMat = std(0xd5dae2, { metalness: 0.85, roughness: 0.25 });
+  const barGeo = new THREE.CylinderGeometry(0.026, 0.026, 2.7, 8);
+  const barPos = [];
+  ROOMS.slice(0, 4).forEach(R => {
+    const z = ZONES[R.k];
+    carpet(z.x0 + 0.08, Z0, z.x1 - 0.08, CELL_FRONT, R.carpet);
+    const stripe = new THREE.Mesh(new THREE.PlaneGeometry(z.x1 - z.x0 - 0.2, 0.22), std(z.cur === 'SGD' ? 0xf28c28 : 0x2f7fd8, { emissive: z.cur === 'SGD' ? 0xf28c28 : 0x2f7fd8, emissiveIntensity: 0.6 })); stripe.rotation.x = -Math.PI / 2; stripe.position.set(z.cx, 0.012, CELL_FRONT + 0.25); scene.add(stripe);
     box(3.2, 0.08, 0.45, std(0x9aa3ad, { metalness: 0.7, roughness: 0.35 }), z.cx, 0.45, -7.7); box(0.06, 0.45, 0.06, barMat, z.cx - 1.4, 0.22, -7.7); box(0.06, 0.45, 0.06, barMat, z.cx + 1.4, 0.22, -7.7);
-    for (let x = z.x0 + 0.12; x < z.x1 - 0.05; x += 0.2) { if (Math.abs(x - z.cx) < 0.62) continue; barPos.push([x, CELL_FRONT]); barCount++; }
-    box(z.x1 - z.x0, 0.1, 0.12, barMat, z.cx, 2.72, CELL_FRONT); box(z.cx - 0.62 - z.x0, 0.07, 0.07, barMat, (z.x0 + z.cx - 0.62) / 2, 1.1, CELL_FRONT); box(z.x1 - z.cx - 0.62, 0.07, 0.07, barMat, (z.x1 + z.cx + 0.62) / 2, 1.1, CELL_FRONT); box(z.x1 - z.x0, 0.07, 0.12, barMat, z.cx, 0.05, CELL_FRONT);
-    // 打开的铁门
+    for (let x = z.x0 + 0.12; x < z.x1 - 0.05; x += 0.22) { if (Math.abs(x - z.cx) < 0.62) continue; barPos.push([x, CELL_FRONT]); }
+    box(z.x1 - z.x0, 0.08, 0.1, barMat, z.cx, 2.72, CELL_FRONT); box(z.cx - 0.62 - z.x0, 0.06, 0.06, barMat, (z.x0 + z.cx - 0.62) / 2, 1.1, CELL_FRONT); box(z.x1 - z.cx - 0.62, 0.06, 0.06, barMat, (z.x1 + z.cx + 0.62) / 2, 1.1, CELL_FRONT);
     const door = new THREE.Group(); door.position.set(z.cx - 0.62, 0, CELL_FRONT); door.rotation.y = -1.9; scene.add(door);
     for (let i = 0; i < 6; i++) { const b = new THREE.Mesh(barGeo, barMat); b.position.set(0.1 + i * 0.2, 1.35, 0); b.castShadow = true; door.add(b); }
-    box(1.2, 0.08, 0.06, barMat, 0.6, 2.6, 0, door); box(1.2, 0.08, 0.06, barMat, 0.6, 1.1, 0, door); box(1.2, 0.08, 0.06, barMat, 0.6, 0.12, 0, door);
-    // 牌子
-    const sg = makeSign(z); sg.mesh.position.set(z.cx, 3.15, CELL_FRONT + 0.02); scene.add(sg.mesh); signs[z.k] = sg;
-    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 12), std(0x444b57, { emissive: 0x000000 })); beacon.position.set(z.cx + 1.95, 3.15, CELL_FRONT + 0.1); scene.add(beacon); sg.beacon = beacon;
+    box(1.2, 0.08, 0.06, barMat, 0.6, 2.6, 0, door); box(1.2, 0.08, 0.06, barMat, 0.6, 1.1, 0, door);
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(z.x1 - z.x0 - 0.6, 0.05, 0.16), new THREE.MeshBasicMaterial({ color: new THREE.Color(R.c) })); lamp.position.set(z.cx, 2.9, (CELL_FRONT + Z0) / 2); scene.add(lamp); R.lamp = lamp;
   });
-  const bars = new THREE.InstancedMesh(barGeo, barMat, barCount); const m4 = new THREE.Matrix4();
+  const bars = new THREE.InstancedMesh(barGeo, barMat, barPos.length); const m4 = new THREE.Matrix4();
   barPos.forEach(([x, z], i) => { m4.makeTranslation(x, 1.35, z); bars.setMatrixAt(i, m4); }); bars.castShadow = true; scene.add(bars);
-  CELL_EDGES.forEach(x => box(0.16, 3.2, CELL_FRONT - Z0, concrete, x, 1.6, (CELL_FRONT + Z0) / 2));
-  box(CELL_EDGES[0] - X0, 3.2, CELL_FRONT - Z0, concrete, (X0 + CELL_EDGES[0]) / 2, 1.6, (CELL_FRONT + Z0) / 2);
+  CELL_EDGES.forEach(x => glassWall(x, Z0, x, CELL_FRONT, 2.9, 1.9));
   // 金库房
-  const vf = new THREE.Mesh(new THREE.PlaneGeometry(4, 6.2), std(0x3a3122, { roughness: 0.5 })); vf.rotation.x = -Math.PI / 2; vf.position.set(10, 0.006, -4.9); vf.receiveShadow = true; scene.add(vf);
-  box(0.16, 3.2, 3.7, wall, 8, 1.6, -6.15); box(0.16, 3.2, 1.0, wall, 8, 1.6, -2.3); box(0.16, 0.6, 1.5, wall, 8, 2.9, -3.55);
-  box(0.2, 3.2, 6.4, wall, X1 + 0.1, 1.6, -4.9);
-  const glass = new THREE.Mesh(new THREE.BoxGeometry(4, 2.6, 0.06), new THREE.MeshStandardMaterial({ color: 0xbfe3ff, transparent: true, opacity: 0.16, roughness: 0.05, metalness: 0.2 })); glass.position.set(10, 1.3, -1.8); scene.add(glass);
-  box(4, 0.08, 0.1, std(0x9aa3ad, { metalness: 0.7 }), 10, 2.62, -1.8);
+  carpet(8.08, Z0, X1, -1.8, 0x4a3a12);
+  const steelWall = std(0x2a2f3a, { metalness: 0.5, roughness: 0.45 });
+  box(0.16, 3.0, 3.7, steelWall, 8, 1.5, -6.15); box(0.16, 3.0, 1.0, steelWall, 8, 1.5, -2.3); box(0.16, 0.5, 1.5, steelWall, 8, 2.75, -3.55);
+  box(0.2, 3.0, 6.4, steelWall, X1 + 0.1, 1.5, -4.9);
+  glassWall(8.0, -1.8, X1, -1.8, 2.7, 2);
   const steel = std(0xaab3bd, { metalness: 0.9, roughness: 0.28 });
   const vd = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.35, 48), steel); vd.rotation.x = Math.PI / 2; vd.position.set(10, 1.45, -7.82); vd.castShadow = true; scene.add(vd);
-  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.2, 24), std(0xd4af37, { metalness: 0.9, roughness: 0.25 })); hub.rotation.x = Math.PI / 2; hub.position.set(10, 1.45, -7.55); scene.add(hub);
-  for (let i = 0; i < 3; i++) { const s = box(1.2, 0.07, 0.07, std(0xd4af37, { metalness: 0.9, roughness: 0.25 }), 10, 1.45, -7.5); s.rotation.z = i * Math.PI / 3; }
+  const goldM = std(0xd4af37, { metalness: 0.9, roughness: 0.25, emissive: 0x3a2800 });
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.2, 24), goldM); hub.rotation.x = Math.PI / 2; hub.position.set(10, 1.45, -7.55); scene.add(hub);
+  for (let i = 0; i < 3; i++) { const s = box(1.2, 0.07, 0.07, goldM, 10, 1.45, -7.5); s.rotation.z = i * Math.PI / 3; }
   const ring = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.08, 12, 48), std(0x6b737c, { metalness: 0.9, roughness: 0.3 })); ring.position.set(10, 1.45, -7.68); scene.add(ring);
-  const gold = std(0xe6b422, { metalness: 0.95, roughness: 0.22, emissive: 0x3a2800 });
+  const gold = std(0xe6b422, { metalness: 0.95, roughness: 0.22, emissive: 0x5a3c00 });
   for (let i = 0; i < 9; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.05, 20), gold); c.position.set(11.3 - (i % 3) * 0.36, 0.03 + Math.floor(i / 3) * 0.05, -6.9 + (i % 2) * 0.1); c.castShadow = true; scene.add(c); }
   box(0.7, 0.45, 0.45, gold, 11.25, 0.23, -5.8);
-  const vs = makeSign({ k: 'vault' }); vs.mesh.position.set(10, 3.15, -1.76); scene.add(vs.mesh); signs.vault = vs;
-  // 办公桌
-  const deskTop = std(0xe4e7ec, { roughness: 0.45 }), deskBody = std(0x3d4656), screen = std(0x0b1220, { emissive: 0x1b3a7a, emissiveIntensity: 0.9 }), chairMat = std(0x1d2230);
-  Object.entries(DESKS).forEach(([k, [x, z]]) => {
+  // 部门小隔间：彩色地毯 + 后面和两侧的矮玻璃 + 办公桌
+  const deskTop = std(0xb88a5a, { roughness: 0.5 }), deskBody = std(0x2a2f3a), screen = std(0x0b1220, { emissive: 0x2a5ad0, emissiveIntensity: 1.1 }), chairMat = std(0x1d2230);
+  ROOMS.filter(R => R.desk).forEach(R => {
+    const [x, z] = DESKS[R.k], bz = z - 1.45;
+    carpet(x - 1.6, bz, x + 1.6, z + 1.1, R.carpet);
+    glassWall(x - 1.6, bz, x + 1.6, bz, 1.25, 1.6); glassWall(x - 1.6, bz, x - 1.6, bz + 0.85, 1.25, 1); glassWall(x + 1.6, bz, x + 1.6, bz + 0.85, 1.25, 1);
     box(1.7, 0.06, 0.84, deskTop, x, 0.76, z); box(1.66, 0.72, 0.06, deskBody, x, 0.38, z + 0.38); box(0.06, 0.72, 0.8, deskBody, x - 0.8, 0.38, z); box(0.06, 0.72, 0.8, deskBody, x + 0.8, 0.38, z);
     box(0.6, 0.38, 0.04, screen, x - 0.25, 1.12, z + 0.18); box(0.06, 0.18, 0.06, deskBody, x - 0.25, 0.88, z + 0.2); box(0.4, 0.02, 0.15, std(0x222831), x - 0.25, 0.8, z - 0.05);
     box(0.3, 0.04, 0.22, std(0xf5f5f5), x + 0.45, 0.8, z - 0.05);
     box(0.5, 0.08, 0.5, chairMat, x + 0.62, 0.48, z - 0.95); box(0.5, 0.55, 0.07, chairMat, x + 0.62, 0.8, z - 1.2); box(0.08, 0.45, 0.08, chairMat, x + 0.62, 0.22, z - 0.95);
-    const tag = new CSS2DObject(Object.assign(document.createElement('div'), { className: 's3-desk', textContent: { insp: '🔍 入监盘查', inv: '🕵 调查分类', acct: '🧮 会计', expc: '🚨 开销登记', depc: '💰 存款登记' }[k] }));
-    tag.position.set(x, 0.85, z + 0.5); scene.add(tag);
   });
-  // 摆设：盆栽、柜子、饮水机、公告板、警徽
-  const pot = std(0x6b4a2f), leaf = std(0x2f7d46, { roughness: 0.9 });
-  [[-11.4, 7.4], [11.4, 7.4], [7.35, -7.4]].forEach(([x, z]) => { box(0.5, 0.5, 0.5, pot, x, 0.25, z); const p = new THREE.Mesh(new THREE.SphereGeometry(0.5, 14, 10), leaf); p.position.set(x, 1.0, z); p.scale.y = 1.4; p.castShadow = true; scene.add(p); });
-  const cab = std(0x5c6675, { metalness: 0.4, roughness: 0.5 });
+  // 指挥中枢：发光球 + 旋转光环 + 连到各个房间的光线
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.9, 0.25, 40), std(0x2a2f3a, { metalness: 0.8, roughness: 0.3 })); base.position.set(HUB[0], 0.12, HUB[1]); scene.add(base);
+  const glowRing = new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.035, 8, 64), new THREE.MeshBasicMaterial({ color: 0xffc64d })); glowRing.rotation.x = Math.PI / 2; glowRing.position.set(HUB[0], 0.03, HUB[1]); scene.add(glowRing);
+  const orb = new THREE.Mesh(new THREE.SphereGeometry(0.45, 32, 24), new THREE.MeshBasicMaterial({ color: 0xffe2a0 })); orb.position.set(HUB[0], 1.7, HUB[1]); scene.add(orb);
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(0.75, 24, 16), new THREE.MeshBasicMaterial({ color: 0xffb84d, transparent: true, opacity: 0.18, depthWrite: false })); halo.position.copy(orb.position); scene.add(halo);
+  const spin = new THREE.Mesh(new THREE.TorusGeometry(0.8, 0.025, 8, 64), new THREE.MeshBasicMaterial({ color: 0xffd98a })); spin.position.copy(orb.position); scene.add(spin);
+  const pl = new THREE.PointLight(0xffc670, 8, 9, 1.5); pl.position.set(HUB[0], 2.2, HUB[1]); scene.add(pl);
+  const links = ROOMS.filter(R => R.k !== 'hub').map(R => {
+    const a = orb.position.clone(), b = new THREE.Vector3(R.at[0], R.at[1] - 0.6, R.at[2]), mid = a.clone().lerp(b, 0.5); mid.y += 2.6;
+    const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(40)), new THREE.LineBasicMaterial({ color: new THREE.Color(R.c), transparent: true, opacity: 0.38 })); scene.add(line);
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(R.c) })); scene.add(dot);
+    return { curve, dot, t: Math.random(), sp: 0.12 + Math.random() * 0.1, line };
+  });
+  hubParts = { orb, halo, spin, links };
+  // 摆设
+  const pot = std(0x3a3f4a), leaf = std(0x2f7d46, { roughness: 0.9 });
+  [[-11.4, 7.4], [11.4, 7.4], [7.35, -7.4], [-11.4, 2.6]].forEach(([x, z]) => { box(0.5, 0.5, 0.5, pot, x, 0.25, z); const p = new THREE.Mesh(new THREE.SphereGeometry(0.5, 14, 10), leaf); p.position.set(x, 1.0, z); p.scale.y = 1.4; p.castShadow = true; scene.add(p); });
+  const cab = std(0x3a414e, { metalness: 0.4, roughness: 0.5 });
   for (let i = 0; i < 3; i++) box(0.6, 1.35, 0.7, cab, -11.55, 0.68, -3.2 + i * 0.75);
   box(0.6, 1.1, 2.9, cab, 11.55, 0.55, 1.7);
   box(0.4, 1.1, 0.4, std(0xe8eef5), 11.5, 0.55, 3.8); const jug = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.42, 16), new THREE.MeshStandardMaterial({ color: 0x7cc4ff, transparent: true, opacity: 0.6 })); jug.position.set(11.5, 1.32, 3.8); scene.add(jug);
-  const logo = canvasTex(1024, 256, (g, w, h) => { g.fillStyle = '#16244d'; g.fillRect(0, 0, w, h); g.fillStyle = '#f2c94c'; g.font = 'bold 120px "Microsoft YaHei",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🚔 小小派出所', w / 2, h / 2 + 6); });
-  const lg = new THREE.Mesh(new THREE.PlaneGeometry(4, 1), new THREE.MeshBasicMaterial({ map: logo })); lg.rotation.y = Math.PI / 2; lg.position.set(X0 + 0.02, 2.4, 1.5); scene.add(lg);
-  const board = canvasTex(512, 320, (g, w, h) => { g.fillStyle = '#7a5a3a'; g.fillRect(0, 0, w, h); g.fillStyle = '#b08a5c'; g.fillRect(14, 14, w - 28, h - 28); const cs = ['#fff', '#ffe58a', '#ffc2c7', '#bde4ff']; for (let i = 0; i < 9; i++) { g.fillStyle = cs[i % 4]; g.fillRect(34 + (i % 3) * 150, 30 + Math.floor(i / 3) * 92, 120, 76); g.fillStyle = '#d33'; g.beginPath(); g.arc(94 + (i % 3) * 150, 36 + Math.floor(i / 3) * 92, 6, 0, 7); g.fill(); } });
-  const bd = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.4), new THREE.MeshBasicMaterial({ map: board })); bd.rotation.y = Math.PI / 2; bd.position.set(X0 + 0.02, 1.7, -2.3); scene.add(bd);
-  const mat = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2), std(0x2a2f3a)); mat.rotation.x = -Math.PI / 2; mat.position.set(-11.1, 0.008, 5.2); scene.add(mat);
+  // 沙发休息区（右前方）
+  const sofa = std(0x22305a, { roughness: 0.8 });
+  box(2.4, 0.45, 0.8, sofa, 9.6, 0.23, 7.2); box(2.4, 0.5, 0.2, sofa, 9.6, 0.6, 7.6); box(0.9, 0.42, 0.6, std(0xb88a5a), 9.6, 0.21, 6.1);
+  const mat = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2), std(0x2a2f3a)); mat.rotation.x = -Math.PI / 2; mat.position.set(-11.1, 0.009, 5.2); scene.add(mat);
   const exitTex = canvasTex(256, 96, (g, w, h) => { g.fillStyle = '#0d7a3a'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = 'bold 50px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('入口 / 出口', w / 2, h / 2); });
-  const ex = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.5), new THREE.MeshBasicMaterial({ map: exitTex })); ex.rotation.y = Math.PI / 2; ex.position.set(X0 + 0.02, 3.0, 5.2); scene.add(ex);
-}
-function makeSign(z) {
-  const c = document.createElement('canvas'); c.width = 768; c.height = 128;
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(z.k === 'vault' ? 3.6 : 4.0, 0.66), new THREE.MeshBasicMaterial({ map: tex }));
-  const draw = (sub, flash) => {
-    const g = c.getContext('2d'), w = c.width, h = c.height;
-    const vault = z.k === 'vault', cur = z.cur, need = z.need === 'need';
-    g.fillStyle = flash ? '#7a0f18' : '#0e1630'; g.fillRect(0, 0, w, h);
-    g.fillStyle = vault ? '#d4af37' : cur === 'SGD' ? '#f28c28' : '#2f7fd8'; g.fillRect(0, 0, 26, h);
-    g.fillStyle = '#fff'; g.font = 'bold 54px "Microsoft YaHei","PingFang SC",sans-serif'; g.textBaseline = 'middle';
-    g.fillText(vault ? '💰 存款候审室' : `${cur === 'MYR' ? '马币' : '新币'} · ${need ? '必要' : '不必要'}`, 50, h / 2);
-    if (!vault) { g.fillStyle = need ? '#1f9d63' : '#c3303b'; const tw = 150; g.fillRect(w - tw - 190, 30, tw, 68); g.fillStyle = '#fff'; g.font = 'bold 40px sans-serif'; g.fillText(need ? '必要' : '不必要', w - tw - 180 + (need ? 30 : 6), h / 2); }
-    g.fillStyle = '#f2c94c'; g.font = 'bold 40px sans-serif'; g.textAlign = 'right'; g.fillText(sub || '', w - 22, h / 2); g.textAlign = 'left';
-    tex.needsUpdate = true;
-  };
-  draw('');
-  return { mesh, draw, sub: '', flash: false };
+  const ex = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.5), new THREE.MeshBasicMaterial({ map: exitTex })); ex.rotation.y = Math.PI / 2; ex.position.set(X0 + 0.05, 2.75, 5.2); scene.add(ex);
+  // 房间标签（点击 → 镜头飞过去看这个场景）
+  ROOMS.forEach(R => {
+    const el = document.createElement('div'); el.className = 's3-room'; el.style.setProperty('--c', R.c);
+    el.innerHTML = `<div class="r1"><span>${R.ic}</span><b>${R.name}</b><span class="ck"></span></div><div class="bar"><i></i></div><div class="sub"></div>`;
+    el.addEventListener('pointerdown', e => e.stopPropagation());
+    el.addEventListener('click', e => { e.stopPropagation(); focus(R.k); });
+    const o = new CSS2DObject(el); o.position.set(...R.at); scene.add(o); roomEls[R.k] = el;
+  });
 }
 
 /* ---------------- 角色（真人照片 + 真人走路动画，始终面向镜头） ---------------- */
@@ -357,15 +420,16 @@ async function init(el) {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   el.appendChild(renderer.domElement);
   labelRenderer = new CSS2DRenderer(); labelRenderer.domElement.className = 's3-labels'; el.appendChild(labelRenderer.domElement);
-  scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b1226); scene.fog = new THREE.Fog(0x0b1226, 45, 90);
-  camera = new THREE.PerspectiveCamera(34, 1, 0.1, 200);
+  scene = new THREE.Scene(); scene.background = new THREE.Color(0x05070d); scene.fog = new THREE.Fog(0x070a14, 48, 120);
+  camera = new THREE.PerspectiveCamera(34, 1, 0.1, 260);
   controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true; controls.minPolarAngle = 0.25; controls.maxPolarAngle = 1.3; controls.minDistance = 6; controls.maxDistance = 55; controls.screenSpacePanning = false;
+  controls.enableDamping = true; controls.minPolarAngle = 0.25; controls.maxPolarAngle = 1.3; controls.minDistance = 6; controls.maxDistance = 60; controls.screenSpacePanning = false;
+  controls.addEventListener('start', () => (tween = null));
   controls.addEventListener('change', () => { const t = controls.target; t.x = Math.max(-12, Math.min(12, t.x)); t.z = Math.max(-8, Math.min(8, t.z)); t.y = 0.5; });
-  scene.add(new THREE.HemisphereLight(0xeef3ff, 0x3a4156, 1.25));
-  const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(8, 20, 12); sun.castShadow = true;
+  scene.add(new THREE.HemisphereLight(0xc8d6ff, 0x1a1d26, 1.1));
+  const sun = new THREE.DirectionalLight(0xfff1dc, 1.9); sun.position.set(8, 20, 12); sun.castShadow = true;
   const sm = innerWidth < 820 ? 1024 : 2048; sun.shadow.mapSize.set(sm, sm); Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 12, bottom: -12, near: 1, far: 60 }); sun.shadow.bias = -0.0004; scene.add(sun);
-  const fill = new THREE.DirectionalLight(0x9db7ff, 0.5); fill.position.set(-10, 8, 6); scene.add(fill);
+  const fill = new THREE.DirectionalLight(0x7d9cff, 0.6); fill.position.set(-10, 8, 6); scene.add(fill);
   ['#ff2d3a', '#2d5bff'].forEach((c, i) => { const l = new THREE.PointLight(c, 0, 14, 1.6); l.position.set(i ? 4 : -6, 3.3, -3.2); scene.add(l); sirenLights.push(l); });
   buildRoom(); renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; // 房间是静态的：阴影只算一次，人物用脚下的圆形影子
   const tl = new THREE.TextureLoader();
@@ -400,16 +464,30 @@ async function init(el) {
     for (const c of Object.values(cops)) c.update(dt);
     const ph = Math.floor(blink * 3) % 2;
     sirenLights.forEach((l, i) => (l.intensity = alarmOn ? (ph === i ? 60 : 4) : 0));
-    for (const [k, s] of Object.entries(signs)) if (s.beacon) { const on = hot.has(k); s.beacon.material.emissive.set(on ? (ph ? 0xff2d3a : 0x2d5bff) : 0x000000); if (on !== s.flash) { s.flash = on; s.draw(s.sub, on); } }
+    for (const R of ROOMS) { const on = hot.has(R.k), el = roomEls[R.k]; if (el && el.classList.contains('hot') !== on) el.classList.toggle('hot', on); if (R.lamp) R.lamp.material.color.set(on ? (ph ? 0xff2d3a : 0x2d5bff) : R.c); }
+    if (hubParts) { const t = blink; hubParts.spin.rotation.set(t * 0.7, t * 1.1, 0); hubParts.halo.scale.setScalar(1 + Math.sin(t * 2.2) * 0.08); for (const L of hubParts.links) { L.t = (L.t + dt * L.sp) % 1; L.dot.position.copy(L.curve.getPoint(L.t)); } }
+    if (tween) { const k = Math.min(1, (performance.now() - tween.t0) / tween.ms), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; controls.target.lerpVectors(tween.ft, tween.tt, e); camera.position.lerpVectors(tween.fp, tween.tp, e); if (k >= 1) tween = null; }
     controls.update(); renderer.render(scene, camera); labelRenderer.render(scene, camera);
   });
 }
-function resetView() {
+let tween = null;
+function flyTo(tx, tz, d, ms = 1100) {
+  const tt = new THREE.Vector3(tx, 0.5, tz), tp = new THREE.Vector3(tx + d * 0.14, d * 0.8, tz + d * 0.58);
+  if (!ms) { controls.target.copy(tt); camera.position.copy(tp); controls.update(); return; }
+  tween = { t0: performance.now(), ms, ft: controls.target.clone(), fp: camera.position.clone(), tt, tp };
+}
+function overview(ms) {
   const asp = camera.aspect, narrow = asp < 1.1;
-  controls.target.set(narrow ? 0 : 0.4, 0.5, narrow ? -2.0 : -2.2);
-  const d = narrow ? 33 / Math.max(0.7, asp) : 24.5;
-  camera.position.set(controls.target.x + d * 0.2, d * 0.76, controls.target.z + d * 0.62);
-  controls.update();
+  flyTo(narrow ? 0.2 : 0.6, narrow ? -0.6 : -1.6, narrow ? 43 / Math.max(0.7, asp) : 30, ms);
+}
+function resetView() { overview(0); }
+let focused = null;
+function focus(k) {
+  const R = ROOMS.find(r => r.k === k); if (!R) return;
+  focused = k; const narrow = camera.aspect < 1.1;
+  flyTo(R.look[0], R.look[1] + (R.desk ? -0.2 : 0.6), (R.desk || k === 'hub' ? 10 : 11.5) * (narrow ? 1.35 : 1));
+  Object.entries(roomEls).forEach(([kk, el]) => el.classList.toggle('sel', kk === k));
+  const c = cops[R.cop]; if (c && API.onRoom) API.onRoom(k);
 }
 
 /* ---------------- 对外接口 ---------------- */
@@ -438,10 +516,12 @@ function sync(list, spawn) {
       if (a.zone !== it.zone && !a.busy) moveZone(a, zone); else if (a.zone !== it.zone) a.zone = it.zone;
     }
   }
-  for (const k of Object.keys(ZONES)) { const n = perZone[k] || 0, o = over[k] || 0; const sub = n ? `${n} 名${o ? ` (+${o} 在走廊)` : ''}` : (k === 'vault' ? '空' : '空 ✔'); if (signs[k] && signs[k].sub !== sub) { signs[k].sub = sub; signs[k].draw(sub, signs[k].flash); } }
+  for (const k of Object.keys(ZONES)) { const n = perZone[k] || 0, o = over[k] || 0, el = roomEls[k]; if (el) el.querySelector('.ck').textContent = n ? `⛓ ${n}${o ? ' +' + o : ''}` : '✓ 空'; }
 }
 window.Scene3D = {
-  sync, resetView: () => resetView(), _dbg: { actors, cops, findPath, free: (x, z) => free(cOf(x), rOf(z)) },
+  sync, resetView: () => { focused = null; Object.values(roomEls).forEach(el => el.classList.remove('sel')); overview(); }, focus, rooms: () => ROOMS.map(({ k, ic, name, c }) => ({ k, ic, name, c })),
+  setInfo(info) { for (const [k, v] of Object.entries(info)) { const el = roomEls[k]; if (!el) continue; if (v.ck != null) el.querySelector('.ck').textContent = v.ck; el.querySelector('.sub').textContent = v.sub || ''; const i = el.querySelector('.bar i'); i.style.width = Math.max(0, Math.min(100, (v.pct || 0) * 100)) + '%'; i.style.background = v.barC || ''; } },
+  set onRoom(f) { API.onRoom = f; }, _dbg: { actors, cops, findPath, free: (x, z) => free(cOf(x), rOf(z)) },
   speak(k, txt, ms) { const c = cops[k] || cops.acct; if (c) c.say(txt, ms); },
   release(id) { const a = actors.get(id); if (a && !a.leaving) release(a); },
   setAlarm(on, hotList) { alarmOn = on; hot = new Set(hotList); },
