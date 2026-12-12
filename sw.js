@@ -1,5 +1,5 @@
 // 离线缓存：App 外壳和图片缓存在设备上，没网也能打开；汇率、文字识别引擎走网络。
-const V = 'pcs-v6';
+const V = 'pcs-v7';
 const SHELL = ['./', 'index.html', 'scene3d.js', 'manifest.webmanifest',
   'img/cell.jpg', 'img/office.jpg',
   'img/p_sgd.png', 'img/p_sgd_big.png', 'img/p_myr.png', 'img/p_myr_big.png',
@@ -29,7 +29,10 @@ self.addEventListener('periodicsync', e => {
   if (e.tag !== 'pcs-daily') return;
   e.waitUntil(caches.open('pcs-state').then(c => c.match('state.json')).then(r => r && r.json()).then(st => {
     if (!st || !st.on) return;
-    const body = (st.warn ? '⚠ ' + st.warn + '\n' : '') + st.brief + (st.pend ? `\n⛓ 还有 ${st.pend} 名犯人等你批准。` : '') + '\n今天的截图扫描了吗？';
+    const d = new Date(), td = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const gap = st.lastLog ? Math.floor((Date.now() - st.lastLog) / 864e5) : 0;
+    const ask = st.noSpend === td ? '' : gap >= 2 ? `\n📝 你已经 ${gap} 天没记账了，今天的开销记了吗？` : '\n📝 今天的开销记了吗？截图丢给我就好。';
+    const body = (st.warn ? '⚠ ' + st.warn + '\n' : '') + st.brief.replace(/ ?(⚠ 你已经|今天的开销记了吗|今天零开销).*$/, '') + (st.pend ? `\n⛓ 还有 ${st.pend} 名犯人等你批准。` : '') + ask;
     return self.registration.showNotification('小小派出所 · 金库守卫报告', { body, tag: 'daily', icon: 'icons/icon-192.png', badge: 'icons/icon-96.png' });
   }).catch(() => {}));
 });

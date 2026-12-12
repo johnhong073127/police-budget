@@ -75,7 +75,21 @@ button:disabled{opacity:.5;cursor:default}
 .roomchips button.sel{background:var(--c);color:#111}
 .scanres{margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(13,16,28,.92);border:1px solid var(--gold);font-size:13px;line-height:1.6}
 .warnbox{margin-top:14px;padding:12px;border-radius:12px;border:1px solid rgba(242,201,76,.35);background:rgba(242,201,76,.06)}
-.scanres:empty{display:none}.scanres table{width:100%;font-size:12px;margin-top:6px;border-collapse:collapse}.scanres td{padding:2px 4px;border-top:1px solid rgba(255,255,255,.06)}
+.scanres:empty{display:none}
+.askbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(242,201,76,.1);border:1px solid rgba(242,201,76,.5);font-size:13px}
+.askbar[hidden]{display:none}.askbar b{color:var(--gold)}.askbar .sp{flex:1;min-width:180px}.askbar button{padding:7px 10px;font-size:12px}
+.card.stat,.card.jail,.cat{cursor:pointer}.card.stat:hover,.card.jail:hover{border-color:rgba(242,201,76,.6)}.cat:hover .top{color:var(--gold)}
+.stat .more{font-size:11px;color:var(--gold);margin-top:6px;opacity:.8}
+#lst{max-width:min(620px,94vw);width:94vw;box-sizing:border-box;overflow-x:hidden}#lst .tabs button{min-width:40%!important}#lst .lh{padding:14px 16px 6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#lst .tabs{display:flex;gap:6px;padding:0 16px 8px;flex-wrap:wrap}#lst .tabs button{flex:1;min-width:110px;padding:8px 6px;font-size:12.5px;background:#26335f;line-height:1.35}
+#lst .tabs button.on.need{background:#1f9d63}#lst .tabs button.on.want{background:#b6303b}#lst .tabs button.on.inc{background:#2a8f5c}#lst .tabs button.on.exp{background:#7a4a1c}
+#lst .flt{display:flex;gap:6px;padding:0 16px 8px;flex-wrap:wrap;align-items:center;font-size:12px}#lst .flt select{width:auto;padding:5px 8px}
+#lst .flt .chipx{background:rgba(242,201,76,.15);border:1px solid var(--gold);border-radius:12px;padding:2px 8px;cursor:pointer}
+#lst .lbody{max-height:58vh;overflow:auto;padding:0 12px 12px}
+#lst .grp{margin-top:10px}#lst .gh{display:flex;justify-content:space-between;font-weight:800;font-size:13px;padding:6px 4px;border-bottom:1px solid var(--line);color:#dfe6ff}
+#lst .row{display:grid;grid-template-columns:12px 42px 1fr auto;gap:8px;align-items:center;padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.04);font-size:13px;cursor:pointer}
+#lst .row:hover{background:rgba(255,255,255,.04)}#lst .row .n{font-size:11px;color:var(--muted)}#lst .row .w{font-size:10px;color:var(--gold)}
+#lst .tot{padding:10px 16px;border-top:1px solid var(--line);font-size:13px;display:flex;justify-content:space-between}.scanres table{width:100%;font-size:12px;margin-top:6px;border-collapse:collapse}.scanres td{padding:2px 4px;border-top:1px solid rgba(255,255,255,.06)}
 .jail .jbody{padding:2px 12px 12px}
 .cop{position:absolute;bottom:3%;height:74%;transform:translateX(-50%);cursor:pointer;z-index:3;filter:drop-shadow(0 10px 10px rgba(0,0,0,.45))}
 .cop img{height:100%;display:block;transform-origin:bottom center;animation:breathe 3.6s ease-in-out infinite}
@@ -272,8 +286,9 @@ dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(2px)}
   <div class="roomchips" id="roomChips"></div>
   <div class="s3-under">
     <div class="feed" id="feed"></div>
-    <div class="s3-btns"><button id="camReset">🎥 总览视角</button><button id="goPend">⛓ 待批准<i id="pendBadge">0</i></button><button id="scanBtn">📸 扫描截图</button></div>
+    <div class="s3-btns"><button id="camReset">🎥 总览视角</button><button id="goPend">⛓ 待批准<i id="pendBadge">0</i></button><button id="scanBtn">📸 扫描截图</button><button id="lstBtn">📋 明细</button></div>
   </div>
+  <div class="askbar" id="askBar" hidden><span class="sp">🛡 <b>金库守卫：</b><span id="askTxt">所长，今天的开销记了吗？</span></span><button class="gold" id="askScan">📸 扫描截图</button><button class="ghost" id="askAdd">✍ 记一笔</button><button class="ghost" id="askNone">😇 今天没花钱</button></div>
   <input type="file" id="scanFile" accept="image/*" multiple hidden>
   <div class="scanres" id="scanRes"></div>
   </div>
@@ -292,10 +307,10 @@ dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(2px)}
   <div class="monthnav"><button class="ghost" id="prevM">◀ 上个月</button><b id="monthLbl"></b><button class="ghost" id="nextM">下个月 ▶</button></div>
 
   <div class="stats">
-    <div class="card stat"><div class="k">💰 本月收入（存入）</div><div class="v inc" id="sInc">0</div><div class="s" id="sIncN"></div></div>
-    <div class="card stat"><div class="k">🚨 本月开销</div><div class="v exp" id="sExp">0</div><div class="s" id="sExpN"></div></div>
-    <div class="card stat"><div class="k">🏦 本月结余</div><div class="v goldc" id="sNet">0</div><div class="s" id="sNetN"></div></div>
-    <div class="card stat"><div class="k">⚖️ 必要 / 不必要</div><div class="v" id="sNeed">—</div><div class="s" id="sNeedN"></div></div>
+    <div class="card stat" data-l="inc"><div class="k">💰 本月收入（存入）</div><div class="v inc" id="sInc">0</div><div class="s" id="sIncN"></div><div class="more">点击看收入明细 ›</div></div>
+    <div class="card stat" data-l="exp"><div class="k">🚨 本月开销</div><div class="v exp" id="sExp">0</div><div class="s" id="sExpN"></div><div class="more">点击看全部开销明细 ›</div></div>
+    <div class="card stat" data-l="inc"><div class="k">🏦 本月结余</div><div class="v goldc" id="sNet">0</div><div class="s" id="sNetN"></div><div class="more">点击看收支明细 ›</div></div>
+    <div class="card stat" data-l="want"><div class="k">⚖️ 必要 / 不必要</div><div class="v" id="sNeed">—</div><div class="s" id="sNeedN"></div><div class="more">点击看必要/不必要明细 ›</div></div>
   </div>
 
   <div class="sec"><h2>⛓ 四大监狱</h2><span class="muted">点犯人看金额和原因 · 分错监狱可在档案里改，电脑上也能直接拖到别的监狱</span></div>
@@ -440,7 +455,7 @@ dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(2px)}
   </div>
 </div>
 
-<dialog id="dlg"></dialog>
+<dialog id="dlg"></dialog><dialog id="lst"></dialog>
 
 <script>
 /* ======================= 数据 ======================= */
@@ -653,7 +668,7 @@ function officerLine(k){
 
 let warnT=0;
 function render(){
-  if(ensureFixed())save();clearTimeout(warnT);warnT=setTimeout(()=>{if(typeof checkWarnings==='function')checkWarnings()},1500);
+  if(ensureFixed())save();if(typeof renderAsk==='function')renderAsk();clearTimeout(warnT);warnT=setTimeout(()=>{if(typeof checkWarnings==='function')checkWarnings()},1500);
   BYID=new Map(S.entries.map(e=>[e.id,e]));
   renderFixed();setSyncUI(syncBusy?'busy':'ok');
   const[y,mo]=view.split('-').map(Number);$('monthLbl').textContent=`${y}年${mo}月`;
@@ -695,7 +710,7 @@ function render(){
   // 分类
   const by={};inMonth(view).filter(e=>e.type==='expense').forEach(e=>by[e.cat]=(by[e.cat]||0)+toBase(e.amount,e.cur));
   const cs=Object.entries(by).sort((a,b)=>b[1]-a[1]);
-  $('cats').innerHTML=cs.length?cs.map(([c,v])=>`<div class="cat"><div class="top"><span>${icon('expense',c)} ${esc(c)} <span class="tg ${needOf(c)}" style="font-size:10px;padding:1px 5px;border-radius:6px">${needOf(c)==='need'?'必要':'不必要'}</span></span><span>${fmtB(v)} · ${Math.round(v/m.exp*100)}%</span></div><div class="pbar"><i style="width:${v/cs[0][1]*100}%"></i></div></div>`).join(''):'<div class="muted">本月暂无开销</div>';
+  $('cats').innerHTML=cs.length?cs.map(([c,v])=>`<div class="cat" data-cat="${esc(c)}"><div class="top"><span>${icon('expense',c)} ${esc(c)} <span class="tg ${needOf(c)}" style="font-size:10px;padding:1px 5px;border-radius:6px">${needOf(c)==='need'?'必要':'不必要'}</span></span><span>${fmtB(v)} · ${Math.round(v/m.exp*100)}%</span></div><div class="pbar"><i style="width:${v/cs[0][1]*100}%"></i></div></div>`).join(''):'<div class="muted">本月暂无开销</div>';
   $('rules').innerHTML=S.rules.map((r,i)=>`<span>${esc(r.k)} → ${icon(r.t||'expense',r.c)}${esc(r.c)}<b data-r="${i}">✕</b></span>`).join('');
   $('rInfo').textContent=`内置 ${BUILTIN.expense.reduce((a,x)=>a+x[1].length,0)+BUILTIN.income.reduce((a,x)=>a+x[1].length,0)} 个新马商家关键词 + 你的 ${S.rules.length} 条`;
   // 年度
@@ -937,6 +952,43 @@ async function scanFiles(files){
   catch(err){say('⚠ 文字识别失败：'+(err&&err.message==='load'?'无法下载识别引擎，请检查网络。':esc(String((err&&err.message)||err))))}
   finally{scanBusy=false;if(worker)worker.terminate()}}
 
+/* ======================= 明细：单独查看必要 / 不必要 / 收入 ======================= */
+const lst=$('lst');let LS={tab:'need',cur:'',cat:'',st:''};
+function openList(o={}){LS={tab:'need',cur:'',cat:'',st:'',...o};drawList();if(!lst.open)lst.showModal()}
+function drawList(){
+  const[y,mo]=view.split('-').map(Number),all=inMonth(view);
+  const base=all.filter(e=>(!LS.cur||e.cur===LS.cur)&&(!LS.st||(LS.st==='pend'?!e.approved:e.approved)));
+  const pick=t=>base.filter(e=>t==='inc'?e.type==='income':e.type==='expense'&&(t==='exp'||(t==='want'?e.need==='want':e.need!=='want')));
+  const sumB=a=>a.reduce((t,e)=>t+toBase(e.amount,e.cur),0);
+  const tabs=[['need','✅ 必要'],['want','❌ 不必要'],['inc','💰 收入'],['exp','🚨 全部开销']].map(([k,l])=>{const a=pick(k);return`<button class="${k} ${LS.tab===k?'on':''}" data-t="${k}">${l}<br><b>${fmtB(sumB(a))}</b> · ${a.length} 笔</button>`}).join('');
+  let list=pick(LS.tab);if(LS.cat)list=list.filter(e=>e.cat===LS.cat);
+  const g={};list.forEach(e=>(g[e.cat]=g[e.cat]||[]).push(e));
+  const groups=Object.entries(g).sort((a,b)=>sumB(b[1])-sumB(a[1]));
+  const inc=LS.tab==='inc',tot=sumB(list),allTot=sumB(pick(LS.tab==='inc'?'inc':'exp'));
+  lst.innerHTML=`<div class="lh"><h3 style="margin:0">📋 ${y}年${mo}月 明细</h3><button class="ghost" id="lClose">关闭</button></div>
+  <div class="tabs">${tabs}</div>
+  <div class="flt">货币 <select id="lCur"><option value="">全部</option><option value="MYR" ${LS.cur==='MYR'?'selected':''}>🟦 马币</option><option value="SGD" ${LS.cur==='SGD'?'selected':''}>🟧 新币</option></select>
+    状态 <select id="lSt"><option value="">全部</option><option value="pend" ${LS.st==='pend'?'selected':''}>⛓ 待批准</option><option value="ok" ${LS.st==='ok'?'selected':''}>✅ 已释放</option></select>
+    ${LS.cat?`<span class="chipx" id="lCat">类别：${icon(inc?'income':'expense',LS.cat)} ${esc(LS.cat)} ✕</span>`:'<span class="muted">点类别标题只看那一类</span>'}</div>
+  <div class="lbody">${groups.length?groups.map(([c,a])=>`<div class="grp"><div class="gh" data-c="${esc(c)}"><span>${icon(inc?'income':'expense',c)} ${esc(c)} · ${a.length} 笔</span><span>${fmtB(sumB(a))}${!inc&&allTot?` · ${Math.round(sumB(a)/allTot*100)}%`:''}</span></div>
+    ${a.sort((x,z)=>z.date.localeCompare(x.date)).map(e=>`<div class="row" data-id="${e.id}"><span class="chip ${e.cur}"></span><div class="n">${e.date.slice(5).replace('-','/')}</div><div>${esc(e.note||e.desc||e.cat)}<div class="n">${esc(e.note&&e.desc&&e.note!==e.desc?e.desc:'')}${e.approved?'':' <span class="w">⛓ 待批准</span>'}${e.type==='expense'&&LS.tab==='exp'?` <span class="tg ${e.need}" style="font-size:10px;padding:0 5px;border-radius:6px">${e.need==='want'?'不必要':'必要'}</span>`:''}</div></div><div class="${inc?'inc':'exp'}">${inc?'+':'−'}${fmtC(e.amount,e.cur)}</div></div>`).join('')}</div>`).join('')
+    :'<div class="muted" style="text-align:center;padding:30px">这里没有记录 👮</div>'}</div>
+  <div class="tot"><span>${list.length} 笔${LS.tab==='want'&&allTot?` · 占全部开销 ${Math.round(tot/allTot*100)}%`:''}</span><b class="${inc?'inc':'exp'}">合计 ${fmtB(tot)}</b></div>`;
+  lst.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{LS.tab=b.dataset.t;LS.cat='';drawList()});
+  lst.querySelectorAll('.gh').forEach(h=>h.onclick=()=>{LS.cat=LS.cat?'':h.dataset.c;drawList()});
+  lst.querySelectorAll('.row').forEach(r=>r.onclick=()=>{lst.close();reopenList=true;openPrisoner(+r.dataset.id)});
+  $('lCur').onchange=e=>{LS.cur=e.target.value;drawList()};$('lSt').onchange=e=>{LS.st=e.target.value;drawList()};
+  if($('lCat'))$('lCat').onclick=()=>{LS.cat='';drawList()};$('lClose').onclick=()=>lst.close()}
+lst.addEventListener('click',e=>{if(e.target===lst)lst.close()});
+// 从明细点进档案，关掉档案后回到明细
+let reopenList=false;const backToList=()=>setTimeout(()=>{if(reopenList&&!dlg.open){reopenList=false;drawList();lst.showModal()}},0);
+dlg.addEventListener('close',backToList);{const c0=dlg.close.bind(dlg);dlg.close=(...a)=>{c0(...a);backToList()}}
+document.querySelectorAll('.card.stat[data-l]').forEach(c=>c.onclick=()=>openList({tab:c.dataset.l}));
+$('lstBtn').onclick=()=>openList({tab:'want'});
+$('cats').onclick=e=>{const c=e.target.closest('[data-cat]');if(!c)return;const ex=inMonth(view).find(x=>x.type==='expense'&&x.cat===c.dataset.cat);openList({tab:'exp',cat:c.dataset.cat})};
+$('jails').onclick=e=>{const c=e.target.closest('.card.jail');if(!c)return;const j=JAILS.find(x=>'J-'+x.k===c.id);if(j)openList({tab:j.need,cur:j.cur})};
+$('vaultRoom').onclick=()=>openList({tab:'inc',st:'pend'});
+
 /* ======================= 金库守卫预警 + 手机通知 ======================= */
 const WKEY='policeBudget.warned',NKEY='policeBudget.notify';
 const warned=()=>{try{return JSON.parse(localStorage.getItem(WKEY))||{}}catch(_){return{}}};
@@ -955,13 +1007,28 @@ function warnings(){
       body:lv>=100?`本月 ${fmtC(b.used,b.c)}，超出上限 ${fmtC(b.used-b.lim,b.c)}。剩下 ${st.left} 天请冻结这类开销。`:`本月已花 ${fmtC(b.used,b.c)} / ${fmtC(b.lim,b.c)}，剩下 ${st.left} 天每天最多 ${fmtC(b.perDay,b.c)}。`});
     else if(st.day>=5&&b.proj>b.lim*1.05)w.push({key:`${st.k}|${b.c}|${b.kind}|pace`,lv:60,title:`⏱ ${b.lbl}花得太快`,
       body:`照现在的速度，月底会花到 ${fmtC(b.proj,b.c)}，超出 ${fmtC(b.proj-b.lim,b.c)}。接下来每天最多花 ${fmtC(b.perDay,b.c)}。`})}
+  const ls=logState();
+  if(!ls.done&&ls.gap>=2)w.push({key:`nolog|${today()}`,lv:80,title:`📝 你已经 ${ls.gap} 天没记账了`,body:'金库守卫看不到的开销最危险。打开 App 扫描这几天的银行截图吧。'});
+  else if(!ls.done&&new Date().getHours()>=20)w.push({key:`eve|${today()}`,lv:40,title:'📝 今天的开销记了吗？',body:'睡前把今天的银行截图丢给金库守卫；没花钱就点「今天没花钱」。'});
   const est=S.entries.filter(e=>e.est&&!e.approved&&e.date<=today());
   if(est.length)w.push({key:`${st.k}|est|${est.map(e=>e.id).join(',')}`,lv:50,title:'💼 本月收入待确认',body:`${est.map(e=>e.note).join('、')} 还是预估金额。入账后请到「每月固定收入」点 ✏ 填实际金额。`});
   return w}
+// 每天问：今天记账了吗？（看最近一次「新加入」记录的时间，不算每月自动登记的固定项目）
+const NKEY2='policeBudget.nospend';
+const lastLogMs=()=>Math.max(0,...S.entries.filter(e=>e.src!=='fixed').map(e=>Math.floor(e.id/1000)).filter(t=>t<Date.now()+864e5));
+const dayOf=ms=>{const d=new Date(ms);return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+function logState(){const ns=localStorage.getItem(NKEY2)||'',ll=lastLogMs(),t=today(),done=ns===t||(ll&&dayOf(ll)===t);
+  const gap=ll?Math.floor((new Date(t)-new Date(dayOf(ll)))/864e5):null;return{done,gap,ll,noSpend:ns===t}}
+function renderAsk(){const st=logState(),b=$('askBar');if(!b)return;b.hidden=st.done;
+  $('askTxt').innerHTML=st.gap>=2?`所长，你已经 <b>${st.gap} 天</b>没记账了！我看不到的开销最危险。今天的开销记了吗？`:'所长，今天的开销记了吗？截图丢给我就好。'}
+$('askScan').onclick=()=>$('scanFile').click();
+$('askAdd').onclick=()=>{$('form').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('fAmt').focus(),500)};
+$('askNone').onclick=()=>{localStorage.setItem(NKEY2,today());renderAsk();saveBgState();speak('😇 今天零开销，金库守卫给你记一功！','vault',3500)};
 function dailyBrief(){
   const st=budgetStatus(),parts=st.list.filter(b=>b.pct<1).map(b=>`${b.lbl}今天起每天 ${fmtC(b.perDay,b.c)}`),over=st.list.filter(b=>b.pct>=1).map(b=>b.lbl);
-  if(!st.list.length)return'所长，还没设预算。到「所长设置」填总预算或不必要上限，我才能帮你盯着。';
-  return`🛡 今日报告（还剩 ${st.left} 天）：`+(parts.length?parts.join('；'):'')+(over.length?`${parts.length?'；':''}已超支：${over.join('、')}`:'')}
+  if(!st.list.length){const ls=logState();return'所长，还没设预算。到「所长设置」填总预算或不必要上限，我才能帮你盯着。'+(ls.done?'':' 另外，今天的开销记了吗？')}
+  const ls=logState(),q=ls.done?(ls.noSpend?' 今天零开销，很好！':''):ls.gap>=2?` ⚠ 你已经 ${ls.gap} 天没记账了，今天的开销记了吗？`:' 今天的开销记了吗？';
+  return`🛡 今日报告（还剩 ${st.left} 天）：`+(parts.length?parts.join('；'):'')+(over.length?`${parts.length?'；':''}已超支：${over.join('、')}`:'')+'。'+q}
 async function notify(title,body,tag){
   if(!ntfOn())return false;const opt={body,tag:tag||title,icon:'icons/icon-192.png',badge:'icons/icon-96.png',renotify:true};
   try{const r=await navigator.serviceWorker?.getRegistration();if(r){await r.showNotification(title,opt);return true}new Notification(title,opt);return true}catch(_){return false}}
@@ -972,7 +1039,7 @@ function checkWarnings(){
   localStorage.setItem(WKEY,JSON.stringify(W));saveBgState()}
 // 给后台（Android 已安装的 App）用：把最新的预算状况存进缓存，服务进程可以在 App 关着时读出来提醒
 let bgT=0;function saveBgState(){clearTimeout(bgT);bgT=setTimeout(async()=>{try{if(!('caches' in window))return;const st=budgetStatus(),pend=S.entries.filter(e=>!e.approved).length;
-  const body=JSON.stringify({t:Date.now(),on:ntfOn(),brief:dailyBrief().replace('🛡 ',''),warn:warnings().filter(w=>w.lv>=70).map(w=>w.title).join('；'),pend});
+  const body=JSON.stringify({t:Date.now(),on:ntfOn(),lastLog:lastLogMs(),noSpend:localStorage.getItem(NKEY2)||'',brief:dailyBrief().replace('🛡 ',''),warn:warnings().filter(w=>w.lv>=70).map(w=>w.title).join('；'),pend});
   const c=await caches.open('pcs-state');await c.put('state.json',new Response(body,{headers:{'Content-Type':'application/json'}}))}catch(_){}},800)}
 function setNtfUI(){
   const sup='Notification' in window,perm=sup?Notification.permission:'unsupported',on=ntfOn(),ios=/iPhone|iPad/.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
