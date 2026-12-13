@@ -119,6 +119,7 @@ const ROOMS = [
   { k: 'acct', ic: '🧮', name: '会计室', c: '#33c27f', carpet: 0x174a33, at: [-0.6, 2.6, -0.4], look: [-0.6, 0.6], cop: 'acct', desk: 1 },
   { k: 'expc', ic: '🚨', name: '开销登记处', c: '#ff6b70', carpet: 0x5a1c24, at: [3.4, 2.6, -0.4], look: [3.4, 0.6], cop: 'expc', desk: 1 },
   { k: 'depc', ic: '💵', name: '存款登记处', c: '#f2c94c', carpet: 0x4f3d10, at: [6.6, 2.6, 2.4], look: [6.6, 3.0], cop: 'depc', desk: 1 },
+  { k: 'town', ic: '🏘', name: '外面的小区', c: '#7ee0a0', at: [-26.5, 4.6, -7.4], look: [-26.5, -2.2], cop: 'insp' },
   { k: 'hub', ic: '🚔', name: '所长指挥中枢', c: '#ffd166', at: [HUB[0], 3.4, HUB[1]], look: [HUB[0], HUB[1]], cop: 'acct' },
 ];
 const roomEls = {};
@@ -161,6 +162,7 @@ function skyline() {
     const w = 3 + Math.random() * 6, d = 3 + Math.random() * 6;
     let top = z < -10 ? -6 + Math.random() * 34 : z < 4 ? -8 + Math.random() * 22 : -20 + Math.random() * 14;
     if (Math.abs(x) < 16 && z > 4) top = Math.min(top, -6);
+    if (x > -52 && x < -8 && z > -20 && z < 22) top = Math.min(top, -3);   // 小区那一块不要被大楼挡住
     const h = top + 60;
     const geo = new THREE.BoxGeometry(w, h, d), uv = geo.attributes.uv;
     for (let j = 0; j < uv.count; j++) uv.setXY(j, uv.getX(j) * Math.max(1, Math.round(w / 3)), uv.getY(j) * Math.max(1, Math.round(h / 7)));
@@ -238,7 +240,7 @@ function buildRoom() {
   const halo = new THREE.Mesh(new THREE.SphereGeometry(0.75, 24, 16), new THREE.MeshBasicMaterial({ color: 0xffb84d, transparent: true, opacity: 0.18, depthWrite: false })); halo.position.copy(orb.position); scene.add(halo);
   const spin = new THREE.Mesh(new THREE.TorusGeometry(0.8, 0.025, 8, 64), new THREE.MeshBasicMaterial({ color: 0xffd98a })); spin.position.copy(orb.position); scene.add(spin);
   const pl = new THREE.PointLight(0xffc670, 8, 9, 1.5); pl.position.set(HUB[0], 2.2, HUB[1]); scene.add(pl);
-  const links = ROOMS.filter(R => R.k !== 'hub').map(R => {
+  const links = ROOMS.filter(R => R.k !== 'hub' && R.k !== 'town').map(R => {
     const a = orb.position.clone(), b = new THREE.Vector3(R.at[0], R.at[1] - 0.6, R.at[2]), mid = a.clone().lerp(b, 0.5); mid.y += 2.6;
     const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
     const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(40)), new THREE.LineBasicMaterial({ color: new THREE.Color(R.c), transparent: true, opacity: 0.38 })); scene.add(line);
@@ -276,9 +278,9 @@ const BQ = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ');
 let SHADOW_MAT;
 function texFor(key) { const t = TEX[key].clone(); t.needsUpdate = true; return t; }
 class Actor {
-  constructor({ kind, cur, idle, label, scale = 1, wide = 1 }) {
+  constructor({ kind, cur, idle, label, scale = 1, wide = 1, still = false }) {
     this.kind = kind; this.path = []; this.speed = 1.4; this.busy = false; this.trail = []; this.follow = null; this.wanderT = 1 + Math.random() * 4; this.dead = false;
-    this.walkKey = kind === 'prisoner' ? 'w_pr_' + cur.toLowerCase() : 'w_cop';
+    this.walkKey = still ? idle : kind === 'prisoner' ? 'w_pr_' + cur.toLowerCase() : 'w_cop';
     this.idleKey = idle || this.walkKey;
     this.walkTex = texFor(this.walkKey); this.idleTex = this.idleKey === this.walkKey ? this.walkTex : texFor(this.idleKey);
     this.h = HEIGHT * scale; this.wide = wide; this.ft = Math.random() * 8; this.bt = Math.random() * 6; this.state = '';
@@ -303,6 +305,7 @@ class Actor {
     t.repeat.set(1 / n, 1); t.offset.set(fi / n, 0);
     if (this.mat.map !== t) { this.mat.map = t; this.mat.needsUpdate = true; }
     this.bt += dt; const breath = walk ? 1 : 1 + Math.sin(this.bt * 1.8) * 0.008;
+    if (n === 1) { this.body.position.y = walk ? Math.abs(Math.sin(this.ft * 0.6)) * 0.07 : 0; this.body.rotation.z = 0; }
     this.body.scale.set(this.h * TEX[key].userData.aspect * this.wide, this.h * breath, 1);
     this.body.quaternion.copy(BQ);
   }
@@ -326,6 +329,112 @@ class Actor {
     this.show(moving ? 'walk' : 'idle', dt);
   }
   remove() { this.dead = true; scene.remove(this.root); this.lbl.element.remove(); this.walkTex.dispose(); if (this.idleTex !== this.walkTex) this.idleTex.dispose(); this.mat.dispose(); }
+}
+
+/* ---------------- 外面的小区：商店、银行、住家、居民；获释的犯人在这里生活 ---------------- */
+const TOWN = [-37, -6.6, -15.5, 8.6];         // 可以自由走动的广场（四周是房子、路边摆设）
+const SHOPS = [
+  { k: 'food', name: '🍜 食阁 · 咖啡店', c: '#ff9f43', cats: ['餐饮'] },
+  { k: 'mart', name: '🛒 超市', c: '#33c27f', cats: ['日用超市'] },
+  { k: 'mall', name: '🛍 购物商场', c: '#ff5fa2', cats: ['购物'] },
+  { k: 'fun', name: '🎬 电影院 · 旅行社', c: '#b06cff', cats: ['娱乐旅行', '学习'] },
+  { k: 'clinic', name: '💊 诊所 · 药房', c: '#4fd1ff', cats: ['医疗'] },
+  { k: 'bank', name: '🏦 银行 · 汇款', c: '#f2c94c', cats: ['转账', '保险', '人情'] },
+];
+SHOPS.forEach((s, i) => { s.x = -36.2 + i * 3.9; s.door = [s.x, -6.4]; });
+const HOUSES = [[-40.2, -3.0], [-40.2, 1.6], [-40.2, 6.2]].map(([x, z], i) => ({ x, z, door: [-37.3, z] }));
+const BUS = [-30, 9.3];
+const townies = new Map();   // 已释放的犯人 id -> Actor
+const residents = [];
+function doorFor(cat) {
+  if (cat === '交通') return [BUS[0] + (Math.random() - 0.5) * 2, BUS[1] - 0.8];
+  const s = SHOPS.find(s => s.cats.includes(cat)); if (s) return s.door;
+  return pick(HOUSES).door;      // 住房、水电、其他……回家
+}
+function randTown() { return [TOWN[0] + Math.random() * (TOWN[2] - TOWN[0]), TOWN[1] + Math.random() * (TOWN[3] - TOWN[1])]; }
+function buildTown() {
+  // 地面：铺砖广场 + 马路
+  const pave = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#3a3d46'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 3; for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(i * 32, 0); g.lineTo(i * 32, h); g.stroke(); g.beginPath(); g.moveTo(0, i * 32); g.lineTo(w, i * 32); g.stroke(); } for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * 0.04})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } });
+  pave.wrapS = pave.wrapT = THREE.RepeatWrapping; pave.repeat.set(16, 14);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(31.6, 28), std(0xffffff, { map: pave, roughness: 0.85 })); ground.rotation.x = -Math.PI / 2; ground.position.set(-28.6, -0.005, 1); ground.receiveShadow = true; scene.add(ground);
+  box(31.6, 1.2, 28, std(0x0d0f14), -28.6, -0.62, 1).receiveShadow = false;
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(31.6, 3.2), std(0x1c1e24, { roughness: 0.9 })); road.rotation.x = -Math.PI / 2; road.position.set(-28.6, 0.004, 11.8); scene.add(road);
+  for (let x = -43; x < -13; x += 2.4) { const d = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.12), new THREE.MeshBasicMaterial({ color: 0xe8e2c8 })); d.rotation.x = -Math.PI / 2; d.position.set(x, 0.008, 11.8); scene.add(d); }
+  // 连接派出所入口的步道
+  const walk = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.8), std(0x55505a)); walk.rotation.x = -Math.PI / 2; walk.position.set(-13.9, 0.006, 5.2); scene.add(walk);
+  // 商店：一排店面，招牌会发光
+  SHOPS.forEach(s => {
+    const wallM = std(0x2a2e38, { roughness: 0.7 });
+    box(3.6, 3.2, 3, wallM, s.x, 1.6, -8.4);
+    const win = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 1.7), new THREE.MeshBasicMaterial({ color: new THREE.Color(s.c).lerp(new THREE.Color(0xfff4d6), 0.65) })); win.position.set(s.x, 1.25, -6.88); scene.add(win);
+    const door = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.9), new THREE.MeshBasicMaterial({ color: 0x14161c })); door.position.set(s.x + 0.8, 0.95, -6.87); scene.add(door);
+    const awn = box(3.7, 0.12, 0.9, std(new THREE.Color(s.c).getHex(), { emissive: new THREE.Color(s.c), emissiveIntensity: 0.25 }), s.x, 2.4, -6.5); awn.rotation.x = 0.25;
+    const sign = canvasTex(512, 112, (g, w, h) => { g.fillStyle = '#0d0f16'; g.fillRect(0, 0, w, h); g.strokeStyle = s.c; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, h - 8); g.fillStyle = '#fff'; g.font = 'bold 50px "Microsoft YaHei","PingFang SC",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s.name, w / 2, h / 2 + 2); });
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.74), new THREE.MeshBasicMaterial({ map: sign })); sg.position.set(s.x, 2.95, -6.86); scene.add(sg);
+  });
+  // 住家：斜屋顶的小房子
+  HOUSES.forEach((h, i) => {
+    const col = [0xe9dcc4, 0xc9d8e6, 0xe6c9c9][i];
+    box(3.2, 2.4, 3.6, std(col, { roughness: 0.8 }), h.x, 1.2, h.z);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(2.9, 1.5, 4), std(0x8a3b2a, { roughness: 0.7 })); roof.position.set(h.x, 3.15, h.z); roof.rotation.y = Math.PI / 4; roof.scale.set(1, 1, 1.15); roof.castShadow = true; scene.add(roof);
+    const lit = new THREE.MeshBasicMaterial({ color: 0xffd58a });
+    [-0.9, 0.9].forEach(dz => { const w = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.7), lit); w.rotation.y = Math.PI / 2; w.position.set(h.x + 1.61, 1.5, h.z + dz); scene.add(w); });
+    const dr = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 1.6), std(0x5a3a22)); dr.rotation.y = Math.PI / 2; dr.position.set(h.x + 1.61, 0.8, h.z); scene.add(dr);
+  });
+  const homeSign = canvasTex(256, 80, (g, w, h) => { g.fillStyle = '#0d0f16'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffd58a'; g.font = 'bold 40px "Microsoft YaHei",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🏠 住宅区', w / 2, h / 2 + 2); });
+  const hs = new THREE.Mesh(new THREE.PlaneGeometry(2, 0.62), new THREE.MeshBasicMaterial({ map: homeSign })); hs.rotation.y = Math.PI / 2; hs.position.set(-38.4, 2.2, 8.4); scene.add(hs);
+  // 巴士站、路灯、树、长椅
+  const steel = std(0x9aa3ad, { metalness: 0.7, roughness: 0.35 });
+  box(3, 0.08, 1.2, std(0x3a7bd5, { emissive: 0x1a3a7a, emissiveIntensity: 0.6 }), BUS[0], 2.3, BUS[1]); box(0.08, 2.3, 0.08, steel, BUS[0] - 1.4, 1.15, BUS[1] + 0.5); box(0.08, 2.3, 0.08, steel, BUS[0] + 1.4, 1.15, BUS[1] + 0.5);
+  box(2.4, 0.08, 0.5, std(0x6b4a2f), BUS[0], 0.5, BUS[1] + 0.3);
+  const busSign = canvasTex(256, 64, (g, w, h) => { g.fillStyle = '#3a7bd5'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = 'bold 36px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🚌 巴士站', w / 2, h / 2); });
+  const bsg = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.4), new THREE.MeshBasicMaterial({ map: busSign })); bsg.position.set(BUS[0], 2.6, BUS[1] - 0.62); scene.add(bsg);
+  const lampHead = new THREE.MeshBasicMaterial({ color: 0xffe2a0 });
+  [[-36, 9.6], [-24, 9.6], [-18, 9.6], [-38, -5.6], [-16, -5.6]].forEach(([x, z]) => { box(0.1, 3.2, 0.1, std(0x2a2e38, { metalness: 0.6 }), x, 1.6, z); const b = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), lampHead); b.position.set(x, 3.3, z); scene.add(b); });
+  const leaf = std(0x2f7d46, { roughness: 0.9 }), trunk = std(0x5a3a22);
+  [[-34, 9.8], [-27, 9.8], [-21, 9.8], [-15.5, 9.8], [-39, 9.5]].forEach(([x, z]) => { box(0.2, 1.2, 0.2, trunk, x, 0.6, z); const p = new THREE.Mesh(new THREE.SphereGeometry(0.9, 14, 10), leaf); p.position.set(x, 1.9, z); p.castShadow = true; scene.add(p); });
+  [[-32.5, 9.4], [-19.5, 9.4]].forEach(([x, z]) => { box(1.6, 0.08, 0.45, std(0x6b4a2f), x, 0.45, z); box(1.6, 0.4, 0.06, std(0x6b4a2f), x, 0.7, z + 0.22); });
+}
+function spawnResidents() {
+  for (let i = 1; i <= 8; i++) {
+    const a = new Actor({ kind: 'resident', idle: 'c' + i, still: true, label: '' });
+    const [x, z] = randTown(); a.place(x, z); a.home = pick(HOUSES).door; a.wanderT = Math.random() * 6; a.speed = 0.7;
+    a.onClick = () => a.say(pick(['今天的咖啡又涨价了…', '我刚从超市出来！', '那些获释的家伙，都是你花掉的钱吧？', '存钱要趁早啊！', '巴士怎么还不来…', '周末去商场逛逛？还是算了，省点钱。']), 2600);
+    residents.push(a);
+  }
+}
+// 小区里的人：随机散步，或者走去对应的商店 / 回家，进门后消失一会儿再出来
+function townWander(dt) {
+  for (const a of [...residents, ...townies.values()]) {
+    if (a.dead || a.busy || a.path.length || a.inside) continue;
+    a.wanderT -= dt; if (a.wanderT > 0) continue;
+    a.wanderT = 3 + Math.random() * 7;
+    const r = Math.random(), goDoor = a.townCat ? r < 0.45 : r < 0.3;
+    const t = goDoor ? (a.townCat ? doorFor(a.townCat) : (Math.random() < 0.5 ? pick(SHOPS).door : a.home)) : randTown();
+    const sp = a.freed ? 1.0 : 0.7;
+    a.walkLine([[t[0] + (Math.random() - 0.5) * 0.4, t[1] + (goDoor ? 0 : (Math.random() - 0.5) * 0.4)]], sp).then(() => {
+      if (!goDoor || a.dead || Math.random() < 0.4) return;
+      a.inside = true; a.root.visible = false;
+      setTimeout(() => { if (a.dead) return; a.root.visible = true; a.inside = false; a.wanderT = 2 + Math.random() * 4; }, 3000 + Math.random() * 6000);
+    });
+  }
+}
+function makeTownie(it, from) {
+  const a = from || new Actor({ kind: 'prisoner', cur: it.cur, label: '' });
+  a.freed = true; a.townCat = it.cat; a.busy = false; a.leaving = false; a.id = it.id; a.cur = it.cur;
+  a.el.classList.add('freed'); a.el.querySelector('.s3-tag').innerHTML = `<span>✅ ${it.tag}</span><small>${it.amt}</small>`; a.el.title = it.title;
+  a.onClick = () => API.onPick && API.onPick(it.id);
+  townies.set(it.id, a); return a;
+}
+function syncTown(town) {
+  const want = new Map(town.map(it => [it.id, it]));
+  for (const [id, a] of townies) if (!want.has(id)) { a.remove(); townies.delete(id); }
+  for (const it of town) {
+    const a = townies.get(it.id);
+    if (a) { a.townCat = it.cat; a.el.querySelector('.s3-tag').innerHTML = `<span>✅ ${it.tag}</span><small>${it.amt}</small>`; continue; }
+    const p = actors.get(it.id); if (p && p.leaving) continue;      // 正在走出警局的，等它自己走到小区
+    const t = makeTownie(it); const [x, z] = randTown(); t.place(x, z);
+  }
 }
 
 /* ---------------- 行为 ---------------- */
@@ -383,7 +492,10 @@ async function release(p) {
     const g = cops.vault; if (g) { g.say('存款入库 ✔', 2000); }
     await p.walkTo(...VAULT_DOOR, 1.2); sparkle(p.x, p.z); await sleep(250); p.remove();
   } else {
-    await p.walkTo(...zone.door, 1.3); await p.walkTo(...ENTRY_IN, 1.6); await p.walkLine([ENTRY_OUT], 1.6); p.remove();
+    await p.walkTo(...zone.door, 1.3); await p.walkTo(...ENTRY_IN, 1.6); await p.walkLine([ENTRY_OUT], 1.6);
+    if (p.dead) return; actors.delete(p.id);
+    if (pendingTown.has(p.id)) { const it = pendingTown.get(p.id); pendingTown.delete(p.id); makeTownie(it, p); p.walkLine([[-17, 5.2], doorFor(it.cat)], 1.2); p.say('自由了！去' + (SHOPS.find(s => s.cats.includes(it.cat)) || { name: '🏠 住家' }).name.replace(/^\S+ /, '') + '…', 2500); }
+    else p.remove();
   }
 }
 function sparkle(x, z) {
@@ -425,15 +537,15 @@ async function init(el) {
   controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true; controls.minPolarAngle = 0.25; controls.maxPolarAngle = 1.3; controls.minDistance = 6; controls.maxDistance = 60; controls.screenSpacePanning = false;
   controls.addEventListener('start', () => (tween = null));
-  controls.addEventListener('change', () => { const t = controls.target; t.x = Math.max(-12, Math.min(12, t.x)); t.z = Math.max(-8, Math.min(8, t.z)); t.y = 0.5; });
+  controls.addEventListener('change', () => { const t = controls.target; t.x = Math.max(-40, Math.min(12, t.x)); t.z = Math.max(-10, Math.min(12, t.z)); t.y = 0.5; });
   scene.add(new THREE.HemisphereLight(0xc8d6ff, 0x1a1d26, 1.1));
   const sun = new THREE.DirectionalLight(0xfff1dc, 1.9); sun.position.set(8, 20, 12); sun.castShadow = true;
   const sm = innerWidth < 820 ? 1024 : 2048; sun.shadow.mapSize.set(sm, sm); Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 12, bottom: -12, near: 1, far: 60 }); sun.shadow.bias = -0.0004; scene.add(sun);
   const fill = new THREE.DirectionalLight(0x7d9cff, 0.6); fill.position.set(-10, 8, 6); scene.add(fill);
   ['#ff2d3a', '#2d5bff'].forEach((c, i) => { const l = new THREE.PointLight(c, 0, 14, 1.6); l.position.set(i ? 4 : -6, 3.3, -3.2); scene.add(l); sirenLights.push(l); });
-  buildRoom(); renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; // 房间是静态的：阴影只算一次，人物用脚下的圆形影子
+  buildRoom(); buildTown(); renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; // 房间是静态的：阴影只算一次，人物用脚下的圆形影子
   const tl = new THREE.TextureLoader();
-  await Promise.all(['w_pr_sgd', 'w_pr_myr', 'w_cop', ...OFFICERS.map(o => o.img)].map(async k => {
+  await Promise.all(['w_pr_sgd', 'w_pr_myr', 'w_cop', ...OFFICERS.map(o => o.img), 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'].map(async k => {
     const t = await tl.loadAsync('img/' + k + '.png'); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
     const frames = k.startsWith('w_') ? 8 : 1; t.userData = { frames, aspect: t.image.width / frames / t.image.height }; TEX[k] = t;
   }));
@@ -443,6 +555,7 @@ async function init(el) {
     a.k = o.k; a.home = o.home; a.patrolling = 0; a.place(...o.home); a.wanderT = 8 + Math.random() * 20;
     a.onClick = () => API.onOfficer && API.onOfficer(o.k); cops[o.k] = a;
   });
+  spawnResidents();
   // 点击角色身体
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let down = null;
   renderer.domElement.addEventListener('pointerdown', e => (down = [e.clientX, e.clientY]));
@@ -450,7 +563,7 @@ async function init(el) {
     if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
     const r = renderer.domElement.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
-    const hits = ray.intersectObjects([...actors.values(), ...Object.values(cops)].filter(a => !a.dead).map(a => a.hit), false);
+    const hits = ray.intersectObjects([...actors.values(), ...Object.values(cops), ...townies.values(), ...residents].filter(a => !a.dead && a.root.visible).map(a => a.hit), false);
     if (hits[0]) hits[0].object.userData.actor.onClick && hits[0].object.userData.actor.onClick();
   });
   const resize = () => { const w = el.clientWidth, h = el.clientHeight; renderer.setSize(w, h); labelRenderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); };
@@ -459,9 +572,11 @@ async function init(el) {
   renderer.setAnimationLoop(() => {
     const dt = Math.min(0.25, clock.getDelta()); blink += dt;
     { const cp = camera.position, t = controls.target, az = Math.atan2(cp.x - t.x, cp.z - t.z), pitch = Math.atan2(cp.y - t.y, Math.hypot(cp.x - t.x, cp.z - t.z)); _e.set(-pitch * 0.55, az, 0); BQ.setFromEuler(_e); }
-    wander(dt);
+    wander(dt); townWander(dt);
     for (const a of actors.values()) a.update(dt);
     for (const c of Object.values(cops)) c.update(dt);
+    for (const t of townies.values()) if (!actors.has(t.id)) t.update(dt);
+    for (const r of residents) r.update(dt);
     const ph = Math.floor(blink * 3) % 2;
     sirenLights.forEach((l, i) => (l.intensity = alarmOn ? (ph === i ? 60 : 4) : 0));
     for (const R of ROOMS) { const on = hot.has(R.k), el = roomEls[R.k]; if (el && el.classList.contains('hot') !== on) el.classList.toggle('hot', on); if (R.lamp) R.lamp.material.color.set(on ? (ph ? 0xff2d3a : 0x2d5bff) : R.c); }
@@ -485,15 +600,18 @@ let focused = null;
 function focus(k) {
   const R = ROOMS.find(r => r.k === k); if (!R) return;
   focused = k; const narrow = camera.aspect < 1.1;
-  flyTo(R.look[0], R.look[1] + (R.desk ? -0.2 : 0.6), (R.desk || k === 'hub' ? 10 : 11.5) * (narrow ? 1.35 : 1));
+  flyTo(R.look[0], R.look[1] + (R.desk ? -0.2 : 0.6), (k === 'town' ? 19 : R.desk || k === 'hub' ? 10 : 11.5) * (narrow ? 1.35 : 1));
   Object.entries(roomEls).forEach(([kk, el]) => el.classList.toggle('sel', kk === k));
   const c = cops[R.cop]; if (c && API.onRoom) API.onRoom(k);
 }
 
 /* ---------------- 对外接口 ---------------- */
 const MAXZ = 8;
-function sync(list, spawn) {
+const pendingTown = new Map();
+function sync(list, spawn, town = []) {
   const want = new Map(), perZone = {}, over = {};
+  for (const it of town) { const p = actors.get(it.id); if (p && p.leaving) pendingTown.set(it.id, it); }
+  for (const it of list) { const t = townies.get(it.id); if (t) { t.remove(); townies.delete(it.id); } }   // 重新关押：从小区带回来
   list.forEach(it => { perZone[it.zone] = (perZone[it.zone] || 0) + 1; if (perZone[it.zone] <= MAXZ || spawn.has(it.id) || actors.has(it.id)) want.set(it.id, it); else over[it.zone] = (over[it.zone] || 0) + 1; });
   for (const [id, a] of actors) if (!want.has(id) && !a.leaving) { a.remove(); actors.delete(id); }
   for (const it of want.values()) {
@@ -517,11 +635,12 @@ function sync(list, spawn) {
     }
   }
   for (const k of Object.keys(ZONES)) { const n = perZone[k] || 0, o = over[k] || 0, el = roomEls[k]; if (el) el.querySelector('.ck').textContent = n ? `⛓ ${n}${o ? ' +' + o : ''}` : '✓ 空'; }
+  syncTown(town); if (roomEls.town) roomEls.town.querySelector('.ck').textContent = `👥 ${townies.size + residents.length}`;
 }
 window.Scene3D = {
   sync, resetView: () => { focused = null; Object.values(roomEls).forEach(el => el.classList.remove('sel')); overview(); }, focus, rooms: () => ROOMS.map(({ k, ic, name, c }) => ({ k, ic, name, c })),
   setInfo(info) { for (const [k, v] of Object.entries(info)) { const el = roomEls[k]; if (!el) continue; if (v.ck != null) el.querySelector('.ck').textContent = v.ck; el.querySelector('.sub').textContent = v.sub || ''; const i = el.querySelector('.bar i'); i.style.width = Math.max(0, Math.min(100, (v.pct || 0) * 100)) + '%'; i.style.background = v.barC || ''; } },
-  set onRoom(f) { API.onRoom = f; }, _dbg: { actors, cops, findPath, free: (x, z) => free(cOf(x), rOf(z)) },
+  set onRoom(f) { API.onRoom = f; }, _dbg: { actors, cops, townies, residents, findPath, free: (x, z) => free(cOf(x), rOf(z)) },
   speak(k, txt, ms) { const c = cops[k] || cops.acct; if (c) c.say(txt, ms); },
   release(id) { const a = actors.get(id); if (a && !a.leaving) release(a); },
   setAlarm(on, hotList) { alarmOn = on; hot = new Set(hotList); },

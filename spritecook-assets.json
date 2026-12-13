@@ -34,5 +34,13 @@
  {
   "asset_id": "3c782921-b374-4458-ab3d-27b0d9af5b7b",
   "label": "officer walk cycle -> w_cop"
+ },
+ {
+  "asset_id": "c90da649-44ea-4359-aa00-8a49bc99cb44",
+  "label": "residents sheet A (c1-c4)"
+ },
+ {
+  "asset_id": "ad339e9b-fa5e-435b-ba55-6c610c069038",
+  "label": "residents sheet B (c5-c8)"
  }
 ]

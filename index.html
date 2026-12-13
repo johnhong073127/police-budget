@@ -52,6 +52,11 @@ button:disabled{opacity:.5;cursor:default}
 .s3-bub:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
 .s3-desk{display:none}
 .s3-lbl.cop .s3-tag{display:none}.s3-lbl.cop{min-height:10px;min-width:30px}
+.s3-lbl.resident .s3-tag{display:none}.s3-lbl.resident{min-height:10px;min-width:24px}.s3-lbl.freed .s3-tag{background:rgba(30,140,90,.92)}
+#undoT{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;background:#14203f;border:1px solid #f2c94c;color:#fff;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 28px rgba(0,0,0,.55);max-width:92vw;font-size:14px}
+#undoT[hidden]{display:none}#undoT button{background:#f2c94c;color:#14203f;border:0;border-radius:9px;padding:6px 10px;font-weight:800;white-space:nowrap}
+.payee{color:#7ee0a0;font-weight:800}#lst .row.hrow{grid-template-columns:12px 40px 1fr auto auto}.hrow .t{font-size:10px;line-height:1.2;color:var(--mut,#8a93a8)}.hbatch{display:flex;justify-content:space-between;align-items:center;padding:8px 4px 4px;color:#f2c94c;font-weight:800;font-size:13px}
+#lst .un{background:transparent;border:1px solid #ef4b56;color:#ff8a91;border-radius:8px;padding:3px 8px;font-size:12px;white-space:nowrap}
 .station{background:#05070d}
 .s3-room{--c:#f2c94c;pointer-events:auto;cursor:pointer;user-select:none;min-width:118px;background:rgba(10,12,22,.84);border:1.5px solid var(--c);border-radius:10px;padding:5px 9px 6px;box-shadow:0 0 14px color-mix(in srgb,var(--c) 45%,transparent),inset 0 0 10px rgba(0,0,0,.4);transform:translateY(-50%);transition:transform .2s}
 .s3-room:hover,.s3-room.sel{transform:translateY(-50%) scale(1.08);background:rgba(20,24,40,.95)}
@@ -79,7 +84,7 @@ button:disabled{opacity:.5;cursor:default}
 .askbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(242,201,76,.1);border:1px solid rgba(242,201,76,.5);font-size:13px}
 .askbar[hidden]{display:none}.askbar b{color:var(--gold)}.askbar .sp{flex:1;min-width:180px}.askbar button{padding:7px 10px;font-size:12px}
 .card.stat,.card.jail,.cat{cursor:pointer}.card.stat:hover,.card.jail:hover{border-color:rgba(242,201,76,.6)}.cat:hover .top{color:var(--gold)}
-.stat .more{font-size:11px;color:var(--gold);margin-top:6px;opacity:.8}
+.stat .more{position:static;background:none;padding:0;font-size:11px;color:var(--gold);margin-top:6px;opacity:.8}
 #lst{max-width:min(620px,94vw);width:94vw;box-sizing:border-box;overflow-x:hidden}#lst .tabs button{min-width:40%!important}#lst .lh{padding:14px 16px 6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 #lst .tabs{display:flex;gap:6px;padding:0 16px 8px;flex-wrap:wrap}#lst .tabs button{flex:1;min-width:110px;padding:8px 6px;font-size:12.5px;background:#26335f;line-height:1.35}
 #lst .tabs button.on.need{background:#1f9d63}#lst .tabs button.on.want{background:#b6303b}#lst .tabs button.on.inc{background:#2a8f5c}#lst .tabs button.on.exp{background:#7a4a1c}
@@ -286,7 +291,7 @@ dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(2px)}
   <div class="roomchips" id="roomChips"></div>
   <div class="s3-under">
     <div class="feed" id="feed"></div>
-    <div class="s3-btns"><button id="camReset">🎥 总览视角</button><button id="goPend">⛓ 待批准<i id="pendBadge">0</i></button><button id="scanBtn">📸 扫描截图</button><button id="lstBtn">📋 明细</button></div>
+    <div class="s3-btns"><button id="camReset">🎥 总览视角</button><button id="goPend">⛓ 待批准<i id="pendBadge">0</i></button><button id="scanBtn">📸 扫描截图</button><button id="histBtn">📜 释放记录</button><button id="lstBtn">📋 明细</button></div>
   </div>
   <div class="askbar" id="askBar" hidden><span class="sp">🛡 <b>金库守卫：</b><span id="askTxt">所长，今天的开销记了吗？</span></span><button class="gold" id="askScan">📸 扫描截图</button><button class="ghost" id="askAdd">✍ 记一笔</button><button class="ghost" id="askNone">😇 今天没花钱</button></div>
   <input type="file" id="scanFile" accept="image/*" multiple hidden>
@@ -455,7 +460,8 @@ dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(2px)}
   </div>
 </div>
 
-<dialog id="dlg"></dialog><dialog id="lst"></dialog>
+<dialog id="dlg"></dialog><div id="undoT" hidden><span id="undoTxt"></span><button id="undoGo">↩ 撤销</button></div>
+<dialog id="lst"></dialog>
 
 <script>
 /* ======================= 数据 ======================= */
@@ -470,7 +476,7 @@ const BUILTIN={
   ['餐饮',['GRABFOOD','GRAB FOOD','FOODPANDA','DELIVEROO','SHOPEEFOOD','MCDONALD','MCDONALDS','KFC','STARBUCKS','SUBWAY','PIZZA','BURGER','KOPI','COFFEE','CAFE','RESTAURANT','RESTORAN','FOOD','BAKERY','BREADTALK','TOAST BOX','YA KUN','KOPITIAM','MAMAK','SUSHI','BUBBLE TEA','CHAGEE','TEALIVE','LIHO','KOI','MIXUE','EATERY','HAWKER','NASI','DIN TAI FUNG','HAIDILAO','JOLLIBEE','DOMINO']],
   ['交通',['GRAB','GOJEK','TADA','RYDE','COMFORT','CDG','SMRT','MRT','LRT','KTM','TRANSIT','TRANSITLINK','BUS','EZ-LINK','EZLINK','SIMPLYGO','TOUCH N GO','TOUCHNGO','TNG','PETRONAS','SHELL','CALTEX','ESSO','PETRON','BHPETROL','SPC','PARKING','CARPARK','ERP','TOLL','AIRASIA','SCOOT','SINGAPORE AIRLINES','MALAYSIA AIRLINES','TAXI','KLIA','CHANGI']],
   ['日用超市',['FAIRPRICE','NTUC','GIANT','COLD STORAGE','SHENG SIONG','AEON','LOTUS','LOTUSS','TESCO','MYDIN','JAYA GROCER','VILLAGE GROCER','SPEEDMART','7-ELEVEN','7 ELEVEN','7ELEVEN','FAMILYMART','CHEERS','WATSONS','GUARDIAN','DAISO','MR DIY','MR. DIY','DON DON DONKI','DONKI','KK SUPER','ECONSAVE','SUPERMARKET','MINIMART','GROCER']],
-  ['购物',['SHOPEE','LAZADA','TAOBAO','AMAZON','ZALORA','UNIQLO','H&M','ZARA','IKEA','COURTS','HARVEY NORMAN','APPLE.COM','APPLE STORE','DECATHLON','SEPHORA','TEMU','SHEIN','MALL','PAYPAL','CHALLENGER','BEST DENKI']],
+  ['购物',['SHOPEE','LAZADA','TAOBAO','AMAZON','ZALORA','UNIQLO','H&M','ZARA','IKEA','COURTS','HARVEY NORMAN','APPLE.COM','APPLE STORE','DECATHLON','SEPHORA','TEMU','SHEIN','PINDUODUO','PDD','ALIEXPRESS','ALIPAY','TIKTOK SHOP','MALL','PAYPAL','CHALLENGER','BEST DENKI']],
   ['娱乐旅行',['NETFLIX','SPOTIFY','DISNEY','YOUTUBE','STEAM','PLAYSTATION','NINTENDO','CINEMA','GSC','TGV','GOLDEN VILLAGE','SHAW','KARAOKE','KTV','GENTING','HOTEL','AGODA','BOOKING.COM','KLOOK','TRIP.COM','AIRBNB','EXPEDIA','CHATGPT','OPENAI','CLAUDE']],
   ['账单水电',['SP SERVICES','SP GROUP','SINGTEL','STARHUB','M1','SIMBA','CIRCLES','TNB','TENAGA','SYABAS','AIR SELANGOR','INDAH WATER','UNIFI','TM','TIME DOTCOM','MAXIS','CELCOM','DIGI','CELCOMDIGI','U MOBILE','ASTRO','TOWN COUNCIL','BILL','UTILITIES','ELECTRICITY']],
   ['住房',['RENT','RENTAL','SEWA','HDB','MORTGAGE','HOUSING','CONDO','MANAGEMENT FEE','PROPERTY']],
@@ -600,7 +606,8 @@ function renderJails(){
       zoneTitle:j?jailTitle(j):'存款候审室',title:`${fmtC(e.amount,e.cur)} · ${e.note||e.desc||''}`}});
   spawn.forEach(id=>sceneSpawn.add(id));spawn=new Set();
   $('pendBadge').textContent=pend.length;
-  if(window.Scene3D){Scene3D.sync(list,sceneSpawn);sceneSpawn=new Set();Scene3D.setAlarm(lastHot.size>0,[...lastHot]);Scene3D.setInfo(roomInfo())}}
+  const town=all.filter(e=>e.approved&&e.type==='expense').sort((a,b)=>(b.relAt||b.id/1000)-(a.relAt||a.id/1000)).slice(0,18).map(e=>({id:e.id,cur:e.cur,cat:e.cat,amt:fmtC(e.amount,e.cur),tag:icon(e.type,e.cat)+' '+(payeeName(e)?'→'+payeeName(e).slice(0,10):e.cat),title:`已释放 · ${fmtC(e.amount,e.cur)} · ${e.note||e.desc||''}`}));
+  if(window.Scene3D){Scene3D.sync(list,sceneSpawn,town);sceneSpawn=new Set();Scene3D.setAlarm(lastHot.size>0,[...lastHot]);Scene3D.setInfo(roomInfo())}}
 // 每个房间标签上的数字和进度条
 let lastHot=new Set();
 function roomInfo(){
@@ -615,12 +622,14 @@ function roomInfo(){
   o.expc={ck:`✓${ex.length}`,sub:`开销 ${fmtB(m.exp)}`,pct:m.inc?m.exp/m.inc:0};
   o.depc={ck:`✓${inc.length}`,sub:`收入 ${fmtB(m.inc)}`,pct:m.inc?Math.min(1,m.inc/Math.max(m.inc,m.exp)):0};
   const fi=S.fixed.filter(f=>f.type==='income');
+  {const r=ex.filter(e=>e.approved);o.town={sub:`本月获释 ${r.length} 名 · ${fmtB(r.reduce((t,e)=>t+toBase(e.amount,e.cur),0))}`,pct:ex.length?r.length/ex.length:0}}
   o.hub={ck:'',sub:`本月评分 ${grade(m)[0]} · 储蓄率 ${m.inc?Math.round(m.net/m.inc*100)+'%':'—'}`,pct:m.inc?Math.max(0,m.net/m.inc):0};
   return o}
 function roomLine(k){
   const j=JAILS.find(x=>x.k===k);
   if(j){const m=monthSum(view),d=m.j[k],ps=inMonth(view).filter(e=>!e.approved&&jailOf(e)===k);return[j.need==='want'?'inv':'expc',`「${jailTitle(j)}」本月关过 ${d.n} 名，共 ${fmtC(d.amt,j.cur)}；现在还关着 ${ps.length} 名${ps.length?'：'+ps.slice(0,3).map(e=>e.cat+' '+fmtC(e.amount,e.cur)).join('、'):''}`]}
   if(k==='hub')return['acct','指挥中枢：'+officerLine('acct')];
+  if(k==='town'){const r=inMonth(view).filter(e=>e.approved&&e.type==='expense'),tr=r.filter(e=>payeeName(e));return['insp',`外面的小区：本月获释 ${r.length} 名在这里生活（他们去哪家店 = 钱花在哪）${tr.length?`；转账 ${tr.length} 笔给 ${[...new Set(tr.map(payeeName))].slice(0,3).join('、')}`:''}。点人物看档案，放错了可以关回去。`]}
   return[k==='vault'?'vault':k,officerLine(k==='vault'?'vault':k)]}
 window.__onSceneReady=()=>{
   Scene3D.onPick=id=>openPrisoner(id);
@@ -703,7 +712,7 @@ function render(){
   // 待审名单
   const pend=inMonth(view).filter(e=>!e.approved).sort((a,b)=>toBase(b.amount,b.cur)-toBase(a.amount,a.cur));
   $('pendCnt').textContent=`共 ${pend.length} 名`;
-  $('pendList').innerHTML=pend.length?pend.map(e=>`<div class="item" data-id="${e.id}"><span class="chip ${e.cur}"></span><div class="d">${e.date.slice(5).replace('-','/')}</div><div><div>${icon(e.type,e.cat)} ${esc(e.cat)} ${e.type==='expense'?`<span class="tg ${e.need}" style="font-size:10px;padding:1px 5px;border-radius:6px">${e.need==='want'?'不必要':'必要'}</span>`:''}</div><div class="n">${esc(e.note||e.desc||'')}</div></div><div class="a ${e.type==='income'?'inc':'exp'}">${e.type==='income'?'+':'−'}${fmtC(e.amount,e.cur)}</div><button class="ok" data-ok="${e.id}">批准</button></div>`).join('')
+  $('pendList').innerHTML=pend.length?pend.map(e=>`<div class="item" data-id="${e.id}"><span class="chip ${e.cur}"></span><div class="d">${e.date.slice(5).replace('-','/')}</div><div><div>${icon(e.type,e.cat)} ${esc(e.cat)} ${e.type==='expense'?`<span class="tg ${e.need}" style="font-size:10px;padding:1px 5px;border-radius:6px">${e.need==='want'?'不必要':'必要'}</span>`:''}</div><div class="n">${payeeName(e)?`<span class="payee">${e.type==='income'?'← 来自':'→ 转给'} ${esc(payeeName(e))}</span> · `:''}${esc(e.note||e.desc||'')}</div></div><div class="a ${e.type==='income'?'inc':'exp'}">${e.type==='income'?'+':'−'}${fmtC(e.amount,e.cur)}</div><button class="ok" data-ok="${e.id}">批准</button></div>`).join('')
     :'<div class="muted" style="text-align:center;padding:20px">本月没有待审犯人 👮</div>';
   const otherP=S.entries.filter(e=>!e.approved&&!e.date.startsWith(view)).length;$('pendOther').textContent=otherP?`其他月份还有 ${otherP} 名待审`:'';
   $('roster').innerHTML=OFF.map(o=>`<div class="rc" data-k="${o.k}"><img src="img/${o.img}.png" alt=""><div><b>${o.name}</b> <span class="muted">· ${o.job}</span><br>${esc(officerLine(o.k))}</div></div>`).join('');
@@ -736,20 +745,21 @@ function openPrisoner(id){
     <span class="st ${e.approved?'o':'w'}">${e.approved?'已释放':'待批准'}</span><div class="big ${inc?'inc':'exp'}" style="margin-top:8px">${fmtC(e.amount,e.cur)}</div>${e.cur!==S.base?`<div class="muted">≈ ${fmtB(toBase(e.amount,e.cur))}</div>`:''}</div></div>
   <div class="dbody"><div class="dl">
     <div><b>罪名</b><span>${inc?'💰 存款 / 收入':'🚨 开销 / 花费'}</span></div>
-    <div><b>日期</b><span>${e.date}</span></div>
+    <div><b>日期</b><span>${e.date}</span></div>${e.approved&&e.relAt?`<div><b>释放时间</b><span>${relTime(e.relAt)}${e.relB?' · 批量释放':''}</span></div>`:''}
     <div><b>银行说明</b><span>${esc(e.desc||'—')}</span></div>
     <div><b>来源</b><span>${e.src==='import'?'🏦 银行账单导入':e.src==='fixed'?(inc?'💼 每月固定收入（自动登记）':'📌 每月固定开销（自动登记）'):e.src==='scan'?'📸 截图扫描':'✍ 手动登记'}</span></div></div>
   ${inc?'':`<label>🏛 关在哪个监狱（分错了就点另一个）</label><div class="jpick">${JAILS.map(j=>`<button type="button" data-j="${j.k}" class="${jailOf(e)===j.k?'on':''}">${jailTitle(j)}</button>`).join('')}</div>`}
   <label>金额（${e.cur}）${e.est?' —— 这是预估金额，请改成实际到手的金额':''}</label><input id="dAmt" type="number" min="0" step="0.01" inputmode="decimal" value="${e.amount}">
   <label>类别（🕵 调查员依据：${esc(e.why||'—')}）</label><select id="dCat">${catOptions(e.type,e.cat)}</select>
   <div id="dLearn" hidden><label><input type="checkbox" id="dLearnOn" checked style="width:auto"> 🕵 教调查员：说明含有</label><input id="dKw" value="${esc(kw)}"><span class="muted">的都归为这个类别</span></div>
+  <label>${inc?'💸 谁转给你（付款人）':'🔁 转给谁（收款人）'}</label><input id="dPayee" value="${esc(payeeName(e))}" placeholder="${inc?'例如：公司 / 朋友名字':'转账给谁？例如：妈妈、房东、Jie Ying'}">
   <label>原因 / 备注</label><input id="dNote" value="${esc(e.note||'')}" placeholder="写下这笔钱的原因…">
   <div class="dbtns">${e.approved?'<button class="ghost" id="dUn">↩ 重新关押</button>':`<button class="ok" id="dOk">${inc?'✅ 批准入金库':'✅ 批准释放'}</button>`}
   <button class="ghost" id="dSave">💾 保存</button><button class="danger" id="dDel">🗑</button><button class="ghost" id="dClose">关闭</button></div></div>`;
   let pickJ=jailOf(e);
   dlg.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{pickJ=b.dataset.j;dlg.querySelectorAll('[data-j]').forEach(x=>x.classList.toggle('on',x===b))});
   $('dCat').onchange=()=>{$('dLearn').hidden=!($('dCat').value!==e.cat&&kw)};
-  const apply=()=>{const nc=$('dCat').value;e.note=$('dNote').value.trim();
+  const apply=()=>{const nc=$('dCat').value;e.note=$('dNote').value.trim();{const pv=$('dPayee').value.trim();e.payee=pv||(payeeOf(e.desc||'')?'':undefined)}
     const na=Math.round(parseFloat($('dAmt').value)*100)/100;if(na>0&&na!==e.amount){e.amount=na;if(e.est){e.est=undefined;e.why='💼 每月收入（所长确认金额）'}}else if(na>0&&e.est){e.est=undefined;e.why='💼 每月收入（所长确认金额）'}
     if(nc!==e.cat){e.cat=nc;e.why='所长指认';if(e.type==='expense'&&e.needBy!=='所长指定'&&pickJ===jailOf(e))e.need=needOf(nc);
       if(!$('dLearn').hidden&&$('dLearnOn').checked&&$('dKw').value.trim()){const k=$('dKw').value.trim().toUpperCase();S.rules=S.rules.filter(r=>!(r.k===k&&r.t===e.type));S.rules.push({k,c:nc,t:e.type});
@@ -757,13 +767,14 @@ function openPrisoner(id){
         setTimeout(()=>speak(`记住了！含「${k}」= ${nc}${n?`，顺便重新分类了 ${n} 笔`:''}`,'inv'),200)}}
     if(!inc&&pickJ!==jailOf(e)){const j=JAILS.find(x=>x.k===pickJ);e.cur=j.cur;e.need=j.need;e.needBy='所长指定';setTimeout(()=>speak(`已移到「${jailTitle(j)}」`,'inv'),250)}};
   if($('dOk'))$('dOk').onclick=()=>{apply();dlg.close();approve(e)};
-  if($('dUn'))$('dUn').onclick=()=>{apply();e.approved=false;save();render();dlg.close();speak('重新关押！','insp')};
+  if($('dUn'))$('dUn').onclick=()=>{apply();rejail([e]);dlg.close()};
   $('dSave').onclick=()=>{apply();save();render();dlg.close()};
   $('dDel').onclick=()=>{if(confirm('确定删除这笔记录？')){S.entries=S.entries.filter(x=>x!==e);save();render();dlg.close()}};
   $('dClose').onclick=()=>dlg.close();
   dlg.showModal()}
 function approve(e,quiet){
-  if(!e||e.approved)return;e.approved=true;window.Scene3D&&Scene3D.release(e.id);save();render();
+  if(!e||e.approved)return;e.approved=true;e.relAt=Date.now();e.relB=undefined;window.Scene3D&&Scene3D.release(e.id);save();render();
+  undoToast([e],`已${e.type==='income'?'入库':'释放'}：${e.cat} ${fmtC(e.amount,e.cur)}${payeeName(e)?' → '+payeeName(e):''}`);
   if(!quiet)speak(e.type==='income'?pick(['存款押进金库！','金库 +'+fmtC(e.amount,e.cur)+'，漂亮！']):pick(['批准释放，开销结案。','放人！'+e.cat+' '+fmtC(e.amount,e.cur)+' 结案。']),e.type==='income'?'vault':'insp')}
 
 /* ======================= 导入：CSV / 粘贴 ======================= */
@@ -833,9 +844,9 @@ function candOf(date,type,amount,cur,desc,keys,usedFix){
   if(!dup){const fx=S.entries.find(e=>e.src==='fixed'&&e.type===type&&e.cur===cur&&e.date.slice(0,7)===date.slice(0,7)&&!usedFix.has(e.id)&&(Math.abs(e.amount-amount)<0.01||(type==='income'&&e.cat===cl.cat)));
     if(fx){usedFix.add(fx.id);const diff=Math.abs(fx.amount-amount)>=0.01;if(diff||fx.est)fixUpd={id:fx.id,amount};
       dup=(type==='income'?'💼 每月收入「':'📌 固定开销「')+fx.note+'」已登记'+(diff?`，金额按银行改成 ${fmtC(amount,cur)}`:'')}}
-  return{date,type,amount,cur,desc,cat:cl.cat,why:cl.why,dup,fixUpd,need:type==='expense'?needOf(cl.cat):undefined}}
+  return{date,type,amount,cur,desc,payee:payeeOf(desc),cat:cl.cat,why:cl.why,dup,fixUpd,need:type==='expense'?needOf(cl.cat):undefined}}
 // 银行上看到的实际薪水：直接改本月那笔固定收入，并视为已确认
-function applyFixUpd(list){let n=0;for(const c of list)if(c.fixUpd){const e=S.entries.find(x=>x.id===c.fixUpd.id);if(!e)continue;e.amount=c.fixUpd.amount;e.est=undefined;e.why='🏦 按银行账单确认金额';if(!e.approved){e.approved=true;window.Scene3D&&Scene3D.release(e.id)}n++}
+function applyFixUpd(list){let n=0;for(const c of list)if(c.fixUpd){const e=S.entries.find(x=>x.id===c.fixUpd.id);if(!e)continue;e.amount=c.fixUpd.amount;e.est=undefined;e.why='🏦 按银行账单确认金额';if(!e.approved){e.approved=true;e.relAt=Date.now();window.Scene3D&&Scene3D.release(e.id)}n++}
   if(n)setTimeout(()=>speak(`💼 按银行账单更新了 ${n} 笔每月收入的实际金额`,'depc',3500),1200);return n}
 function buildPreview(){
   $('mSplitBox').hidden=$('mMode').value!=='split';$('mSignBox').hidden=$('mMode').value==='split';
@@ -852,7 +863,7 @@ $('impDemo').onclick=()=>{const d=new Date(),y=d.getFullYear(),mo=pad(d.getMonth
   $('impCur').value='SGD';startImport($('impText').value)};
 $('impGo').onclick=()=>{
   const{out}=buildCandidates(),ok=out.filter(x=>!x.dup),upd=applyFixUpd(out);if(!ok.length){if(upd){save();render()}return}
-  const added=ok.map(x=>({id:newId(),type:x.type,cat:x.cat,amount:x.amount,cur:x.cur,date:x.date,note:'',desc:x.desc,approved:false,src:'import',why:x.why,need:x.need}));
+  const added=ok.map(x=>({id:newId(),type:x.type,cat:x.cat,amount:x.amount,cur:x.cur,date:x.date,note:'',desc:x.desc,approved:false,src:'import',why:x.why,need:x.need,payee:x.payee||undefined}));
   S.entries.push(...added);save();
   const cnt={};added.forEach(e=>{const k=e.date.slice(0,7);cnt[k]=(cnt[k]||0)+1});view=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||b.localeCompare(a))[0];
   added.forEach(e=>spawn.add(e.id));IMP=null;$('impMap').hidden=true;$('impText').value='';$('impFile').value='';
@@ -871,29 +882,55 @@ function findDate(l){
     [/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/,m=>mk(m[1],m[2],m[3])],
     [/(\d{4})年(\d{1,2})月(\d{1,2})日?/,m=>mk(m[1],m[2],m[3])],
     [/(\d{1,2})月(\d{1,2})日/,m=>mk(Y,m[1],m[2])],
-    [/\b(\d{1,2})[\s\-\/.]*(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]*\.?(?:[\s\-\/.,]+(\d{4}|\d{2})\b)?/i,m=>mk(m[3]||Y,MON[m[2].toUpperCase()],m[1])],
+    [/\b(\d{1,2})[\s\-\/.]*(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]*\.?(?:[\s\-\/.,]+((?:19|20)\d{2}|\d{2})(?!\d))?/i,m=>mk(m[3]||Y,MON[m[2].toUpperCase()],m[1])],
     [/\b(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]*\.?\s+(\d{1,2})\b(?:,?\s+(\d{4}))?/i,m=>mk(m[3]||Y,MON[m[1].toUpperCase()],m[2])],
     [/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})\b/,m=>df==='MDY'?mk(m[3],m[1],m[2]):mk(m[3],m[2],m[1])],
     [/today|今天|hari ini/i,()=>today()],
     [/yesterday|昨天|semalam/i,()=>{const d=new Date(Date.now()-864e5);return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}]];
   for(const [re,f] of tries){m=l.match(re);if(m){const d=f(m);if(d)return{date:d,text:m[0]}}}
   return null}
+// 截图 → 交易：按「区块」读。银行 App 常把说明拆成好几行、金额单独一行（例如 UOB：说明…  "- 6.29 SGD"），
+// 说明里出现的外币金额（HKD 36.78 等）只是原始刷卡金额，不是另一笔交易。
+const OCR_FX='HKD|USD|CNY|RMB|THB|EUR|GBP|JPY|AUD|IDR|TWD|KRW|PHP|VND|INR|NZD|CAD|CHF|AED|BND';
+const OCR_LOCAL='S\\$|SGD|RM|MYR';
+const OCR_AMT=new RegExp(`([+\\-−–])?\\s*(${OCR_LOCAL}|\\$)?\\s*([+\\-−–])?\\s*(\\d{1,3}(?:,\\d{3})+\\.\\d{2}|\\d+\\.\\d{2})(?!\\d)\\s*(${OCR_LOCAL})?\\s*(CR|DR)?\\b`,'gi');
+const OCR_CHROME=/^(?:(?:details|transactions?|transaction history|set amount to lock|pay or transfer|one account|account|accounts|back|filter|search|history|today|yesterday|more|done|close|view all|statement|[<>←→x×]+)\s*)+$|^\d{1,2}:\d{2}\b.*$/i;
+function curOfAmt(s){return /RM|MYR/i.test(s)?'MYR':/S\$|SGD/i.test(s)?'SGD':null}
+function amtIn(l){
+  // 一行里最后一个「本地货币」金额；紧挨着外币代码的不算
+  let best=null;OCR_AMT.lastIndex=0;let m;
+  while((m=OCR_AMT.exec(l))){const before=l.slice(Math.max(0,m.index-5),m.index),after=l.slice(m.index+m[0].length,m.index+m[0].length+5);
+    if(new RegExp(`(${OCR_FX})\\s*$`,'i').test(before+(m[1]||'')+(m[2]||''))||new RegExp(`^\\s*(${OCR_FX})\\b`,'i').test(after))continue;
+    best=m}
+  return best}
+function refDate(t){const m=String(t).match(/\b[A-Z]{2,4}(\d{2})(\d{2})(\d{2})\d{6,}\b/);if(!m)return null;const y=2000+ +m[1],mo=+m[2],d=+m[3];if(mo<1||mo>12||d<1||d>31||y<2015)return null;return`${y}-${pad(mo)}-${pad(d)}`}
+function cleanDesc(d){return d.replace(/\bMisc\s*DR-?\s*/gi,' ').replace(/\bDebit\s*Card\b/gi,' ').replace(/\b[A-Z]{2,4}\d{10,}\b/g,' ').replace(/\b\d{4}\s\d{6,8}\b/g,' ').replace(/[~#*_=|]+/g,' ').replace(/\s+/g,' ').trim()}
+// 转账对象：PayNow / FAST / DuitNow / IBG 等转账，去掉银行代码和参考号后剩下的名字
+function payeeOf(d){
+  if(!/\b(?:PIB|MBK|IBG)\d{8,}|PAYNOW|\bFAST\b|TRANSFER|\bTRF\b|DUITNOW|\bIBG\b|INSTANT TRANSFER|FUND TRANSFER|转账|转给/i.test(d))return'';
+  const s=d.replace(/\b(PAYNOW|FAST|OTHR|OTHER|TRANSFER|TRF|MOBILE|DUITNOW|IBG|INSTANT|GIRO|FUNDS?|IB|TO|FROM|INTERBANK|PAYMENT|MISC|DR|CR|DEBIT|CREDIT|CARD|QR|SGQR|BILL|REF|INB|IBK|ATM)\b/gi,' ')
+    .replace(/\b[A-Z]{2,4}\d{8,}\b/gi,' ').replace(/\d[\d\s\-\/]{4,}/g,' ').replace(/[^A-Za-z\u4e00-\u9fa5 .'&]/g,' ').replace(/\s+/g,' ').trim();
+  return s.length>=2?s.slice(0,40):''}
 function ocrToRows(lines,def){
-  const out=[];let curDate=null,prevText='';
-  const AMT=/([+\-−–])?\s*(?:S\$|RM|MYR|SGD|\$)?\s*([+\-−–])?\s*(\d{1,3}(?:,\d{3})+\.\d{2}|\d+\.\d{2})\s*(CR|DR)?\b/i;
-  for(const raw of lines){const l=raw.replace(/[|•]/g,' ').replace(/\s+/g,' ').trim();if(!l)continue;
-    const d=findDate(l);if(d)curDate=d.date;const l2=d?l.replace(d.text,' '):l;
-    if(/balance|baki|余额|available|total|jumlah/i.test(l2)){prevText='';continue}
-    const m=l2.match(AMT);
-    if(!m){if(l2.replace(/[^A-Za-z一-龥]/g,'').length>=3)prevText=l2.trim();continue}
-    const num=parseFloat(m[3].replace(/,/g,''));if(!(num>0))continue;
-    let type=def;const sg=m[1]||m[2];if(sg)type=sg==='+'?'income':'expense';if(m[4])type=/cr/i.test(m[4])?'income':'expense';
-    let desc=l2.replace(m[0],' ').replace(/[+\-−–]?\s*(?:RM|S\$|SGD|MYR)[^\sA-Za-z]*/gi,' ').replace(/[~#*_=|]+/g,' ').replace(/\s+/g,' ').trim();if(desc.replace(/[^A-Za-z一-龥]/g,'').length<3)desc=prevText;
-    // 识别时 +/− 号常常被认错：再看整行有没有 + 号，或者是不是薪水、利息这类收入关键词
-    if(!sg&&!m[4]){if(/\+\s*(?:RM|S\$|SGD|MYR|\$)/i.test(l2))type='income';else if(/[\-−–]\s*(?:RM|S\$|SGD|MYR|\$)/i.test(l2))type='expense';else if(classify(desc,'income').why.startsWith('关键词'))type='income'}
-    else if(type==='expense'&&!m[4]&&/\+/.test(l2)&&!/[\-−–]/.test(l2))type='income';
-    const cur=/RM|MYR/i.test(m[0])?'MYR':/S\$|SGD/i.test(m[0])?'SGD':null;
-    out.push({date:curDate||today(),desc:desc||'截图交易',amt:(type==='expense'?'-':'')+num.toFixed(2),cur});prevText=''}
+  const out=[];let header=null,buf=[],bufDate=null;
+  const push=(m,rest)=>{
+    const num=parseFloat(m[4].replace(/,/g,''));if(!(num>0))return;
+    let type=def;const sg=m[1]||m[3];if(sg)type=sg==='+'?'income':'expense';if(m[6])type=/cr/i.test(m[6])?'income':'expense';
+    const rawTxt=[...buf,rest].join(' ');let desc=cleanDesc(rawTxt);if(desc.replace(/[^A-Za-z一-龥]/g,'').length<3)desc='截图交易';
+    if(!sg&&!m[6]){const ci=classify(desc,'income');if(ci.why.startsWith('关键词')&&ci.cat!=='转入'&&!/DEBIT|PAYMENT|PURCHASE|TRANSFER|PAYNOW|DUITNOW/i.test(desc))type='income'}
+    out.push({date:refDate(rawTxt)||header||bufDate||null,desc,amt:(type==='expense'?'-':'')+num.toFixed(2),cur:curOfAmt((m[2]||'')+' '+(m[5]||'')),payee:payeeOf(desc)});
+    buf=[];bufDate=null};
+  for(const raw of lines){const l=raw.replace(/[|•]/g,' ').replace(/\s+/g,' ').trim();if(!l||OCR_CHROME.test(l))continue;
+    if(/balance|baki|余额|available|jumlah|total/i.test(l)){buf=[];bufDate=null;continue}
+    const d=findDate(l),rest0=d?l.replace(d.text,' ').trim():l;
+    // 只有日期的一行 = 日期标题（例如「07 Dec」）
+    if(d&&rest0.replace(/[^A-Za-z一-龥]/g,'').length<3&&!amtIn(rest0)){header=d.date;out.forEach(r=>{if(!r.date)r.after=r.after||d.date});continue}
+    const m=amtIn(l);
+    if(!m){if(d&&!bufDate)bufDate=d.date;if(l.replace(/[^A-Za-z一-龥]/g,'').length>=2){buf.push(l);if(buf.length>4)buf.shift()}continue}
+    if(d&&!bufDate&&!header)bufDate=d.date;
+    push(m,l.slice(0,m.index)+' '+l.slice(m.index+m[0].length))}
+  // 屏幕最上面、还没看到日期标题的交易：用说明里的日期，没有就用下面第一个日期标题
+  const t=today();out.forEach(r=>{r.date=r.date||r.after||t;if(r.date>t){const[y,mo,dd]=r.date.split('-');r.date=`${+y-1}-${mo}-${dd}`}delete r.after});
   return out}
 async function ocrFiles(files){
   const st=$('ocrStat');$('ocrThumbs').innerHTML='';files.forEach(f=>{const i=new Image();i.src=URL.createObjectURL(f);$('ocrThumbs').appendChild(i)});
@@ -932,7 +969,7 @@ async function scanFiles(files){
       if(!c.dup&&seen.has(sk))c.dup='重叠截图里的同一笔';seen.add(sk);(c.dup?skip:ok).push(c)}
     const upd=applyFixUpd(skip);if(upd){save();render()}
     if(!ok.length){say(upd?`✅ 没有新的犯人；按截图更新了 ${upd} 笔每月收入的实际金额。`:rows.length?`⚠ 识别到 ${rows.length} 笔，但全部已经登记过了（${skip.map(x=>x.dup).filter((v,i,a)=>a.indexOf(v)===i).join('、')}）。`:'⚠ 没在截图里找到金额（需要像 12.50 这样带两位小数）。请用银行 App 的交易列表截图，尽量清晰、不要裁掉金额。');speak('截图里没有新的犯人。','inv');return}
-    const added=ok.map(x=>({id:newId(),type:x.type,cat:x.cat,amount:x.amount,cur:x.cur,date:x.date,note:'',desc:x.desc,approved:false,src:'scan',why:x.why,need:x.need}));
+    const added=ok.map(x=>({id:newId(),type:x.type,cat:x.cat,amount:x.amount,cur:x.cur,date:x.date,note:'',desc:x.desc,approved:false,src:'scan',why:x.why,need:x.need,payee:x.payee||undefined}));
     S.entries.push(...added);save();lastScan=added.map(e=>e.id);
     const cnt={};added.forEach(e=>{const k=e.date.slice(0,7);cnt[k]=(cnt[k]||0)+1});view=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||b.localeCompare(a))[0];
     added.forEach(e=>spawn.add(e.id));render();
@@ -941,11 +978,15 @@ async function scanFiles(files){
     say(`<b>✅ 扫描完成：${added.length} 名犯人已押送入狱</b>（等你批准）<br>
       ✅ 必要 ${need.length} 笔 ${sum(need)}　❌ 不必要 ${want.length} 笔 ${sum(want)}　💰 存入 ${inc.length} 笔 ${sum(inc)}${skip.length?`　⏭ 跳过 ${skip.length} 笔（已登记/重叠）`:''}
       ${unk.length?`<br>⚠ ${unk.length} 笔认不出商家，先放进「不必要」—— 点该犯人打开档案即可改类别和监狱。`:''}
-      <table>${added.slice(0,30).map(e=>`<tr><td>${e.date.slice(5)}</td><td>${icon(e.type,e.cat)} ${esc(e.desc).slice(0,28)}</td><td class="${e.type==='income'?'inc':'exp'}">${e.type==='income'?'+':'−'}${fmtC(e.amount,e.cur)}</td><td>${e.type==='income'?'存入':e.need==='need'?'✅ 必要':'❌ 不必要'}</td></tr>`).join('')}</table>
+      <table>${added.slice(0,30).map(e=>`<tr><td>${e.date.slice(5)}</td><td><span class="chip ${e.cur}"></span> ${icon(e.type,e.cat)} ${e.payee?'→ <b>'+esc(e.payee)+'</b>':esc(e.desc).slice(0,28)}</td><td class="${e.type==='income'?'inc':'exp'}">${e.type==='income'?'+':'−'}${fmtC(e.amount,e.cur)}</td><td>${e.type==='income'?'存入':e.need==='need'?'✅ 必要':'❌ 不必要'}</td></tr>`).join('')}</table>
       ${added.length>30?`<div class="muted">…还有 ${added.length-30} 笔</div>`:''}
+      <div class="muted" style="margin-top:6px">货币：${['SGD','MYR'].map(c=>{const n=added.filter(e=>e.cur===c).length;return n?`${c==='SGD'?'🟧 新币 SGD':'🟦 马币 MYR'} ${n} 笔`:''}).filter(Boolean).join('　')}　认错了可以一键改：</div>
+      <div class="tools" style="margin-top:4px"><button class="ghost" data-sc="SGD">全部改成 🟧 新币</button><button class="ghost" data-sc="MYR">全部改成 🟦 马币</button></div>
       <div class="tools" style="margin-top:6px"><button class="ghost" id="scanUndo">↩ 撤销这次扫描</button><button class="ghost" id="scanClose">关闭</button></div>`);
     $('scanUndo').onclick=()=>{if(!confirm(`撤销刚才扫描的 ${lastScan.length} 笔？`))return;const ids=new Set(lastScan);S.entries=S.entries.filter(e=>!ids.has(e.id));lastScan=[];save();render();say('');speak('已撤销这次扫描。','inv')};
     $('scanClose').onclick=()=>say('');
+    box.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{const c=b.dataset.sc,ids=new Set(lastScan);let n=0;S.entries.forEach(e=>{if(ids.has(e.id)&&e.cur!==c){e.cur=c;n++}});save();render();
+      box.querySelectorAll('.chip.SGD,.chip.MYR').forEach(x=>x.className='chip '+c);speak(`已把这次扫描的 ${n} 笔改成${c==='SGD'?'新币':'马币'}`,'inv')});
     $('station').scrollIntoView({behavior:'smooth'});
     speak(`扫描完成！${added.length} 名入狱：必要 ${need.length}、不必要 ${want.length}、存入 ${inc.length}`,'insp',3500);
     if(unk.length)setTimeout(()=>speak(`${unk.length} 名身份不明，请所长指认`,'inv',3500),3600)}
@@ -958,36 +999,62 @@ function openList(o={}){LS={tab:'need',cur:'',cat:'',st:'',...o};drawList();if(!
 function drawList(){
   const[y,mo]=view.split('-').map(Number),all=inMonth(view);
   const base=all.filter(e=>(!LS.cur||e.cur===LS.cur)&&(!LS.st||(LS.st==='pend'?!e.approved:e.approved)));
-  const pick=t=>base.filter(e=>t==='inc'?e.type==='income':e.type==='expense'&&(t==='exp'||(t==='want'?e.need==='want':e.need!=='want')));
+  const pick=t=>base.filter(e=>t==='pay'?!!payeeName(e):t==='inc'?e.type==='income':e.type==='expense'&&(t==='exp'||(t==='want'?e.need==='want':e.need!=='want')));
   const sumB=a=>a.reduce((t,e)=>t+toBase(e.amount,e.cur),0);
-  const tabs=[['need','✅ 必要'],['want','❌ 不必要'],['inc','💰 收入'],['exp','🚨 全部开销']].map(([k,l])=>{const a=pick(k);return`<button class="${k} ${LS.tab===k?'on':''}" data-t="${k}">${l}<br><b>${fmtB(sumB(a))}</b> · ${a.length} 笔</button>`}).join('');
-  let list=pick(LS.tab);if(LS.cat)list=list.filter(e=>e.cat===LS.cat);
-  const g={};list.forEach(e=>(g[e.cat]=g[e.cat]||[]).push(e));
+  const tabs=[['need','✅ 必要'],['want','❌ 不必要'],['inc','💰 收入'],['exp','🚨 全部开销'],['pay','🔁 转账对象']].map(([k,l])=>{const a=pick(k);return`<button class="${k} ${LS.tab===k?'on':''}" data-t="${k}">${l}<br><b>${fmtB(sumB(a))}</b> · ${a.length} 笔</button>`}).join('');
+  const PAY=LS.tab==='pay',gk=e=>PAY?payeeName(e):e.cat;
+  let list=pick(LS.tab);if(LS.cat)list=list.filter(e=>gk(e)===LS.cat);
+  const g={};list.forEach(e=>(g[gk(e)]=g[gk(e)]||[]).push(e));
   const groups=Object.entries(g).sort((a,b)=>sumB(b[1])-sumB(a[1]));
-  const inc=LS.tab==='inc',tot=sumB(list),allTot=sumB(pick(LS.tab==='inc'?'inc':'exp'));
+  const inc=LS.tab==='inc',sumB0=sumB;const sumS=a=>PAY?a.reduce((t,e)=>t+(e.type==='income'?-1:1)*toBase(e.amount,e.cur),0):sumB0(a);const tot=sumS(list),allTot=sumB(pick(LS.tab==='inc'?'inc':'exp'));
   lst.innerHTML=`<div class="lh"><h3 style="margin:0">📋 ${y}年${mo}月 明细</h3><button class="ghost" id="lClose">关闭</button></div>
   <div class="tabs">${tabs}</div>
   <div class="flt">货币 <select id="lCur"><option value="">全部</option><option value="MYR" ${LS.cur==='MYR'?'selected':''}>🟦 马币</option><option value="SGD" ${LS.cur==='SGD'?'selected':''}>🟧 新币</option></select>
     状态 <select id="lSt"><option value="">全部</option><option value="pend" ${LS.st==='pend'?'selected':''}>⛓ 待批准</option><option value="ok" ${LS.st==='ok'?'selected':''}>✅ 已释放</option></select>
-    ${LS.cat?`<span class="chipx" id="lCat">类别：${icon(inc?'income':'expense',LS.cat)} ${esc(LS.cat)} ✕</span>`:'<span class="muted">点类别标题只看那一类</span>'}</div>
-  <div class="lbody">${groups.length?groups.map(([c,a])=>`<div class="grp"><div class="gh" data-c="${esc(c)}"><span>${icon(inc?'income':'expense',c)} ${esc(c)} · ${a.length} 笔</span><span>${fmtB(sumB(a))}${!inc&&allTot?` · ${Math.round(sumB(a)/allTot*100)}%`:''}</span></div>
-    ${a.sort((x,z)=>z.date.localeCompare(x.date)).map(e=>`<div class="row" data-id="${e.id}"><span class="chip ${e.cur}"></span><div class="n">${e.date.slice(5).replace('-','/')}</div><div>${esc(e.note||e.desc||e.cat)}<div class="n">${esc(e.note&&e.desc&&e.note!==e.desc?e.desc:'')}${e.approved?'':' <span class="w">⛓ 待批准</span>'}${e.type==='expense'&&LS.tab==='exp'?` <span class="tg ${e.need}" style="font-size:10px;padding:0 5px;border-radius:6px">${e.need==='want'?'不必要':'必要'}</span>`:''}</div></div><div class="${inc?'inc':'exp'}">${inc?'+':'−'}${fmtC(e.amount,e.cur)}</div></div>`).join('')}</div>`).join('')
+    ${LS.cat?`<span class="chipx" id="lCat">${PAY?'👤':'类别：'+icon(inc?'income':'expense',LS.cat)} ${esc(LS.cat)} ✕</span>`:`<span class="muted">${PAY?'点名字只看那个人':'点类别标题只看那一类'}</span>`}</div>
+  <div class="lbody">${groups.length?groups.map(([c,a])=>`<div class="grp"><div class="gh" data-c="${esc(c)}"><span>${PAY?'👤':icon(inc?'income':'expense',c)} ${esc(c)} · ${a.length} 笔</span><span>${PAY?(sumS(a)>=0?'转出 ':'净收 ')+fmtB(Math.abs(sumS(a))):fmtB(sumB(a))}${!inc&&!PAY&&allTot?` · ${Math.round(sumB(a)/allTot*100)}%`:''}</span></div>
+    ${a.sort((x,z)=>z.date.localeCompare(x.date)).map(e=>`<div class="row" data-id="${e.id}"><span class="chip ${e.cur}"></span><div class="n">${e.date.slice(5).replace('-','/')}</div><div>${!PAY&&payeeName(e)?`<span class="payee">${e.type==='income'?'←':'→'} ${esc(payeeName(e))}</span> `:''}${esc(e.note||e.desc||e.cat)}<div class="n">${esc(e.note&&e.desc&&e.note!==e.desc?e.desc:'')}${e.approved?'':' <span class="w">⛓ 待批准</span>'}${e.type==='expense'&&LS.tab==='exp'?` <span class="tg ${e.need}" style="font-size:10px;padding:0 5px;border-radius:6px">${e.need==='want'?'不必要':'必要'}</span>`:''}</div></div><div class="${e.type==='income'?'inc':'exp'}">${e.type==='income'?'+':'−'}${fmtC(e.amount,e.cur)}</div></div>`).join('')}</div>`).join('')
     :'<div class="muted" style="text-align:center;padding:30px">这里没有记录 👮</div>'}</div>
-  <div class="tot"><span>${list.length} 笔${LS.tab==='want'&&allTot?` · 占全部开销 ${Math.round(tot/allTot*100)}%`:''}</span><b class="${inc?'inc':'exp'}">合计 ${fmtB(tot)}</b></div>`;
+  <div class="tot"><span>${list.length} 笔${LS.tab==='want'&&allTot?` · 占全部开销 ${Math.round(tot/allTot*100)}%`:''}</span><b class="${inc?'inc':'exp'}">${PAY?(tot>=0?'净转出 ':'净收到 ')+fmtB(Math.abs(tot)):'合计 '+fmtB(tot)}</b></div>`;
   lst.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{LS.tab=b.dataset.t;LS.cat='';drawList()});
   lst.querySelectorAll('.gh').forEach(h=>h.onclick=()=>{LS.cat=LS.cat?'':h.dataset.c;drawList()});
-  lst.querySelectorAll('.row').forEach(r=>r.onclick=()=>{lst.close();reopenList=true;openPrisoner(+r.dataset.id)});
+  lst.querySelectorAll('.row').forEach(r=>r.onclick=()=>{lst.close();reopenList=drawList;openPrisoner(+r.dataset.id)});
   $('lCur').onchange=e=>{LS.cur=e.target.value;drawList()};$('lSt').onchange=e=>{LS.st=e.target.value;drawList()};
   if($('lCat'))$('lCat').onclick=()=>{LS.cat='';drawList()};$('lClose').onclick=()=>lst.close()}
 lst.addEventListener('click',e=>{if(e.target===lst)lst.close()});
 // 从明细点进档案，关掉档案后回到明细
-let reopenList=false;const backToList=()=>setTimeout(()=>{if(reopenList&&!dlg.open){reopenList=false;drawList();lst.showModal()}},0);
+let reopenList=false;const backToList=()=>setTimeout(()=>{if(reopenList&&!dlg.open){const f=reopenList;reopenList=false;f();lst.showModal()}},0);
 dlg.addEventListener('close',backToList);{const c0=dlg.close.bind(dlg);dlg.close=(...a)=>{c0(...a);backToList()}}
 document.querySelectorAll('.card.stat[data-l]').forEach(c=>c.onclick=()=>openList({tab:c.dataset.l}));
 $('lstBtn').onclick=()=>openList({tab:'want'});
 $('cats').onclick=e=>{const c=e.target.closest('[data-cat]');if(!c)return;const ex=inMonth(view).find(x=>x.type==='expense'&&x.cat===c.dataset.cat);openList({tab:'exp',cat:c.dataset.cat})};
 $('jails').onclick=e=>{const c=e.target.closest('.card.jail');if(!c)return;const j=JAILS.find(x=>'J-'+x.k===c.id);if(j)openList({tab:j.need,cur:j.cur})};
 $('vaultRoom').onclick=()=>openList({tab:'inc',st:'pend'});
+
+/* ======================= 转账对象 · 释放记录 · 撤销 ======================= */
+// 转账给谁：所长手动填的优先，否则从银行说明里认出名字（PayNow / FAST / DuitNow / IBG…）
+function payeeName(e){return e.payee!==undefined?e.payee:payeeOf(e.desc||'')}
+const relTime=t=>{const d=new Date(t);return`${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+function rejail(list){list=list.filter(e=>e.approved);if(!list.length)return;list.forEach(e=>{e.approved=false;e.relAt=undefined;e.relB=undefined});save();render();
+  speak(list.length>1?`${list.length} 名重新关押！`:`重新关押：${list[0].cat} ${fmtC(list[0].amount,list[0].cur)}`,'insp')}
+let undoList=null,undoTimer=0;
+function undoToast(list,txt){undoList=list;$('undoTxt').textContent='✅ '+txt;$('undoT').hidden=false;clearTimeout(undoTimer);undoTimer=setTimeout(()=>{$('undoT').hidden=true;undoList=null},8000)}
+$('undoGo').onclick=()=>{if(undoList)rejail(undoList);undoList=null;$('undoT').hidden=true};
+function drawHist(){
+  const rel=S.entries.filter(e=>e.approved&&e.relAt&&e.src!=='fixed').sort((a,b)=>b.relAt-a.relAt).slice(0,150);
+  const old=S.entries.filter(e=>e.approved&&!e.relAt&&e.date.startsWith(view)&&e.src!=='fixed').length;
+  const blocks=[];rel.forEach(e=>{const last=blocks[blocks.length-1];if(e.relB&&last&&last.b===e.relB)last.a.push(e);else blocks.push({b:e.relB||0,a:[e]})});
+  const row=e=>`<div class="row hrow" data-id="${e.id}"><span class="chip ${e.cur}"></span><div class="t">${relTime(e.relAt).replace(' ','<br>')}</div><div>${icon(e.type,e.cat)} ${esc(e.cat)}${e.type==='expense'?` <span class="tg ${e.need}" style="font-size:10px;padding:0 5px;border-radius:6px">${e.need==='want'?'不必要':'必要'}</span>`:''}<div class="n">${payeeName(e)?`<span class="payee">${e.type==='income'?'←':'→'} ${esc(payeeName(e))}</span> · `:''}${e.date.slice(5).replace('-','/')} · ${esc((e.note||e.desc||'').slice(0,40))}</div></div><div class="${e.type==='income'?'inc':'exp'}">${e.type==='income'?'+':'−'}${fmtC(e.amount,e.cur)}</div><button class="un" data-un="${e.id}" title="关回监狱">↩ 关回</button></div>`;
+  lst.innerHTML=`<div class="lh"><h3 style="margin:0">📜 释放记录</h3><button class="ghost" id="lClose">关闭</button></div>
+  <div class="muted" style="margin:4px 0 8px">每次批准都会记下时间。放错了按「↩ 关回去」，它会从小区走回监狱等你重新审。</div>
+  <div class="lbody">${blocks.length?blocks.map(B=>B.a.length>1?`<div class="hbatch"><span>📦 ${relTime(B.b)} 批量释放 ${B.a.length} 名</span><button class="un" data-ub="${B.b}">↩ 整批关回去</button></div>${B.a.map(row).join('')}`:row(B.a[0])).join('')
+    :'<div class="muted" style="text-align:center;padding:30px">还没有释放记录 👮</div>'}
+  ${old?`<div class="muted" style="text-align:center;padding:10px">本月另有 ${old} 名是这个功能上线前释放的，没有时间记录（在「📋 明细」里可以找到）</div>`:''}</div>`;
+  lst.querySelectorAll('[data-un]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();rejail([byId(+b.dataset.un)].filter(Boolean));drawHist()});
+  lst.querySelectorAll('[data-ub]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const a=S.entries.filter(e=>e.relB===+b.dataset.ub);if(confirm(`把这批 ${a.length} 名全部关回监狱？`)){rejail(a);drawHist()}});
+  lst.querySelectorAll('.row').forEach(r=>r.onclick=()=>{lst.close();reopenList=drawHist;openPrisoner(+r.dataset.id)});
+  $('lClose').onclick=()=>lst.close()}
+$('histBtn').onclick=()=>{drawHist();lst.showModal()};
 
 /* ======================= 金库守卫预警 + 手机通知 ======================= */
 const WKEY='policeBudget.warned',NKEY='policeBudget.notify';
@@ -1107,7 +1174,7 @@ function editFixedMonth(f){
   const v=prompt(`${y}年${+m}月「${f.name}」的实际金额（${f.cur}）：`,e.amount);if(v===null)return;
   const a=Math.round(parseFloat(v)*100)/100;if(!(a>0)){speak('金额要大于 0 哦！','depc');return}
   e.amount=a;e.est=undefined;e.why=f.type==='income'?'💼 每月收入（所长确认金额）':'📌 每月固定开销（所长改过金额）';
-  const conf=e.type==='income'&&!e.approved;if(conf)e.approved=true;
+  const conf=e.type==='income'&&!e.approved;if(conf){e.approved=true;e.relAt=Date.now()}
   if(a!==f.amount&&confirm(`以后每个月的预设金额也改成 ${fmtC(a,f.cur)} 吗？\n（按「取消」只改这个月）`))f.amount=a;
   save();render();if(conf)window.Scene3D&&Scene3D.release(e.id);
   speak(f.type==='income'?`💼 ${+m}月${f.name}确认：${fmtC(a,f.cur)}，押进金库！`:`📌 ${+m}月${f.name}改成 ${fmtC(a,f.cur)}`,f.type==='income'?'depc':'expc',3500)}
@@ -1231,7 +1298,8 @@ $('form').onsubmit=ev=>{ev.preventDefault();
   S.entries.push(e);save();view=e.date.slice(0,7);spawn.add(e.id);render();$('fAmt').value='';$('fNote').value='';
   speak(ftype==='income'?`存款书记：已登记 ${fmtC(amount,fcur)}（${cat}）`:`开销书记：已登记 ${fmtC(amount,fcur)}（${cat}·${e.need==='want'?'不必要':'必要'}）`,ftype==='income'?'depc':'expc')};
 $('pendList').onclick=ev=>{const ok=ev.target.dataset.ok;if(ok){approve(byId(+ok));return}const it=ev.target.closest('[data-id]');if(it)openPrisoner(+it.dataset.id)};
-$('okAll').onclick=()=>{const p=inMonth(view).filter(e=>!e.approved);if(!p.length)return;if(confirm(`批准本月全部 ${p.length} 名犯人？`)){p.forEach(e=>{e.approved=true;window.Scene3D&&Scene3D.release(e.id)});save();render();speak(`全部 ${p.length} 名已批准，本月结案！`,'acct')}};
+$('okAll').onclick=()=>{const p=inMonth(view).filter(e=>!e.approved);if(!p.length)return;const ex=p.filter(e=>e.type==='expense'),w=ex.filter(e=>e.need==='want'),sm=a=>fmtB(a.reduce((t,e)=>t+toBase(e.amount,e.cur),0));
+  if(confirm(`批准本月全部 ${p.length} 名犯人？\n\n开销 ${ex.length} 名（${sm(ex)}），其中不必要 ${w.length} 名（${sm(w)}）\n收入 ${p.length-ex.length} 名\n\n放错了可以在「📜 释放记录」整批关回去。`)){const b=Date.now();p.forEach(e=>{e.approved=true;e.relAt=b;e.relB=b;window.Scene3D&&Scene3D.release(e.id)});save();render();speak(`全部 ${p.length} 名已批准，本月结案！`,'acct');undoToast(p,`已批量释放 ${p.length} 名`)}};
 $('roster').onclick=ev=>{const c=ev.target.closest('[data-k]');if(c){$('station').scrollIntoView({behavior:'smooth'});speak(officerLine(c.dataset.k),c.dataset.k,4500)}};
 $('trend').onclick=ev=>{const m=ev.target.closest('[data-m]');if(m){view=m.dataset.m;$('fDate').value=defaultDate();render()}};
 function shift(d){let[y,m]=view.split('-').map(Number);m+=d;if(m<1){m=12;y--}if(m>12){m=1;y++}view=`${y}-${pad(m)}`;$('fDate').value=defaultDate();render()}

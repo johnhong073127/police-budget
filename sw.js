@@ -1,9 +1,9 @@
 // 离线缓存：App 外壳和图片缓存在设备上，没网也能打开；汇率、文字识别引擎走网络。
-const V = 'pcs-v7';
+const V = 'pcs-v8';
 const SHELL = ['./', 'index.html', 'scene3d.js', 'manifest.webmanifest',
   'img/cell.jpg', 'img/office.jpg',
   'img/p_sgd.png', 'img/p_sgd_big.png', 'img/p_myr.png', 'img/p_myr_big.png',
-  'img/o_insp.png', 'img/o_inv.png', 'img/o_acct.png', 'img/o_expc.png', 'img/o_depc.png', 'img/o_vault.png', 'img/w_pr_sgd.png', 'img/w_pr_myr.png', 'img/w_cop.png',
+  'img/o_insp.png', 'img/o_inv.png', 'img/o_acct.png', 'img/o_expc.png', 'img/o_depc.png', 'img/o_vault.png', 'img/w_pr_sgd.png', 'img/w_pr_myr.png', 'img/w_cop.png', 'img/c1.png', 'img/c2.png', 'img/c3.png', 'img/c4.png', 'img/c5.png', 'img/c6.png', 'img/c7.png', 'img/c8.png',
   'icons/icon-96.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== 'pcs-state').map(k => caches.delete(k)))).then(() => self.clients.claim())); });
