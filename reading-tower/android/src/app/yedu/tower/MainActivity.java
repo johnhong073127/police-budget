@@ -11,6 +11,7 @@ import android.webkit.*;
 public class MainActivity extends Activity {
     static final String HOME = "https://johnhong073127.github.io/police-budget/reading-tower/";
     WebView web;
+    ValueCallback<Uri[]> pick;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -34,6 +35,16 @@ public class MainActivity extends Activity {
                 if (r.isForMainFrame()) v.loadDataWithBaseURL(null, "<meta name=viewport content='width=device-width'><body style='background:#040d1c;color:#f3efe2;font:18px sans-serif;padding:30vh 24px;text-align:center'>第一次打开需要联网。<p><a style='color:#f0c872' href='" + HOME + "'>联网后点这里重试</a>", "text/html", "utf-8", null);
             }
         });
+        web.setWebChromeClient(new WebChromeClient() {
+            // 网页里“选择 PDF”：打开系统的文件选择器，可以多选
+            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (pick != null) pick.onReceiveValue(null);
+                pick = cb;
+                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/pdf").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                try { startActivityForResult(i, 2); } catch (ActivityNotFoundException e) { pick = null; return false; }
+                return true;
+            }
+        });
         setContentView(web);
         web.loadUrl(HOME);
         Alarm.scheduleDaily(this);
@@ -46,10 +57,25 @@ public class MainActivity extends Activity {
     @Override protected void onResume() { super.onResume(); web.onResume(); refresh(); }
     @Override protected void onPause() { web.onPause(); super.onPause(); }
     @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
-    @Override public void onBackPressed() { moveTaskToBack(true); }
+    @Override protected void onActivityResult(int c, int result, Intent d) {
+        if (c != 2 || pick == null) return;
+        Uri[] u = null;
+        if (result == RESULT_OK && d != null) {
+            ClipData k = d.getClipData();
+            if (k != null) { u = new Uri[k.getItemCount()]; for (int i = 0; i < u.length; i++) u[i] = k.getItemAt(i).getUri(); }
+            else if (d.getData() != null) u = new Uri[]{d.getData()};
+        }
+        pick.onReceiveValue(u); pick = null;
+    }
+    /** 正在看书时，返回键先关掉书。 */
+    @Override public void onBackPressed() {
+        web.evaluateJavascript("!!(window.onBack&&onBack())", new ValueCallback<String>() { @Override public void onReceiveValue(String v) { if (!"true".equals(v)) moveTaskToBack(true); } });
+    }
     void refresh() { web.evaluateJavascript("window.onDroidPermission&&onDroidPermission()", null); }
 
     class Bridge {
+        /** 有这个方法，网页就知道外壳支持选文件。 */
+        @JavascriptInterface public boolean files() { return true; }
         @JavascriptInterface public String reminder() { return Alarm.prefs(MainActivity.this).getString("time", "21:00"); }
         @JavascriptInterface public boolean allowed() { return MainActivity.this.allowed(); }
         @JavascriptInterface public void setReminder(String t) {
