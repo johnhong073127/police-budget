@@ -64,6 +64,7 @@ button:disabled{opacity:.5;cursor:default}:focus-visible,fieldset input:focus-vi
 #end{margin:18px 0;padding:20px}#end h2{font-size:27px}#end p+p{margin-top:8px}#end .kc{margin:16px 0 0}
 #keys{padding-block:30px 60px}#ks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}#ks button{padding:0 4px}#ks button[aria-pressed=true]{background:#5a4320;border-color:var(--gold);color:var(--hi)}
 .kc{padding:18px;margin-top:14px}.kc h3{font-size:20px;color:var(--gold);margin-bottom:8px}.kc h4{margin:14px 0 3px;font-size:15px;color:var(--hi)}.kc mark{background:linear-gradient(transparent 58%,#8a641f 58%);color:inherit;font-weight:700}.kc ol{margin:0;padding-inline-start:1.3em}.kc .ex{margin-top:10px;padding:10px 12px;border-radius:8px;background:#061823}.kc blockquote{margin:0;padding:10px 12px;border-radius:8px;background:#5a432066}
+#lib{padding:16px 18px;margin-top:26px}#lib summary{font-weight:700;color:var(--gold);cursor:pointer;min-height:32px}#lib ul{list-style:none;margin:10px 0 0;padding:0}#lib li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid #ffffff1c}#lib li span{min-width:0;overflow-wrap:anywhere}#lib button{flex:none}
 #loot{margin-top:18px;text-align:center;padding:12px}#loot>div{border:1px solid #c9a05a88;border-radius:9px;padding:20px}#loot img{width:200px;max-width:60%;border-radius:10px}#loot small{color:var(--gold);font-size:14px}#loot h3{font-size:26px;margin-top:8px}
 #tower{padding-block:14px 50px}#floors{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 #floors li{background:#0b2430;border:1px solid #c9a05a66;border-radius:11px;overflow:hidden;text-align:center;font-size:14px;line-height:1.4}
@@ -101,7 +102,7 @@ button:disabled{opacity:.5;cursor:default}:focus-visible,fieldset input:focus-vi
  </div><p id="say" role="status"></p></div>
  <div id="end" class="card" hidden></div><div id="loot" class="card" hidden></div></main>
 <section id="tower" data-p="read"><h2 id="tt"></h2><div class="orn"><i></i></div><ol id="floors"></ol></section>
-<section id="shelf" data-p="shelf"><h2>先解决问题，再选书</h2><div class="orn"><i></i></div><p class="lead">每本书都带着一个问题。读完写心得时，直接回答它。一次只读一本，读完再开下一本。</p><div id="cats"></div></section>
+<section id="shelf" data-p="shelf"><h2>先解决问题，再选书</h2><div class="orn"><i></i></div><p class="lead">每本书都带着一个问题。读完写心得时，直接回答它。一次只读一本，读完再开下一本。</p><div id="cats"></div><details id="lib" class="card"><summary></summary><p class="muted">这里只有书名，原书放在你的手机或 Google Drive，没有上传到网上。标“有题”的可以答题攻击。</p><ul></ul></details></section>
 <section id="keys" data-p="keys"><h2>重点与例子</h2><div class="orn"><i></i></div><div id="ks"></div><div id="kb"><label for="kbk">选一本书</label><select id="kbk"></select></div><p class="muted" id="kn" style="margin-top:12px"></p><div id="kl"></div></section>
 <section id="news" data-p="news"><h2>新闻</h2><div class="orn"><i></i></div><div id="first" class="card"><span>今天的阅读还没结束。读满 20 分钟并答完题，再来看新闻。</span><button class="main" data-go="read">先去读书</button></div>
  <div id="regs"></div><p class="muted" id="nst">正在加载新闻</p><ul id="items" class="card"></ul></section>
@@ -134,15 +135,20 @@ const BOOKS=[
 {c:'上下属沟通',t:'OKR：做最重要的事',a:'约翰·杜尔',own:1,w:'很多沟通问题其实是目标不清。这本讲怎么让上下级对准同一个目标，并定期对话。',q:'我的团队能不能各自说出本季最重要的一个目标，而且答案一样？'},
 {c:'上下属沟通',t:'原则',a:'瑞·达利欧',own:1,w:'先读工作原则部分：怎么公开处理分歧，怎么让下属敢说真话。极度透明在亚洲职场未必能照搬。',q:'下属上一次当面反对我是什么时候？如果想不起来，原因是什么？'},
 {c:'上下属沟通',t:'格鲁夫给经理人的第一课',a:'安迪·格鲁夫',w:'一对一面谈、授权和绩效评估的经典做法，补上主管视角。',q:'下一次一对一，应该由谁准备议程？为什么？'},
+{c:'上下属沟通',t:'哈佛大学危机管理课',a:'伦纳德·马库斯 等',own:1,w:'讲怎样同时影响下属、上司和其他部门，以及情绪上来时怎样先稳住自己。',q:'我最近一次掉进“地下室”是什么时候？当时说了什么？'},
+{c:'上下属沟通',t:'高情商聊天术',a:'',own:1,w:'短篇实例多，适合睡前读。部分说法偏向讨好，读时想一想是否真诚。',q:'今天哪一句话，换个说法会更好？'},
 {c:'金融',t:'金钱心理学',a:'摩根·豪泽尔',w:'短章节，先看清自己对钱的行为，再谈技巧。',q:'我最近一次花钱或投资的决定，有多少是情绪？'},
 {c:'金融',t:'金融思维',a:'李国平',own:1,w:'从概念入手，适合建立金融的整体框架。',q:'今天的哪条财经新闻，我现在能用自己的话讲清楚原因？'},
 {c:'金融',t:'Billion Dollar Whale',a:'Tom Wright、Bradley Hope',own:1,w:'一马公司（1MDB）案的调查报道，把新马新闻、金融和监管连在一起。英文，叙事性强。',q:'银行、审计和监管，哪一环最早可以喊停？为什么没有？'},
+{c:'金融',t:'巴菲特的第一桶金',a:'格伦·阿诺德',own:1,w:'用早期的真实案例讲怎样分析公司，失败的案例也写得很清楚。',q:'今天读到的案例，巴菲特看了哪些事实才决定？'},
 {c:'金融',t:'漫步华尔街',a:'伯顿·马尔基尔',w:'讲清楚为什么多数人很难跑赢大盘，也介绍资产配置。',q:'我凭什么认为自己比市场知道得多？'},
 {c:'金融',t:'聪明的投资者',a:'本杰明·格雷厄姆',w:'较难，放在后面读。重点是安全边际和市场先生两章。',q:'我现在持有的东西，安全边际在哪里？'},
 {c:'经济学',t:'小岛经济学',a:'彼得·希夫',w:'用故事讲储蓄、信贷和通胀，入门很快。作者立场偏奥地利学派，要带着怀疑读。',q:'作者的哪个结论，换一个立场的经济学家会反对？'},
 {c:'经济学',t:'经济学原理',a:'曼昆',w:'标准教材。不必通读，先看供需、机会成本、货币与通胀。',q:'今天的哪条新闻，可以用供需或机会成本解释？'},
 {c:'经济学',t:'思考，快与慢',a:'丹尼尔·卡尼曼',w:'连接经济学和沟通：人为什么会系统性地判断错误。部分启动效应实验后来难以重现，读时留意。',q:'我在工作中最常犯的是哪一种偏误？'}
 ];
+// 用户文件夹里的 50 本书，* 是扫描或图片版，抽不出文字
+const LIB=`OKR：做最重要的事|原则|金融思维|Billion Dollar Whale|哈佛大学危机管理课|高情商聊天术|巴菲特的第一桶金|华为管理法|30天精读MBA|管理你的每个潜能|一亿赞|如何成为一个很厉害的人|Rich Dad's Increase Your Financial IQ|富爸爸财务自由之路|Rich Dad's Retire Young Retire Rich|一本书读懂K线图|从零开始学炒股|重塑商业模式（英文）|The Complete Book of Business Plans|创业从一份商业计划书开始|副业赚钱之道|28岁赚千万|永不放弃：马云给创业者的24堂课*|Become a Franchise Owner|Grinding It Out（麦当劳创业史）|Starting an Online Business for Dummies|Passive Income|The 4-Hour Workweek|How to Set Up a Freelance Writing Business|让你开好可以赚钱的 Online 店*|Facebook Marketing for Dummies|Sell Like Crazy|Sell It Like Serhant|The 10X Rule|销售心理学|一本书读懂销售心理学|高成交销售心理学|顾客行为心理学*|奇葩心理学|Don't Feed the Monkey Mind|Limitless|超级大脑的七个习惯|格局决定你的人生上|世界上最神奇的24堂课|成功人士99个做人细节|史蒂夫·乔布斯传|硅谷钢铁侠：马斯克的冒险人生|A Promised Land|刘君祖完全破解易经密码|Windows Sockets 网络编程*`.split('|');
 let recs=load('ydt-recs',{}),run=load('ydt-run',null),shown=20,db=null,uid='',cache=null;
 const all=()=>Object.values(recs).filter(r=>!r.del).sort((a,b)=>a.at-b.at);
 const crit=n=>n.trim().length>=10,
@@ -164,15 +170,15 @@ let CATS=null;
 let QZ=load('ydt-quiz',{});
 const nb=b=>b.toLowerCase().replace(/[\s\p{P}\p{S}]/gu,''),bank=b=>{const k=nb(b||'');if(k.length<2)return[];const t=Object.keys(QZ).find(x=>nb(x)===k)||Object.keys(QZ).find(x=>k.length>2&&(nb(x).includes(k)||k.includes(nb(x))));return t?QZ[t]:[]};
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-// 抽题：上次答错的先回来（最多两题），再出没见过的，最后是最久没见的
-function draw(b){const h={};for(const r of all())for(const[i,v]of r.q||[])h[i]={v,at:r.at};const B=shuf([...b]),bad=B.filter(x=>h[x.id]?.v===0).slice(0,2),rest=B.filter(x=>!bad.includes(x)).sort((x,y)=>(h[x.id]?.at||0)-(h[y.id]?.at||0));return shuf([...bad,...rest].slice(0,3)).map(x=>({id:x.id,q:x.q,o:x.o,e:x.e,ord:shuf([0,1,2,3]),a:null}))}
+// 抽题：有页码的书先问已读到的部分；上次答错的先回来（最多两题），再出没见过的，最后是最久没见的
+function draw(b){const h={},far=x=>x.p&&+run.pt>0&&x.p>+run.pt?1:0;for(const r of all())for(const[i,v]of r.q||[])h[i]={v,at:r.at};const B=shuf([...b]),bad=B.filter(x=>h[x.id]?.v===0&&!far(x)).slice(0,2),rest=B.filter(x=>!bad.includes(x)).sort((x,y)=>far(x)-far(y)||(h[x.id]?.at||0)-(h[y.id]?.at||0));return shuf([...bad,...rest].slice(0,3)).map(x=>({id:x.id,q:x.q,o:x.o,e:x.e,p:x.p,ord:shuf([0,1,2,3]),a:null}))}
 const qres=z=>z.filter(x=>x.a!==null).map(x=>[x.id,x.a===0?1:x.a<0?2:0]);
 const rec=()=>{const e=elapsed(),d=e>=run.goal*6e4;return{done:d,min:d?run.goal:Math.floor(e/6e4),note:run.note||''}};
 // 已答的题累计造成的伤害
 const pend=()=>{const z=run?.quiz;if(!z)return 0;const n=qres(z),x=dmg({...rec(),q:[...n,...z.slice(n.length).map(q=>[q.id,2])]}),y=rec(),b=(y.done?y.min:y.min/2)*(y.done&&crit(y.note)?1.5:1);return Math.max(0,Math.round(x-b/z.length*(z.length-n.length)*.5))};
 function quiz(){const z=run.quiz,i=Math.min(run.qi,z.length-1),x=z[i],d=x.a!==null;$('qn').textContent=`第 ${i+1} 击，共 ${z.length} 击`;$('qq').textContent=x.q;$('opts').innerHTML='';
  for(const k of x.ord){const b=document.createElement('button');b.textContent=x.o[k];b.disabled=d;b.dataset.k=k;if(d&&k===0)b.className='ok';else if(d&&k===x.a)b.className='no';$('opts').append(b)}
- $('skip').hidden=d;$('why').hidden=!d;$('next').hidden=!d;if(d){$('why').textContent=(x.a===0?'答对了。':x.a<0?'先记下来，读到时留意。':'答错了，下次会再考你。')+x.e;$('next').textContent=i<z.length-1?'下一击':'结束攻击'}
+ $('skip').hidden=d;$('why').hidden=!d;$('next').hidden=!d;if(d){$('why').textContent=(x.a===0?'答对了。':x.a<0?'先记下来，读到时留意。':'答错了，下次会再考你。')+x.e+(x.p?`（见 PDF 第 ${+x.p} 页）`:'');$('next').textContent=i<z.length-1?'下一击':'结束攻击'}
  const s=calc(),h=Math.max(0,s.hp-pend());$('hp').textContent=`HP ${h} / ${s.max}`;$('hpb').style.width=h/s.max*100+'%'}
 function strike(n){$('hit').textContent='-'+n;$('hit').className='num';void $('hit').offsetWidth;$('hit').className='num go';$('stage').className='';void $('stage').offsetWidth;$('stage').className='shake'}
 function panes(){const inq=!!run?.quiz;$('game').classList.toggle('on',!!run&&!inq);$('game').classList.toggle('qz',inq);$('quiz').hidden=!inq;$('tip').hidden=inq;const e=elapsed(),full=run&&e>=run.goal*6e4,rep=run&&(full||run.ended);
@@ -186,7 +192,7 @@ function paint(){const s=calc(),f=F[s.fl],rs=all(),st=streak(),today=ended(),tm=
  $('top').textContent=(st?`连续 ${st} 天，`:'')+(today?'今日阅读已结束':`今天 ${tm} / ${DAY} 分钟`);
  $('stage').style.backgroundImage=`url(art/g${s.fl+1}.jpg)`;$('stage').setAttribute('aria-label',f.n);$('fl').textContent=`第 ${s.k+1} 层，守关者`;$('fname').textContent=f.n;
  const N=Math.ceil(s.max/25),on=Math.floor((s.max-s.hp)/s.max*N);$('seals').innerHTML=`<span>封印 ${on} / ${N}</span>`+Array.from({length:N},(_,i)=>dia(i<on)).join('');
- $('way').innerHTML=F.map((_,i)=>`<span>${dia(i<s.fl,i===s.fl?'at':'')}</span>`).join('')+`<b>${s.fl} / 9 层</b>`;$('hp').textContent=`HP ${s.hp} / ${s.max}`;$('hpb').style.width=s.hp/s.max*100+'%';if(CATS)shelf();$('tip').textContent=f.t;
+ $('way').innerHTML=F.map((_,i)=>`<span>${dia(i<s.fl,i===s.fl?'at':'')}</span>`).join('')+`<b>${s.fl} / 9 层</b>`;$('hp').textContent=`HP ${s.hp} / ${s.max}`;$('hpb').style.width=s.hp/s.max*100+'%';if(CATS){shelf();lib()}$('tip').textContent=f.t;
  $('tt').textContent=s.rd?`塔的第 ${s.rd+1} 轮，怪物更硬`:'九层守关者';
  $('floors').innerHTML=F.map((x,i)=>{const w=i<s.fl,n=i===s.fl,k=!w&&!n&&!s.rd;return`<li class="${w?'won':n?'now':'lock'}"><div class="pic" style="background-image:url(art/g${i+1}.jpg)">${w||s.rd?`<img src="art/r${i+1}.jpg" alt="${x.r}">`:''}</div><p>${k?'尚未现身':x.n}<b>${w?x.r:n?`剩 ${s.hp} 血`:`${maxHp(i,s.rd)} 血`}</b></p></li>`}).join('');
  const mins=rs.reduce((a,r)=>a+r.min,0);$('stats').innerHTML=[[mins,'分钟'],[rs.filter(r=>r.done).length,'次读满'],[(q=>q.length?Math.round(q.filter(x=>x[1]===1).length/q.length*100)+'%':'—')(rs.flatMap(r=>r.q||[]).filter(x=>x[1]!==2)),'答对率'],[st,'天连续']].map(([a,b])=>`<div><span class="num">${a}</span> ${b}</div>`).join('');
@@ -231,10 +237,10 @@ function finish(){const z=run.quiz,el=elapsed(),done=el>=run.goal*6e4,b=calc(),o
 function endCard(r,miss){const K=keysOf(r.book),k=K[r.at/864e5%K.length|0];$('end').innerHTML=`<h2>今日阅读结束</h2><div class="orn"><i></i></div><p>今天读了 ${done20(Date.now())} 分钟${r.p?`，《${esc(r.book)}》从第 ${+r.p[0]} 页读到第 ${+r.p[1]} 页`:''}${r.q?`，答对 ${r.q.filter(x=>x[1]===1).length} / ${r.q.length} 题`:''}。</p>${miss?`<p>明天要留意：${esc(miss.e)}</p>`:''}${k?`<div class="kc card">${keyCard(k)}</div>`:''}`;$('end').hidden=false}
 let NT=load('ydt-notes',{books:{},cases:[],eco:[]}),kt='book';
 const keysOf=b=>{const k=nb(b||'');const t=Object.keys(NT.books).find(x=>nb(x)===k||k.length>2&&(nb(x).includes(k)||k.includes(nb(x))));return t?NT.books[t]:[]};
-const keyCard=k=>`<h3>${esc(k.k)}</h3><p><mark>${esc(k.t)}</mark></p><p class="ex">例子：${esc(k.x)}</p>`;
+const keyCard=k=>`<h3>${esc(k.k)}</h3><p><mark>${esc(k.t)}</mark></p><p class="ex">例子：${esc(k.x)}</p>${k.p?`<p class="muted" style="margin-top:8px">PDF 第 ${+k.p} 页</p>`:''}`;
 function keys(){$('ks').innerHTML=[['book','本书重点'],['case','上下属矛盾'],['eco','经济学例子']].map(([i,n])=>`<button data-k="${i}" aria-pressed="${i===kt}">${n}</button>`).join('');$('kb').hidden=kt!=='book';
  const o=Object.keys(NT.books),cur=$('kbk').value||o.find(x=>nb(x)===nb($('book').value))||o[0];$('kbk').innerHTML=o.map(b=>`<option${b===cur?' selected':''}>${esc(b)}</option>`).join('');
- $('kn').textContent=kt==='book'?'按对这本书的了解整理，不是原文摘录。导入原书后会补上页码。':kt==='case'?'心理层面讲的是常见倾向，不是对某个人的诊断。':'例子用来帮助理解概念，数字和政策会变，请以最新消息为准。';
+ $('kn').textContent=kt==='book'?((NT.books[cur]||[])[0]?.p?'按你的原书整理，用自己的话写，例子另外编写。页码是 PDF 的页码。':'按对这本书的了解整理，不是原文摘录。你的文件夹里没有这本书。'):kt==='case'?'心理层面讲的是常见倾向，不是对某个人的诊断。':'例子用来帮助理解概念，数字和政策会变，请以最新消息为准。';
  $('kl').innerHTML=kt==='book'?(NT.books[cur]||[]).map(k=>`<div class="kc card">${keyCard(k)}</div>`).join(''):kt==='eco'?NT.eco.map(e=>`<div class="kc card"><h3>${esc(e.k)}</h3><p><mark>${esc(e.x)}</mark></p><p class="ex">${esc(e.t)}</p></div>`).join(''):NT.cases.map(c=>`<div class="kc card"><h3>${esc(c.t)}</h3><p>${esc(c.s)}</p><h4>怎么解决</h4><ol>${c.d.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><h4>可以这样说</h4><blockquote>${esc(c.y)}</blockquote><h4>心理层面</h4><p><mark>${esc(c.p.split(/[：:。]/)[0])}</mark>${esc(c.p.slice(c.p.split(/[：:。]/)[0].length))}</p><h4>要注意</h4><p>${esc(c.w)}</p></div>`).join('');
  if(!$('kl').innerHTML)$('kn').textContent='内容没有加载成功，请联网后重新打开。'}
 $('ks').onclick=e=>{if(e.target.dataset.k){kt=e.target.dataset.k;keys()}};$('kbk').onchange=keys;
@@ -253,9 +259,11 @@ $('tabs').onclick=e=>e.target.dataset.t&&tab(e.target.dataset.t);
 document.querySelector('[data-go]').onclick=()=>tab('read');
 // 书单
 CATS=[...new Set(BOOKS.map(b=>b.c))];const SP=['#8c2436','#1f5d6b','#8a5a24','#3a3277','#2c5a40'];
-const shelf=()=>$('cats').innerHTML=CATS.map(c=>`<h3>${c}</h3><ol class="books">${BOOKS.map((b,i)=>b.c!==c?'':`<li class="card"><span class="sp" style="background:${SP[i%5]}"></span><div><b>${esc(b.t)}</b> <span class="muted">${esc(b.a)}${b.own?'，已有电子版':''}</span><p>${esc(b.w)}</p><p class="q">带着这个问题读：${esc(b.q)}</p></div><p class="muted">${bank(b.t).length?`${(l=>l?`读到第 ${+l.p[1]} 页${l.tp?`，完成 ${Math.min(100,Math.round(l.p[1]/l.tp*100))}%`:''}。`:'')(lastP(b.t))}题库 ${bank(b.t).length} 题`:`${(l=>l?`读到第 ${+l.p[1]} 页。`:'')(lastP(b.t))}题库准备中，先用心得攻击`}</p><button data-b="${i}">读这本</button></li>`).join('')}</ol>`).join('');shelf();
-fetch('quiz.json',{cache:'no-cache'}).then(x=>x.ok?x.json():Promise.reject()).then(j=>{QZ=j;store('ydt-quiz',j);shelf();panes()}).catch(()=>{});
-$('cats').onclick=e=>{const i=e.target.dataset.b;if(i==null)return;tab('read');if(run){$('say').textContent='先完成正在进行的这次阅读，再换书。';return}$('book').value=BOOKS[i].t;store('ydt-last',setup());paint();$('go').focus()};
+const shelf=()=>$('cats').innerHTML=CATS.map(c=>`<h3>${c}</h3><ol class="books">${BOOKS.map((b,i)=>b.c!==c?'':`<li class="card"><span class="sp" style="background:${SP[i%5]}"></span><div><b>${esc(b.t)}</b> <span class="muted">${[esc(b.a),b.own?'已有电子版':''].filter(Boolean).join('，')}</span><p>${esc(b.w)}</p><p class="q">带着这个问题读：${esc(b.q)}</p></div><p class="muted">${bank(b.t).length?`${(l=>l?`读到第 ${+l.p[1]} 页${l.tp?`，完成 ${Math.min(100,Math.round(l.p[1]/l.tp*100))}%`:''}。`:'')(lastP(b.t))}题库 ${bank(b.t).length} 题`:`${(l=>l?`读到第 ${+l.p[1]} 页。`:'')(lastP(b.t))}题库准备中，先用心得攻击`}</p><button data-b="${i}">读这本</button></li>`).join('')}</ol>`).join('');
+const lib=()=>{$('lib').querySelector('summary').textContent=`书籍文件夹，共 ${LIB.length} 本`;$('lib').querySelector('ul').innerHTML=LIB.map((x,i)=>{const t=x.replace('*',''),l=lastP(t),n=bank(t).length;return`<li><span>${esc(t)} <small class="muted">${[n?`有题 ${n}`:'',x.endsWith('*')?'扫描版':'',l?`读到第 ${+l.p[1]} 页`:''].filter(Boolean).join('，')}</small></span><button data-l="${i}">读</button></li>`}).join('')};shelf();lib();
+fetch('quiz.json',{cache:'no-cache'}).then(x=>x.ok?x.json():Promise.reject()).then(j=>{QZ=j;store('ydt-quiz',j);shelf();lib();panes()}).catch(()=>{});
+const pick=t=>{tab('read');if(run){$('say').textContent='先完成正在进行的这次阅读，再换书。';return}$('book').value=t;store('ydt-last',setup());paint();$('go').focus()};
+$('cats').onclick=e=>{const i=e.target.dataset.b;if(i!=null)pick(BOOKS[i].t)};$('lib').onclick=e=>{const i=e.target.dataset.l;if(i!=null)pick(LIB[i].replace('*',''))};
 // 新闻：由仓库的定时任务每天抓三次
 const REG=[['sg','新加坡'],['my','马来西亚'],['us','美国经济']];let nw=load('ydt-news',null),reg=load('ydt-reg','sg'),nAt=0;
 function ago(t){const m=Math.max(0,(Date.now()-t)/6e4|0);return m<60?m+' 分钟前':m<1440?(m/60|0)+' 小时前':(m/1440|0)+' 天前'}
