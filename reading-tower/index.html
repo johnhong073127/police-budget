@@ -64,7 +64,10 @@ button:disabled{opacity:.5;cursor:default}:focus-visible,fieldset input:focus-vi
 #end{margin:18px 0;padding:20px}#end h2{font-size:27px}#end p+p{margin-top:8px}#end .kc{margin:16px 0 0}
 #keys{padding-block:30px 60px}#ks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}#ks button{padding:0 4px}#ks button[aria-pressed=true]{background:#5a4320;border-color:var(--gold);color:var(--hi)}
 .kc{padding:18px;margin-top:14px}.kc h3{font-size:20px;color:var(--gold);margin-bottom:8px}.kc h4{margin:14px 0 3px;font-size:15px;color:var(--hi)}.kc mark{background:linear-gradient(transparent 58%,#8a641f 58%);color:inherit;font-weight:700}.kc ol{margin:0;padding-inline-start:1.3em}.kc .ex{margin-top:10px;padding:10px 12px;border-radius:8px;background:#061823}.kc blockquote{margin:0;padding:10px 12px;border-radius:8px;background:#5a432066}
-#lib{padding:16px 18px;margin-top:26px}#lib summary{font-weight:700;color:var(--gold);cursor:pointer;min-height:32px}#lib ul{list-style:none;margin:10px 0 0;padding:0}#lib li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid #ffffff1c}#lib li span{min-width:0;overflow-wrap:anywhere}#lib button{flex:none}
+.cat{margin-top:12px;padding:0 16px}.cat summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;cursor:pointer;color:var(--gold);font:700 19px/1.4 "Noto Serif SC",serif;list-style:none}.cat summary::-webkit-details-marker{display:none}.cat summary span{font:500 14px/1.4 system-ui,sans-serif;color:var(--soft);flex:none}.cat summary span::after{content:"";display:inline-block;width:7px;height:7px;margin:0 3px 3px 10px;border:solid var(--gold);border-width:0 2px 2px 0;transform:rotate(45deg)}.cat[open] summary span::after{transform:rotate(225deg);margin-bottom:-1px}
+.cat ul{list-style:none;margin:0;padding:0 0 8px}.cat li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid #ffffff1c}.cat li div{min-width:0;flex:1;overflow-wrap:anywhere}.cat li button{flex:none;min-height:44px}.cat small{display:block}.cat p{font-size:14px;margin-top:4px}.cat em,#pk em{font-style:normal;font-weight:700;color:var(--gold);margin-inline-start:8px}
+.pb{display:block;height:6px;border-radius:3px;background:#ffffff24;margin:6px 0;overflow:hidden}.pb i{display:block;height:100%;background:var(--gold)}
+#pk{display:grid;gap:9px}#pk button{display:grid;grid-template-columns:minmax(0,1fr) auto;text-align:start;padding:12px 14px;overflow-wrap:anywhere}#pk .pb,#pk small{grid-column:1/-1}#pk small{font-weight:400;color:var(--soft)}#pk button[aria-pressed=true]{background:#5a4320;border-color:var(--gold)}#last{margin:8px 0}#toshelf{width:100%}#own{margin-top:10px}#own summary{cursor:pointer;color:var(--soft);min-height:32px;font-size:15px}
 #loot{margin-top:18px;text-align:center;padding:12px}#loot>div{border:1px solid #c9a05a88;border-radius:9px;padding:20px}#loot img{width:200px;max-width:60%;border-radius:10px}#loot small{color:var(--gold);font-size:14px}#loot h3{font-size:26px;margin-top:8px}
 #tower{padding-block:14px 50px}#floors{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 #floors li{background:#0b2430;border:1px solid #c9a05a66;border-radius:11px;overflow:hidden;text-align:center;font-size:14px;line-height:1.4}
@@ -72,8 +75,7 @@ button:disabled{opacity:.5;cursor:default}:focus-visible,fieldset input:focus-vi
 #floors p{padding:9px 6px 11px}#floors b{display:block;color:var(--gold);font-weight:500}#floors .won .pic{position:relative}#floors .won img{position:absolute;right:6px;bottom:6px;width:36%;border-radius:50%;border:1px solid var(--gold)}
 #shelf,#news,#log{padding-block:30px 60px}.lead{text-align:center;margin-bottom:22px;color:#c5d4d4}
 #shelf h3{font-size:24px;margin:30px 0 10px;color:var(--gold)}
-.books{list-style:none;padding:0;margin:0}.books li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:4px 16px;padding:18px;margin-bottom:12px}
-.books .sp{width:48px;height:70px;border-radius:3px 6px 6px 3px;border:1px solid var(--line);border-left:8px solid #0006}.books b{font:700 19px/1.4 "Noto Serif SC",serif}.books p{font-size:15px}.books .q{color:var(--hi)}.books li>p{grid-column:2}.books button{grid-column:2;justify-self:start;margin-top:8px;min-height:44px}
+
 #regs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}#regs button{padding:0 4px}#regs button[aria-pressed=true]{background:#5a4320;border-color:var(--gold);color:var(--hi)}
 #items{list-style:none;padding:0;margin:14px 0 0}#items a{display:block;color:var(--pale);text-decoration:none;padding:15px 18px;font-size:17px;line-height:1.5;overflow-wrap:anywhere}#items li+li{border-top:1px solid #c9a05a33}#items a:hover{color:var(--hi)}#items small{display:block;color:var(--soft);font-size:14px}
 #first{padding:16px 18px;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
@@ -90,7 +92,7 @@ button:disabled{opacity:.5;cursor:default}:focus-visible,fieldset input:focus-vi
  <div id="seals"></div>
  <div id="desk">
   <p id="tip"></p>
-  <form id="set"><div><label for="book">今天读什么</label><input type="text" id="book" list="books" maxlength="60" placeholder="书名" required autocomplete="off"><datalist id="books"></datalist><p class="muted" id="last" style="margin-top:6px"></p></div>
+  <form id="set"><div><label id="lbk">今天读什么</label><div id="pk"></div><p class="muted" id="last" role="status"></p><button type="button" id="toshelf">从书单选一本</button><details id="own"><summary>书单里没有，自己输入书名</summary><input type="text" id="book" maxlength="60" placeholder="书名" aria-label="书名" autocomplete="off"></details></div>
    <div><div class="lb" id="gl">读多久（分钟）</div><fieldset id="goals" aria-labelledby="gl"></fieldset></div>
    <button class="main" id="go">开始专注</button></form>
   <div id="run" hidden><div id="dial"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="#04131dd9" stroke="#c9a05a55" stroke-width="2"/><g id="ticks"></g><circle id="arc" cx="100" cy="100" r="92" fill="none" stroke="#ffd98a" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 100 100)"/></svg><div><span id="gl2"></span><span id="time" class="num gold" role="timer"></span><p id="now"></p></div></div>
@@ -102,7 +104,7 @@ button:disabled{opacity:.5;cursor:default}:focus-visible,fieldset input:focus-vi
  </div><p id="say" role="status"></p></div>
  <div id="end" class="card" hidden></div><div id="loot" class="card" hidden></div></main>
 <section id="tower" data-p="read"><h2 id="tt"></h2><div class="orn"><i></i></div><ol id="floors"></ol></section>
-<section id="shelf" data-p="shelf"><h2>先解决问题，再选书</h2><div class="orn"><i></i></div><p class="lead">每本书都带着一个问题。读完写心得时，直接回答它。一次只读一本，读完再开下一本。</p><div id="cats"></div><details id="lib" class="card"><summary></summary><p class="muted">这里只有书名，原书放在你的手机或 Google Drive，没有上传到网上。标“有题”的可以答题攻击。</p><ul></ul></details></section>
+<section id="shelf" data-p="shelf"><h2>我的书单</h2><div class="orn"><i></i></div><p class="lead">你的 50 本书，加上推荐的 9 本，按主题分好了类。读过的会显示进度。</p><div id="cats"></div><p class="muted" style="margin-top:16px">这里只有书名，原书在你的手机或 Google Drive，没有上传到网上。总页数按 PDF 计算。</p></section>
 <section id="keys" data-p="keys"><h2>重点与例子</h2><div class="orn"><i></i></div><div id="ks"></div><div id="kb"><label for="kbk">选一本书</label><select id="kbk"></select></div><p class="muted" id="kn" style="margin-top:12px"></p><div id="kl"></div></section>
 <section id="news" data-p="news"><h2>新闻</h2><div class="orn"><i></i></div><div id="first" class="card"><span>今天的阅读还没结束。读满 20 分钟并答完题，再来看新闻。</span><button class="main" data-go="read">先去读书</button></div>
  <div id="regs"></div><p class="muted" id="nst">正在加载新闻</p><ul id="items" class="card"></ul></section>
@@ -137,18 +139,25 @@ const BOOKS=[
 {c:'上下属沟通',t:'格鲁夫给经理人的第一课',a:'安迪·格鲁夫',w:'一对一面谈、授权和绩效评估的经典做法，补上主管视角。',q:'下一次一对一，应该由谁准备议程？为什么？'},
 {c:'上下属沟通',t:'哈佛大学危机管理课',a:'伦纳德·马库斯 等',own:1,w:'讲怎样同时影响下属、上司和其他部门，以及情绪上来时怎样先稳住自己。',q:'我最近一次掉进“地下室”是什么时候？当时说了什么？'},
 {c:'上下属沟通',t:'高情商聊天术',a:'',own:1,w:'短篇实例多，适合睡前读。部分说法偏向讨好，读时想一想是否真诚。',q:'今天哪一句话，换个说法会更好？'},
-{c:'金融',t:'金钱心理学',a:'摩根·豪泽尔',w:'短章节，先看清自己对钱的行为，再谈技巧。',q:'我最近一次花钱或投资的决定，有多少是情绪？'},
-{c:'金融',t:'金融思维',a:'李国平',own:1,w:'从概念入手，适合建立金融的整体框架。',q:'今天的哪条财经新闻，我现在能用自己的话讲清楚原因？'},
-{c:'金融',t:'Billion Dollar Whale',a:'Tom Wright、Bradley Hope',own:1,w:'一马公司（1MDB）案的调查报道，把新马新闻、金融和监管连在一起。英文，叙事性强。',q:'银行、审计和监管，哪一环最早可以喊停？为什么没有？'},
-{c:'金融',t:'巴菲特的第一桶金',a:'格伦·阿诺德',own:1,w:'用早期的真实案例讲怎样分析公司，失败的案例也写得很清楚。',q:'今天读到的案例，巴菲特看了哪些事实才决定？'},
-{c:'金融',t:'漫步华尔街',a:'伯顿·马尔基尔',w:'讲清楚为什么多数人很难跑赢大盘，也介绍资产配置。',q:'我凭什么认为自己比市场知道得多？'},
-{c:'金融',t:'聪明的投资者',a:'本杰明·格雷厄姆',w:'较难，放在后面读。重点是安全边际和市场先生两章。',q:'我现在持有的东西，安全边际在哪里？'},
-{c:'经济学',t:'小岛经济学',a:'彼得·希夫',w:'用故事讲储蓄、信贷和通胀，入门很快。作者立场偏奥地利学派，要带着怀疑读。',q:'作者的哪个结论，换一个立场的经济学家会反对？'},
-{c:'经济学',t:'经济学原理',a:'曼昆',w:'标准教材。不必通读，先看供需、机会成本、货币与通胀。',q:'今天的哪条新闻，可以用供需或机会成本解释？'},
-{c:'经济学',t:'思考，快与慢',a:'丹尼尔·卡尼曼',w:'连接经济学和沟通：人为什么会系统性地判断错误。部分启动效应实验后来难以重现，读时留意。',q:'我在工作中最常犯的是哪一种偏误？'}
+{c:'金融与投资',t:'金钱心理学',a:'摩根·豪泽尔',w:'短章节，先看清自己对钱的行为，再谈技巧。',q:'我最近一次花钱或投资的决定，有多少是情绪？'},
+{c:'金融与投资',t:'金融思维',a:'李国平',own:1,w:'从概念入手，适合建立金融的整体框架。',q:'今天的哪条财经新闻，我现在能用自己的话讲清楚原因？'},
+{c:'金融与投资',t:'Billion Dollar Whale',a:'Tom Wright、Bradley Hope',own:1,w:'一马公司（1MDB）案的调查报道，把新马新闻、金融和监管连在一起。英文，叙事性强。',q:'银行、审计和监管，哪一环最早可以喊停？为什么没有？'},
+{c:'金融与投资',t:'巴菲特的第一桶金',a:'格伦·阿诺德',own:1,w:'用早期的真实案例讲怎样分析公司，失败的案例也写得很清楚。',q:'今天读到的案例，巴菲特看了哪些事实才决定？'},
+{c:'金融与投资',t:'漫步华尔街',a:'伯顿·马尔基尔',w:'讲清楚为什么多数人很难跑赢大盘，也介绍资产配置。',q:'我凭什么认为自己比市场知道得多？'},
+{c:'金融与投资',t:'聪明的投资者',a:'本杰明·格雷厄姆',w:'较难，放在后面读。重点是安全边际和市场先生两章。',q:'我现在持有的东西，安全边际在哪里？'},
+{c:'经济学与决策',t:'小岛经济学',a:'彼得·希夫',w:'用故事讲储蓄、信贷和通胀，入门很快。作者立场偏奥地利学派，要带着怀疑读。',q:'作者的哪个结论，换一个立场的经济学家会反对？'},
+{c:'经济学与决策',t:'经济学原理',a:'曼昆',w:'标准教材。不必通读，先看供需、机会成本、货币与通胀。',q:'今天的哪条新闻，可以用供需或机会成本解释？'},
+{c:'经济学与决策',t:'思考，快与慢',a:'丹尼尔·卡尼曼',w:'连接经济学和沟通：人为什么会系统性地判断错误。部分启动效应实验后来难以重现，读时留意。',q:'我在工作中最常犯的是哪一种偏误？'}
 ];
-// 用户文件夹里的 50 本书，* 是扫描或图片版，抽不出文字
-const LIB=`OKR：做最重要的事|原则|金融思维|Billion Dollar Whale|哈佛大学危机管理课|高情商聊天术|巴菲特的第一桶金|华为管理法|30天精读MBA|管理你的每个潜能|一亿赞|如何成为一个很厉害的人|Rich Dad's Increase Your Financial IQ|富爸爸财务自由之路|Rich Dad's Retire Young Retire Rich|一本书读懂K线图|从零开始学炒股|重塑商业模式（英文）|The Complete Book of Business Plans|创业从一份商业计划书开始|副业赚钱之道|28岁赚千万|永不放弃：马云给创业者的24堂课*|Become a Franchise Owner|Grinding It Out（麦当劳创业史）|Starting an Online Business for Dummies|Passive Income|The 4-Hour Workweek|How to Set Up a Freelance Writing Business|让你开好可以赚钱的 Online 店*|Facebook Marketing for Dummies|Sell Like Crazy|Sell It Like Serhant|The 10X Rule|销售心理学|一本书读懂销售心理学|高成交销售心理学|顾客行为心理学*|奇葩心理学|Don't Feed the Monkey Mind|Limitless|超级大脑的七个习惯|格局决定你的人生上|世界上最神奇的24堂课|成功人士99个做人细节|史蒂夫·乔布斯传|硅谷钢铁侠：马斯克的冒险人生|A Promised Land|刘君祖完全破解易经密码|Windows Sockets 网络编程*`.split('|');
+// 书名#PDF 总页数，* 是扫描或图片版，抽不出文字
+const SHELF={'上下属沟通':`OKR：做最重要的事#297|原则#447|哈佛大学危机管理课#414|高情商聊天术#154|华为管理法#124`,
+'金融与投资':`金融思维#527|Billion Dollar Whale#393|巴菲特的第一桶金#348|Rich Dad's Increase Your Financial IQ#206|富爸爸财务自由之路#460|Rich Dad's Retire Young Retire Rich#392|一本书读懂K线图#247|从零开始学炒股#1009`,
+'经济学与决策':``,
+'创业与商业':`30天精读MBA#1552|创业从一份商业计划书开始#372|副业赚钱之道#416|重塑商业模式（英文）#235|The Complete Book of Business Plans#514|28岁赚千万#237|永不放弃：马云给创业者的24堂课#257*|Become a Franchise Owner#271|Starting an Online Business for Dummies#843|Passive Income#55|The 4-Hour Workweek#279|How to Set Up a Freelance Writing Business#256|让你开好可以赚钱的 Online 店#44*`,
+'销售与营销':`销售心理学#267|一本书读懂销售心理学#229|高成交销售心理学#114|顾客行为心理学#230*|Sell Like Crazy#312|Sell It Like Serhant#141|The 10X Rule#233|Facebook Marketing for Dummies#315`,
+'心理与自我成长':`管理你的每个潜能#241|如何成为一个很厉害的人#652|一亿赞#275|奇葩心理学#245|Don't Feed the Monkey Mind#193|Limitless#374|超级大脑的七个习惯#141|格局决定你的人生上#269|世界上最神奇的24堂课#149|成功人士99个做人细节#99`,
+'人物传记':`史蒂夫·乔布斯传#732|硅谷钢铁侠：马斯克的冒险人生#354|Grinding It Out（麦当劳创业史）#189|A Promised Land#893`,
+'其他':`刘君祖完全破解易经密码#2583|Windows Sockets 网络编程#443*`};
 let recs=load('ydt-recs',{}),run=load('ydt-run',null),shown=20,db=null,uid='',cache=null;
 const all=()=>Object.values(recs).filter(r=>!r.del).sort((a,b)=>a.at-b.at);
 const crit=n=>n.trim().length>=10,
@@ -192,7 +201,7 @@ function paint(){const s=calc(),f=F[s.fl],rs=all(),st=streak(),today=ended(),tm=
  $('top').textContent=(st?`连续 ${st} 天，`:'')+(today?'今日阅读已结束':`今天 ${tm} / ${DAY} 分钟`);
  $('stage').style.backgroundImage=`url(art/g${s.fl+1}.jpg)`;$('stage').setAttribute('aria-label',f.n);$('fl').textContent=`第 ${s.k+1} 层，守关者`;$('fname').textContent=f.n;
  const N=Math.ceil(s.max/25),on=Math.floor((s.max-s.hp)/s.max*N);$('seals').innerHTML=`<span>封印 ${on} / ${N}</span>`+Array.from({length:N},(_,i)=>dia(i<on)).join('');
- $('way').innerHTML=F.map((_,i)=>`<span>${dia(i<s.fl,i===s.fl?'at':'')}</span>`).join('')+`<b>${s.fl} / 9 层</b>`;$('hp').textContent=`HP ${s.hp} / ${s.max}`;$('hpb').style.width=s.hp/s.max*100+'%';if(CATS){shelf();lib()}$('tip').textContent=f.t;
+ $('way').innerHTML=F.map((_,i)=>`<span>${dia(i<s.fl,i===s.fl?'at':'')}</span>`).join('')+`<b>${s.fl} / 9 层</b>`;$('hp').textContent=`HP ${s.hp} / ${s.max}`;$('hpb').style.width=s.hp/s.max*100+'%';if(CATS){shelf();chooser()}$('tip').textContent=f.t;
  $('tt').textContent=s.rd?`塔的第 ${s.rd+1} 轮，怪物更硬`:'九层守关者';
  $('floors').innerHTML=F.map((x,i)=>{const w=i<s.fl,n=i===s.fl,k=!w&&!n&&!s.rd;return`<li class="${w?'won':n?'now':'lock'}"><div class="pic" style="background-image:url(art/g${i+1}.jpg)">${w||s.rd?`<img src="art/r${i+1}.jpg" alt="${x.r}">`:''}</div><p>${k?'尚未现身':x.n}<b>${w?x.r:n?`剩 ${s.hp} 血`:`${maxHp(i,s.rd)} 血`}</b></p></li>`}).join('');
  const mins=rs.reduce((a,r)=>a+r.min,0);$('stats').innerHTML=[[mins,'分钟'],[rs.filter(r=>r.done).length,'次读满'],[(q=>q.length?Math.round(q.filter(x=>x[1]===1).length/q.length*100)+'%':'—')(rs.flatMap(r=>r.q||[]).filter(x=>x[1]!==2)),'答对率'],[st,'天连续']].map(([a,b])=>`<div><span class="num">${a}</span> ${b}</div>`).join('');
@@ -200,7 +209,7 @@ function paint(){const s=calc(),f=F[s.fl],rs=all(),st=streak(),today=ended(),tm=
  if(run?.quiz)quiz();showLast();$('first').hidden=today;hint(s,f,today);
  $('list').innerHTML=rs.length?rs.slice().reverse().slice(0,shown).map(r=>{const d=new Date(r.at);return`<li><div><b>${esc(r.book)}</b> <small>${d.getMonth()+1}月${d.getDate()}日，${+r.min} 分钟${r.p?`，第 ${+r.p[0]} 至 ${+r.p[1]} 页`:''}${r.done?'':'，提前结束'}${r.q?`，答对 ${r.q.filter(x=>x[1]===1).length} / ${+r.q.length}`:''}</small></div><button data-id="${esc(r.id)}">删除</button>${r.note?`<p>${esc(r.note)}</p>`:''}</li>`}).join(''):'<li>还没有记录。读完第一次，这里会出现你的第一条心得。</li>';
  $('more').hidden=rs.length<=shown;$('copy').disabled=!rs.some(r=>r.note);
- $('books').innerHTML=[...new Set(rs.map(r=>r.book))].reverse().slice(0,12).map(b=>`<option value="${esc(b)}">`).join('');panes()}
+ panes()}
 // 安卓外壳提供 Droid：负责到点通知。网页里没有它，相关按钮不出现
 const app=window.Droid;
 function tick(){try{app?.timer(run&&!run.paused?Date.now()+run.goal*6e4-elapsed():0,run?.book||'')}catch{}}
@@ -214,15 +223,15 @@ $('goals').innerHTML=[10,20,25,40].map(m=>`<label><input type="radio" name="goal
 $('book').value=last.book;
 const setup=()=>({v:1,book:$('book').value,goal:+document.querySelector('[name=goal]:checked').value});
 $('set').oninput=()=>{store('ydt-last',setup());showLast()};
-$('set').onsubmit=e=>{e.preventDefault();const s=setup();s.book=s.book.trim();if(!s.book)return $('book').focus();try{ac=ac||new AudioContext();ac.resume()}catch{}
- const lp=lastP(s.book);run={...s,pf:lp?lp.p[1]:'',pt:'',tp:lp?.tp||'',acc:0,from:Date.now(),paused:false,note:''};rung=false;$('note').value='';fillP();$('end').hidden=true;$('sure').hidden=true;$('loot').hidden=true;tick();$('say').textContent='';store('ydt-last',s);saveRun();awake();panes()};
+$('set').onsubmit=e=>{e.preventDefault();const s=setup();s.book=s.book.trim();if(!s.book){$('last').textContent='先从书单选一本书。';return $('toshelf').focus()}try{ac=ac||new AudioContext();ac.resume()}catch{}
+ const lp=lastP(s.book);run={...s,pf:lp?lp.p[1]:'',pt:'',tp:lp?.tp||lb(s.book)?.n||'',acc:0,from:Date.now(),paused:false,note:''};rung=false;$('note').value='';fillP();$('end').hidden=true;$('sure').hidden=true;$('loot').hidden=true;tick();$('say').textContent='';store('ydt-last',s);saveRun();awake();panes()};
 $('pause').onclick=()=>{if(run.paused){run.from=Date.now();run.paused=false}else{run.acc=elapsed();run.paused=true}saveRun();tick();panes()};
 $('stop').onclick=()=>{const m=Math.floor(elapsed()/6e4);$('sureT').textContent=m<1?'还不到一分钟，现在结束不会留下记录。':`已读 ${m} 分钟。现在结束只有一半伤害，也不算读满。`;$('sure').hidden=false;$('keep').focus()};
 $('keep').onclick=()=>{$('sure').hidden=true};
 $('quit').onclick=()=>{const e=elapsed();if(e<6e4){run=null;lock?.release().catch(()=>{})}else{run.acc=e;run.paused=true;run.ended=true}saveRun();tick();panes()};
 const fillP=()=>['pf','pt','tp'].forEach(i=>$(i).value=run?.[i]??'');
 ['pf','pt','tp'].forEach(i=>$(i).oninput=()=>{if(!run)return;run[i]=$(i).value;saveRun();$('pmsg').hidden=true});
-const showLast=()=>{const l=lastP($('book').value);$('last').textContent=l?`上次读到第 ${l.p[1]} 页${l.tp?`，共 ${l.tp} 页`:''}，从这里接着读。`:''};
+const showLast=()=>{if(CATS)chooser()};
 $('note').oninput=()=>{run.note=$('note').value;saveRun();panes()};
 $('rep').onsubmit=e=>{e.preventDefault();if(!run)return;const B=bank(run.book),bad=+run.pt<+run.pf?'“读到页”要大于或等于起始页。':run.tp&&+run.pt>+run.tp?'“读到页”超过了总页数。':'';
  if(!run.quiz&&bad){$('pmsg').textContent=bad;$('pmsg').hidden=false;$('pt').focus();return}
@@ -258,12 +267,28 @@ function tab(t){document.querySelectorAll('[data-p]').forEach(e=>e.hidden=e.data
 $('tabs').onclick=e=>e.target.dataset.t&&tab(e.target.dataset.t);
 document.querySelector('[data-go]').onclick=()=>tab('read');
 // 书单
-CATS=[...new Set(BOOKS.map(b=>b.c))];const SP=['#8c2436','#1f5d6b','#8a5a24','#3a3277','#2c5a40'];
-const shelf=()=>$('cats').innerHTML=CATS.map(c=>`<h3>${c}</h3><ol class="books">${BOOKS.map((b,i)=>b.c!==c?'':`<li class="card"><span class="sp" style="background:${SP[i%5]}"></span><div><b>${esc(b.t)}</b> <span class="muted">${[esc(b.a),b.own?'已有电子版':''].filter(Boolean).join('，')}</span><p>${esc(b.w)}</p><p class="q">带着这个问题读：${esc(b.q)}</p></div><p class="muted">${bank(b.t).length?`${(l=>l?`读到第 ${+l.p[1]} 页${l.tp?`，完成 ${Math.min(100,Math.round(l.p[1]/l.tp*100))}%`:''}。`:'')(lastP(b.t))}题库 ${bank(b.t).length} 题`:`${(l=>l?`读到第 ${+l.p[1]} 页。`:'')(lastP(b.t))}题库准备中，先用心得攻击`}</p><button data-b="${i}">读这本</button></li>`).join('')}</ol>`).join('');
-const lib=()=>{$('lib').querySelector('summary').textContent=`书籍文件夹，共 ${LIB.length} 本`;$('lib').querySelector('ul').innerHTML=LIB.map((x,i)=>{const t=x.replace('*',''),l=lastP(t),n=bank(t).length;return`<li><span>${esc(t)} <small class="muted">${[n?`有题 ${n}`:'',x.endsWith('*')?'扫描版':'',l?`读到第 ${+l.p[1]} 页`:''].filter(Boolean).join('，')}</small></span><button data-l="${i}">读</button></li>`}).join('')};shelf();lib();
-fetch('quiz.json',{cache:'no-cache'}).then(x=>x.ok?x.json():Promise.reject()).then(j=>{QZ=j;store('ydt-quiz',j);shelf();lib();panes()}).catch(()=>{});
+const LIB=Object.entries(SHELF).flatMap(([c,v])=>{const L=v?v.split('|').map(x=>({c,t:x.split('#')[0],n:parseInt(x.split('#')[1]),scan:x.endsWith('*')})):[];for(const b of BOOKS)if(b.c===c){const o=L.find(x=>x.t===b.t);if(o)Object.assign(o,{a:b.a,w:b.w});else L.push({c,t:b.t,a:b.a,w:b.w})}return L});
+const lb=b=>{const k=nb(b||'');return LIB.find(x=>nb(x.t)===k)};
+// 进度：读到过的最远一页 / 总页数
+const prog=b=>{const k=nb(b||''),R=all().filter(r=>nb(r.book)===k),P=R.filter(r=>r.p),far=Math.max(0,...P.map(r=>+r.p[1])),n=P.filter(r=>r.tp).pop()?.tp||lb(b)?.n||0;return{read:R.length,far,n,pc:far&&n?Math.min(100,Math.round(far/n*100)||1):0}};
+const ptxt=g=>!g.far?(g.n?`共 ${g.n} 页`:'')+(g.read?(g.n?'，':'')+'还没记页码':''):g.n?(g.pc>=100?`已读完，共 ${g.n} 页`:`第 ${g.far} / ${g.n} 页`):`读到第 ${g.far} 页，填了总页数才能算百分比`;
+const bar=g=>g.far&&g.n?`<span class="pb"><i style="width:${g.pc}%"></i></span>`:'';
+const mine=()=>{const m=new Map();for(const r of all().reverse())if(!m.has(nb(r.book)))m.set(nb(r.book),r.book);return[...m.values()]};
+let open=null;
+const row=b=>{const g=prog(b.t),n=bank(b.t).length;return`<li><div><b>${esc(b.t)}</b>${g.far&&g.n?`<em>${g.pc}%</em>`:''}${bar(g)}<small class="muted">${[esc(b.a||''),ptxt(g),n?`题库 ${n} 题`:'',b.scan?'扫描版':'',lb(b.t)&&!b.n?'文件夹里没有':''].filter(Boolean).join('，')}</small>${b.w?`<p>${esc(b.w)}</p>`:''}</div><button data-b="${esc(b.t)}" aria-label="读${esc(b.t)}">读</button></li>`};
+const shelf=()=>{const M=mine();open=open||new Set(['我读过的',Object.keys(SHELF)[0]]);
+ const G=[...(M.length?[['我读过的',M.map(t=>({...(lb(t)||{t}),w:''}))]]:[]),...Object.keys(SHELF).map(c=>[c,LIB.filter(b=>b.c===c)])];
+ $('cats').innerHTML=G.map(([c,L])=>{const k=L.filter(b=>prog(b.t).read).length;return`<details class="cat card" data-c="${c}"${open.has(c)?' open':''}><summary>${c}<span>${c==='我读过的'?`${L.length} 本`:k?`读过 ${k} / ${L.length} 本`:`${L.length} 本`}</span></summary><ul>${L.map(row).join('')}</ul></details>`}).join('')};
+$('cats').addEventListener('toggle',e=>{const c=e.target.dataset?.c;if(c)open[e.target.open?'add':'delete'](c)},true);
+// 今天读什么：先列读过、还没读完的书
+const chooser=()=>{const cur=$('book').value.trim(),M=mine().filter(t=>prog(t).pc<100).slice(0,5);if(cur&&!M.some(t=>nb(t)===nb(cur)))M.unshift(cur);
+ $('pk').innerHTML=M.map(t=>{const g=prog(t);return`<button type="button" data-b="${esc(t)}" aria-pressed="${nb(t)===nb(cur)}"><b>${esc(t)}</b><em>${g.far&&g.n?g.pc+'%':g.read?'':'新书'}</em>${bar(g)}<small>${ptxt(g)}</small></button>`}).join('');
+ const g=prog(cur);$('last').textContent=!cur?(M.length?'点一本接着读。':'还没有读过的书，先从书单选一本。'):g.far?`从第 ${lastP(cur).p[1]} 页接着读。`:'如果之前已经读过一部分，读完时把“起始页”改成你原来的页数，百分比就会算进去。'};
+CATS=1;shelf();
+fetch('quiz.json',{cache:'no-cache'}).then(x=>x.ok?x.json():Promise.reject()).then(j=>{QZ=j;store('ydt-quiz',j);shelf();chooser();panes()}).catch(()=>{});
 const pick=t=>{tab('read');if(run){$('say').textContent='先完成正在进行的这次阅读，再换书。';return}$('book').value=t;store('ydt-last',setup());paint();$('go').focus()};
-$('cats').onclick=e=>{const i=e.target.dataset.b;if(i!=null)pick(BOOKS[i].t)};$('lib').onclick=e=>{const i=e.target.dataset.l;if(i!=null)pick(LIB[i].replace('*',''))};
+$('pk').onclick=e=>{const b=e.target.closest('button');if(b){$('book').value=b.dataset.b;store('ydt-last',setup());chooser()}};$('toshelf').onclick=()=>{tab('shelf');scrollTo(0,0)};
+$('cats').onclick=e=>{const t=e.target.dataset.b;if(t)pick(t)};
 // 新闻：由仓库的定时任务每天抓三次
 const REG=[['sg','新加坡'],['my','马来西亚'],['us','美国经济']];let nw=load('ydt-news',null),reg=load('ydt-reg','sg'),nAt=0;
 function ago(t){const m=Math.max(0,(Date.now()-t)/6e4|0);return m<60?m+' 分钟前':m<1440?(m/60|0)+' 小时前':(m/1440|0)+' 天前'}
