@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <title>夜读塔</title>
-<meta name="claude:search" content="夜读塔是一款把读书变成闯关的奇幻游戏。选一本书、设定时长，读满后才能攻击守关怪物；写下一句心得会打出暴击，击败怪物收集神器并登上下一层。画面是深夜灯火中的藏书塔与油画风守关者，附按目标挑选的书单、新马与美国经济新闻、阅读记录和连续天数。类似番茄钟、阅读打卡、习惯养成 RPG。">
+<meta name="claude:search" content="夜读塔是一款把读书变成闯关的奇幻游戏。选一本书、设定时长，读满后回答书中的选择题来攻击守关怪物；写下一句心得会打出暴击，击败怪物收集神器并登上下一层。画面是深夜灯火中的藏书塔与油画风守关者，附按目标挑选的书单、新马与美国经济新闻、阅读记录和连续天数。类似番茄钟、阅读打卡、习惯养成 RPG。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="theme-color" content="#040d1c">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap">
@@ -25,7 +25,7 @@ main{padding-block:18px 32px}
 .card{background:linear-gradient(#0d2c38,#071a26);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 14px 40px #0009}
 #way{display:flex;align-items:center;gap:0;padding:14px 18px;margin-bottom:16px}
 #way span{display:flex;align-items:center;flex:1}#way span:not(:last-of-type)::after{content:"";flex:1;height:1px;background:#c9a05a77}#way b{margin-left:12px;color:var(--gold);font-size:14px;white-space:nowrap}#way .at{outline:1.5px solid var(--gold);outline-offset:4px}
-#stage{position:relative;height:clamp(310px,92vw,540px);background:center 8%/cover}
+#stage{scroll-margin-top:60px;position:relative;height:clamp(310px,92vw,540px);background:center 8%/cover}
 #stage::after{content:"";position:absolute;inset:62% 0 0;background:linear-gradient(transparent,#0d2c38)}
 #foe{position:absolute;inset:auto 20px 8px;z-index:1}
 #foe small{color:var(--gold);font-size:14px}#foe div{display:flex;justify-content:space-between;align-items:baseline;gap:10px}#fname{font-size:31px;text-shadow:0 2px 12px #000}
@@ -57,6 +57,9 @@ button:disabled{opacity:.5;cursor:default}:focus-visible,fieldset input:focus-vi
 #dial div{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:0 34px}#time{font-size:60px;font-variant-numeric:tabular-nums}#now{font-size:15px;overflow-wrap:anywhere}#gl2{color:var(--gold);font-size:14px}
 #run .btns{justify-content:center}#sure{text-align:center}
 #game.on #rep{background:#071a26e8;border:1px solid var(--line);border-radius:12px;padding:18px}
+#game.qz #stage{height:clamp(210px,50vw,320px);background-position:center 22%}#quiz h3{font-size:20px;line-height:1.5;margin:6px 0 14px}#quiz small{color:var(--gold);font-size:14px}
+#opts{display:grid;gap:9px}#opts button{text-align:start;padding:12px 14px;font-weight:500;line-height:1.5}#opts button:disabled{opacity:1}#opts .ok{background:#17513f;border-color:#7be0ae}#opts .no{background:#5a2229;border-color:#f08a84}
+#why{margin-top:14px;padding:12px 14px;border-radius:9px;background:#061823}#skip{margin-top:12px;width:100%;color:var(--soft);background:none;border-style:dashed}#next{width:100%;margin-top:14px}
 #loot{margin-top:18px;text-align:center;padding:12px}#loot>div{border:1px solid #c9a05a88;border-radius:9px;padding:20px}#loot img{width:200px;max-width:60%;border-radius:10px}#loot small{color:var(--gold);font-size:14px}#loot h3{font-size:26px;margin-top:8px}
 #tower{padding-block:14px 50px}#floors{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 #floors li{background:#0b2430;border:1px solid #c9a05a66;border-radius:11px;overflow:hidden;text-align:center;font-size:14px;line-height:1.4}
@@ -65,7 +68,7 @@ button:disabled{opacity:.5;cursor:default}:focus-visible,fieldset input:focus-vi
 #shelf,#news,#log{padding-block:30px 60px}.lead{text-align:center;margin-bottom:22px;color:#c5d4d4}
 #shelf h3{font-size:24px;margin:30px 0 10px;color:var(--gold)}
 .books{list-style:none;padding:0;margin:0}.books li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:4px 16px;padding:18px;margin-bottom:12px}
-.books .sp{width:48px;height:70px;border-radius:3px 6px 6px 3px;border:1px solid var(--line);border-left:8px solid #0006}.books b{font:700 19px/1.4 "Noto Serif SC",serif}.books p{font-size:15px}.books .q{color:var(--hi)}.books button{grid-column:2;justify-self:start;margin-top:8px;min-height:44px}
+.books .sp{width:48px;height:70px;border-radius:3px 6px 6px 3px;border:1px solid var(--line);border-left:8px solid #0006}.books b{font:700 19px/1.4 "Noto Serif SC",serif}.books p{font-size:15px}.books .q{color:var(--hi)}.books li>p{grid-column:2}.books button{grid-column:2;justify-self:start;margin-top:8px;min-height:44px}
 #regs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}#regs button{padding:0 4px}#regs button[aria-pressed=true]{background:#5a4320;border-color:var(--gold);color:var(--hi)}
 #items{list-style:none;padding:0;margin:14px 0 0}#items a{display:block;color:var(--pale);text-decoration:none;padding:15px 18px;font-size:17px;line-height:1.5;overflow-wrap:anywhere}#items li+li{border-top:1px solid #c9a05a33}#items a:hover{color:var(--hi)}#items small{display:block;color:var(--soft);font-size:14px}
 #first{padding:16px 18px;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
@@ -90,6 +93,7 @@ button:disabled{opacity:.5;cursor:default}:focus-visible,fieldset input:focus-vi
    <div id="sure" hidden><p style="margin-top:14px" id="sureT"></p><div class="btns"><button class="main" id="keep">继续读</button><button id="quit">确定结束</button></div></div></div>
   <form id="rep" hidden><label for="note" id="nl">合上书，不翻看，写下一句你记得或不同意的观点</label>
    <textarea id="note" maxlength="500"></textarea><p id="cnt" style="margin:8px 0 14px"></p><button class="main" id="atk">攻击</button></form>
+  <div id="quiz" hidden><small id="qn"></small><h3 id="qq"></h3><div id="opts"></div><button id="skip">这部分还没读到，造成一半伤害</button><div id="why" role="status" hidden></div><button class="main" id="next" hidden></button></div>
  </div><p id="say" role="status"></p></div>
  <div id="loot" class="card" hidden></div></main>
 <section id="tower" data-p="read"><h2 id="tt"></h2><div class="orn"><i></i></div><ol id="floors"></ol></section>
@@ -136,7 +140,9 @@ const BOOKS=[
 ];
 let recs=load('ydt-recs',{}),run=load('ydt-run',null),shown=20,db=null,uid='',cache=null;
 const all=()=>Object.values(recs).filter(r=>!r.del).sort((a,b)=>a.at-b.at);
-const crit=n=>n.trim().length>=10,dmg=r=>r.done?Math.round(r.min*(crit(r.note)?1.5:1)):Math.floor(r.min/2);
+const crit=n=>n.trim().length>=10,
+ // 答题：r.q = [[题号, 1 答对 | 0 答错 | 2 还没读到]]，每题分到等份的伤害，没答对只有一半
+ dmg=r=>{const b=(r.done?r.min:r.min/2)*(r.done&&crit(r.note)?1.5:1);return r.q?.length?Math.round(b/r.q.length*r.q.reduce((a,x)=>a+(x[1]===1?1:.5),0)):r.done?Math.round(b):Math.floor(b)};
 const maxHp=(i,rd)=>Math.round(F[i].hp*(1+rd*.5));
 function calc(){if(cache)return cache;let k=0,hurt=0;for(const r of all()){hurt+=dmg(r);while(hurt>=maxHp(k%9,k/9|0)){hurt-=maxHp(k%9,k/9|0);k++}}
  const m=maxHp(k%9,k/9|0);return cache={k,fl:k%9,rd:k/9|0,max:m,hp:m-hurt}}
@@ -147,12 +153,26 @@ const saveRun=()=>store('ydt-run',run);
 async function push(r){if(!db)return;try{await db.doc(`data/users/${uid}/${r.id}`).set(r);$('sync').textContent='已保存到你的 Claude 账号，换设备也能接着玩。'}catch{$('sync').textContent='这次没能存到账号，已留在本设备，下次打开会重试。'}}
 function put(r){recs[r.id]=r;cache=null;store('ydt-recs',recs);push(r)}
 $('ticks').innerHTML=Array.from({length:60},(_,i)=>`<path d="M100 ${i%5?18:14}V24" stroke="#f0c872" stroke-width="${i%5?.8:1.8}" transform="rotate(${i*6} 100 100)"/>`).join('');
-function panes(){$('game').classList.toggle('on',!!run);const e=elapsed(),full=run&&e>=run.goal*6e4,rep=run&&(full||run.ended);
- $('set').hidden=!!run;$('run').hidden=!run||rep;$('rep').hidden=!rep;if(!run)return;
+let QZ=load('ydt-quiz',{});
+const nb=b=>b.toLowerCase().replace(/[\s\p{P}\p{S}]/gu,''),bank=b=>{const k=nb(b||'');if(k.length<2)return[];const t=Object.keys(QZ).find(x=>nb(x)===k)||Object.keys(QZ).find(x=>k.length>2&&(nb(x).includes(k)||k.includes(nb(x))));return t?QZ[t]:[]};
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+// 抽题：上次答错的先回来（最多两题），再出没见过的，最后是最久没见的
+function draw(b){const h={};for(const r of all())for(const[i,v]of r.q||[])h[i]={v,at:r.at};const B=shuf([...b]),bad=B.filter(x=>h[x.id]?.v===0).slice(0,2),rest=B.filter(x=>!bad.includes(x)).sort((x,y)=>(h[x.id]?.at||0)-(h[y.id]?.at||0));return shuf([...bad,...rest].slice(0,3)).map(x=>({id:x.id,q:x.q,o:x.o,e:x.e,ord:shuf([0,1,2,3]),a:null}))}
+const qres=z=>z.filter(x=>x.a!==null).map(x=>[x.id,x.a===0?1:x.a<0?2:0]);
+const rec=()=>{const e=elapsed(),d=e>=run.goal*6e4;return{done:d,min:d?run.goal:Math.floor(e/6e4),note:run.note||''}};
+// 已答的题累计造成的伤害
+const pend=()=>{const z=run?.quiz;if(!z)return 0;const n=qres(z),x=dmg({...rec(),q:[...n,...z.slice(n.length).map(q=>[q.id,2])]}),y=rec(),b=(y.done?y.min:y.min/2)*(y.done&&crit(y.note)?1.5:1);return Math.max(0,Math.round(x-b/z.length*(z.length-n.length)*.5))};
+function quiz(){const z=run.quiz,i=Math.min(run.qi,z.length-1),x=z[i],d=x.a!==null;$('qn').textContent=`第 ${i+1} 击，共 ${z.length} 击`;$('qq').textContent=x.q;$('opts').innerHTML='';
+ for(const k of x.ord){const b=document.createElement('button');b.textContent=x.o[k];b.disabled=d;b.dataset.k=k;if(d&&k===0)b.className='ok';else if(d&&k===x.a)b.className='no';$('opts').append(b)}
+ $('skip').hidden=d;$('why').hidden=!d;$('next').hidden=!d;if(d){$('why').textContent=(x.a===0?'答对了。':x.a<0?'先记下来，读到时留意。':'答错了，下次会再考你。')+x.e;$('next').textContent=i<z.length-1?'下一击':'结束攻击'}
+ const s=calc(),h=Math.max(0,s.hp-pend());$('hp').textContent=`HP ${h} / ${s.max}`;$('hpb').style.width=h/s.max*100+'%'}
+function strike(n){$('hit').textContent='-'+n;$('hit').className='num';void $('hit').offsetWidth;$('hit').className='num go';$('stage').className='';void $('stage').offsetWidth;$('stage').className='shake'}
+function panes(){const inq=!!run?.quiz;$('game').classList.toggle('on',!!run&&!inq);$('game').classList.toggle('qz',inq);$('quiz').hidden=!inq;$('tip').hidden=inq;const e=elapsed(),full=run&&e>=run.goal*6e4,rep=run&&(full||run.ended);
+ $('set').hidden=!!run;$('run').hidden=!run||rep;$('rep').hidden=!rep||inq;if(!run||inq)return;
  const l=Math.ceil((run.goal*6e4-e)/1e3);$('arc').setAttribute('stroke-dasharray',e/(run.goal*600)+' 100');$('gl2').textContent=`目标 ${run.goal} 分钟`;$('time').textContent=String(l/60|0).padStart(2,'0')+':'+String(l%60).padStart(2,'0');
  $('now').textContent=(run.paused?'已暂停　':'专注阅读　')+run.book;$('pause').textContent=run.paused?'继续':'暂停';
- if(rep){const q=qOf(run.book);$('nl').textContent=q?`合上书，不翻看，用一句话回答：${q}`:'合上书，不翻看，写下一句你记得或不同意的观点';const m=full?run.goal:Math.floor(e/6e4),n=$('note').value;$('atk').textContent=`攻击，造成 ${dmg({done:full,min:m,note:n})} 点伤害`;
-  $('cnt').textContent=full?(crit(n)?'心得够扎实，暴击 1.5 倍。':`再写 ${10-n.trim().length} 个字就能打出暴击。不写也能攻击。`):`读了 ${m} 分钟，提前结束只有一半伤害，但进度不会倒退。`}
+ if(rep){const q=qOf(run.book);$('nl').textContent=q?`合上书，不翻看，用一句话回答：${q}`:'合上书，不翻看，写下一句你记得或不同意的观点';const m=full?run.goal:Math.floor(e/6e4),n=$('note').value;const w=dmg({done:full,min:m,note:n});$('atk').textContent=bank(run.book).length?`开始答题攻击，全对 ${w} 点伤害`:`攻击，造成 ${w} 点伤害`;
+  $('cnt').textContent=full?(crit(n)?'心得够扎实，暴击 1.5 倍。':`再写 ${10-n.trim().length} 个字，伤害变 1.5 倍。不写也能攻击。`):`读了 ${m} 分钟，提前结束只有一半伤害，但进度不会倒退。`}
 }
 function paint(){const s=calc(),f=F[s.fl],rs=all(),st=streak(),today=rs.some(r=>r.done&&dk(r.at)===dk(Date.now()));
  $('top').textContent=(st?`连续 ${st} 天，`:'')+(today?'今天已读':'今天还没读');
@@ -161,10 +181,10 @@ function paint(){const s=calc(),f=F[s.fl],rs=all(),st=streak(),today=rs.some(r=>
  $('way').innerHTML=F.map((_,i)=>`<span>${dia(i<s.fl,i===s.fl?'at':'')}</span>`).join('')+`<b>${s.fl} / 9 层</b>`;$('hp').textContent=`HP ${s.hp} / ${s.max}`;$('hpb').style.width=s.hp/s.max*100+'%';$('tip').textContent=f.t;
  $('tt').textContent=s.rd?`塔的第 ${s.rd+1} 轮，怪物更硬`:'九层守关者';
  $('floors').innerHTML=F.map((x,i)=>{const w=i<s.fl,n=i===s.fl,k=!w&&!n&&!s.rd;return`<li class="${w?'won':n?'now':'lock'}"><div class="pic" style="background-image:url(art/g${i+1}.jpg)">${w||s.rd?`<img src="art/r${i+1}.jpg" alt="${x.r}">`:''}</div><p>${k?'尚未现身':x.n}<b>${w?x.r:n?`剩 ${s.hp} 血`:`${maxHp(i,s.rd)} 血`}</b></p></li>`}).join('');
- const mins=rs.reduce((a,r)=>a+r.min,0);$('stats').innerHTML=[[mins,'分钟'],[rs.filter(r=>r.done).length,'次读满'],[rs.filter(r=>crit(r.note)).length,'条心得'],[st,'天连续']].map(([a,b])=>`<div><span class="num">${a}</span> ${b}</div>`).join('');
+ const mins=rs.reduce((a,r)=>a+r.min,0);$('stats').innerHTML=[[mins,'分钟'],[rs.filter(r=>r.done).length,'次读满'],[(q=>q.length?Math.round(q.filter(x=>x[1]===1).length/q.length*100)+'%':'—')(rs.flatMap(r=>r.q||[]).filter(x=>x[1]!==2)),'答对率'],[st,'天连续']].map(([a,b])=>`<div><span class="num">${a}</span> ${b}</div>`).join('');
  $('days').innerHTML=Array.from({length:14},(_,i)=>{const d=back(13-i),x=rs.filter(r=>dk(r.at)===dk(d));return`<div class="${x.some(r=>r.done)?'full':x.length?'part':''}" title="${d.getMonth()+1}月${d.getDate()}日，${x.reduce((a,r)=>a+r.min,0)} 分钟"><i></i>${d.getDate()}</div>`}).join('');
- $('first').hidden=today;hint(s,f,today);
- $('list').innerHTML=rs.length?rs.slice().reverse().slice(0,shown).map(r=>{const d=new Date(r.at);return`<li><div><b>${esc(r.book)}</b> <small>${d.getMonth()+1}月${d.getDate()}日，${+r.min} 分钟${r.done?'':'，提前结束'}</small></div><button data-id="${esc(r.id)}">删除</button>${r.note?`<p>${esc(r.note)}</p>`:''}</li>`}).join(''):'<li>还没有记录。读完第一次，这里会出现你的第一条心得。</li>';
+ if(run?.quiz)quiz();$('first').hidden=today;hint(s,f,today);
+ $('list').innerHTML=rs.length?rs.slice().reverse().slice(0,shown).map(r=>{const d=new Date(r.at);return`<li><div><b>${esc(r.book)}</b> <small>${d.getMonth()+1}月${d.getDate()}日，${+r.min} 分钟${r.done?'':'，提前结束'}${r.q?`，答对 ${r.q.filter(x=>x[1]===1).length} / ${+r.q.length}`:''}</small></div><button data-id="${esc(r.id)}">删除</button>${r.note?`<p>${esc(r.note)}</p>`:''}</li>`}).join(''):'<li>还没有记录。读完第一次，这里会出现你的第一条心得。</li>';
  $('more').hidden=rs.length<=shown;$('copy').disabled=!rs.some(r=>r.note);
  $('books').innerHTML=[...new Set(rs.map(r=>r.book))].reverse().slice(0,12).map(b=>`<option value="${esc(b)}">`).join('');panes()}
 // 安卓外壳提供 Droid：负责到点通知。网页里没有它，相关按钮不出现
@@ -187,11 +207,15 @@ $('stop').onclick=()=>{const m=Math.floor(elapsed()/6e4);$('sureT').textContent=
 $('keep').onclick=()=>{$('sure').hidden=true};
 $('quit').onclick=()=>{const e=elapsed();if(e<6e4){run=null;lock?.release().catch(()=>{})}else{run.acc=e;run.paused=true;run.ended=true}saveRun();tick();panes()};
 $('note').oninput=()=>{run.note=$('note').value;saveRun();panes()};
-$('rep').onsubmit=e=>{e.preventDefault();if(!run)return;const el=elapsed(),done=el>=run.goal*6e4,b=calc(),old=F[b.fl];
- const r={id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),book:run.book,min:done?run.goal:Math.floor(el/6e4),done,note:$('note').value.trim()};
+$('rep').onsubmit=e=>{e.preventDefault();if(!run)return;const B=bank(run.book);if(B.length&&!run.quiz){run.quiz=draw(B);run.qi=0;saveRun();panes();quiz();$('stage').scrollIntoView({block:'start',behavior:'smooth'});return}finish()};
+function finish(){const z=run.quiz,el=elapsed(),done=el>=run.goal*6e4,b=calc(),old=F[b.fl];
+ const r={id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),book:run.book,min:done?run.goal:Math.floor(el/6e4),done,note:(run.note||'').trim(),...(z?{q:qres(z)}:{})};
  run=null;saveRun();tick();lock?.release().catch(()=>{});put(r);const a=calc(),d=dmg(r);const won=a.k>b.k;
- $('hit').textContent='-'+d;$('hit').className='num';void $('hit').offsetWidth;$('hit').className='num go';$('stage').className='';void $('stage').offsetWidth;$('stage').className='shake';$('loot').hidden=!won;if(won)$('loot').innerHTML=`<div><small>第 ${b.k+1} 层，已收藏</small><p><img src="art/r${b.fl+1}.jpg" alt=""></p><h3>${old.r}</h3></div>`;
- $('say').textContent=a.k>b.k?`击败${old.n}，获得「${old.r}」。你登上了第 ${a.k+1} 层。`:`造成 ${d} 点伤害，${old.n}还剩 ${a.hp} 血。`;paint();$(won?'loot':'game').scrollIntoView({block:'center',behavior:'smooth'})};
+ if(!z)strike(d);$('loot').hidden=!won;if(won)$('loot').innerHTML=`<div><small>第 ${b.k+1} 层，已收藏</small><p><img src="art/r${b.fl+1}.jpg" alt=""></p><h3>${old.r}</h3></div>`;
+ const ok=z?`答对 ${qres(z).filter(x=>x[1]===1).length} / ${z.length} 题，`:'';$('say').textContent=ok+(a.k>b.k?`击败${old.n}，获得「${old.r}」。你登上了第 ${a.k+1} 层。`:`造成 ${d} 点伤害，${old.n}还剩 ${a.hp} 血。`);paint();$(won?'loot':'game').scrollIntoView({block:'center',behavior:'smooth'})}
+function answer(k){const x=run?.quiz?.[run.qi];if(!x||x.a!==null)return;const p=pend();x.a=k;saveRun();quiz();strike(pend()-p);$('next').focus({preventScroll:true})}
+$('opts').onclick=e=>{const k=e.target.dataset?.k;if(k!=null)answer(+k)};$('skip').onclick=()=>answer(-1);
+$('next').onclick=()=>{if(run.qi<run.quiz.length-1){run.qi++;saveRun();quiz();$('stage').scrollIntoView({block:'start',behavior:'smooth'})}else finish()};
 let arm='';
 $('list').onclick=e=>{const id=e.target.dataset?.id;if(!id)return;if(arm!==id){document.querySelectorAll('#list button').forEach(x=>x.textContent='删除');arm=id;e.target.textContent='确定删除？';return}arm='';put({...recs[id],del:true});paint()};
 $('more').onclick=()=>{shown+=50;paint()};
@@ -203,7 +227,8 @@ $('tabs').onclick=e=>e.target.dataset.t&&tab(e.target.dataset.t);
 document.querySelector('[data-go]').onclick=()=>tab('read');
 // 书单
 const CATS=[...new Set(BOOKS.map(b=>b.c))],SP=['#8c2436','#1f5d6b','#8a5a24','#3a3277','#2c5a40'];
-$('cats').innerHTML=CATS.map(c=>`<h3>${c}</h3><ol class="books">${BOOKS.map((b,i)=>b.c!==c?'':`<li class="card"><span class="sp" style="background:${SP[i%5]}"></span><div><b>${esc(b.t)}</b> <span class="muted">${esc(b.a)}${b.own?'，已有电子版':''}</span><p>${esc(b.w)}</p><p class="q">带着这个问题读：${esc(b.q)}</p></div><button data-b="${i}">读这本</button></li>`).join('')}</ol>`).join('');
+const shelf=()=>$('cats').innerHTML=CATS.map(c=>`<h3>${c}</h3><ol class="books">${BOOKS.map((b,i)=>b.c!==c?'':`<li class="card"><span class="sp" style="background:${SP[i%5]}"></span><div><b>${esc(b.t)}</b> <span class="muted">${esc(b.a)}${b.own?'，已有电子版':''}</span><p>${esc(b.w)}</p><p class="q">带着这个问题读：${esc(b.q)}</p></div><p class="muted">${bank(b.t).length?`题库 ${bank(b.t).length} 题`:'题库准备中，先用心得攻击'}</p><button data-b="${i}">读这本</button></li>`).join('')}</ol>`).join('');shelf();
+fetch('quiz.json',{cache:'no-cache'}).then(x=>x.ok?x.json():Promise.reject()).then(j=>{QZ=j;store('ydt-quiz',j);shelf();panes()}).catch(()=>{});
 $('cats').onclick=e=>{const i=e.target.dataset.b;if(i==null)return;tab('read');if(run){$('say').textContent='先完成正在进行的这次阅读，再换书。';return}$('book').value=BOOKS[i].t;store('ydt-last',setup());paint();$('go').focus()};
 // 新闻：由仓库的定时任务每天抓三次
 const REG=[['sg','新加坡'],['my','马来西亚'],['us','美国经济']];let nw=load('ydt-news',null),reg=load('ydt-reg','sg'),nAt=0;
@@ -218,7 +243,7 @@ function rem(m){if(!app)return;const v=app.reminder();if(v)$('rt').value=v;$('rm
 $('rs').onclick=()=>{app.setReminder($('rt').value||'21:00');rem()};$('rx').onclick=()=>{app.setReminder('');rem()};
 $('rtest').onclick=()=>{rem(app.test()?'已发出，请看通知栏。':'请先允许通知，再试一次。')};window.onDroidPermission=()=>rem();rem();
 $('bk').onclick=async()=>{const t=JSON.stringify(Object.values(recs));try{await navigator.clipboard.writeText(t);$('bmsg').textContent='已复制，粘贴到备忘录保存。'}catch{$('bt').value=t;$('bt').select();$('bmsg').textContent='自动复制失败，请手动复制上面的文字。'}};
-$('br').onclick=()=>{try{const a=JSON.parse($('bt').value);if(!Array.isArray(a))throw 0;let n=0;for(const x of a){if(!/^r[a-z0-9]{6,40}$/.test(x?.id)||!(+x.at>0)||!(+x.min>=0&&+x.min<=600))continue;const o=recs[x.id];if(o&&(o.del||!x.del))continue;put({id:x.id,at:+x.at,book:String(x.book||'').slice(0,60),min:+x.min,done:!!x.done,note:String(x.note||'').slice(0,500),...(x.del?{del:true}:{})});n++}$('bt').value='';$('bmsg').textContent=`恢复完成，合并了 ${n} 条记录。`;paint()}catch{$('bmsg').textContent='备份码不完整，请重新复制全部内容。'}};
+$('br').onclick=()=>{try{const a=JSON.parse($('bt').value);if(!Array.isArray(a))throw 0;let n=0;for(const x of a){if(!/^r[a-z0-9]{6,40}$/.test(x?.id)||!(+x.at>0)||!(+x.min>=0&&+x.min<=600))continue;const o=recs[x.id];if(o&&(o.del||!x.del))continue;put({id:x.id,at:+x.at,book:String(x.book||'').slice(0,60),min:+x.min,done:!!x.done,note:String(x.note||'').slice(0,500),...(Array.isArray(x.q)&&x.q.length?{q:x.q.slice(0,5).map(a=>[String(a?.[0]).slice(0,40),[0,1,2].includes(a?.[1])?a[1]:2])}:{}),...(x.del?{del:true}:{})});n++}$('bt').value='';$('bmsg').textContent=`恢复完成，合并了 ${n} 条记录。`;paint()}catch{$('bmsg').textContent='备份码不完整，请重新复制全部内容。'}};
 if(!window.claude&&location.protocol==='https:')navigator.serviceWorker?.register('sw.js').catch(()=>{});
 tab('read');
 let day=dk(Date.now());
