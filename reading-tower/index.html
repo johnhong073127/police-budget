@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>夜读塔</title>
+<meta name="claude:search" content="夜读塔是一款把读书变成打怪的像素游戏。选一本书、设定时长，读满后才能攻击守关怪物；写下一句心得会打出暴击，击败怪物收集神器并登上下一层。画面是酒红色夜色里的藏书塔，附阅读记录和连续天数。类似番茄钟、阅读打卡、习惯养成 RPG。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&family=ZCOOL+QingKe+HuangYou&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#2b0f1e;--deep:#1d0915;--panel:#f6dfcd;--ink:#341224;--pale:#f9e9dc;--soft:#d9aeb0;--mint:#7fe3c4;--red:#c92f4b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--pale);font:16px/1.6 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"ZCOOL QingKe HuangYou","Noto Sans SC",sans-serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:36px}h2{font-size:34px;margin-bottom:20px}h3{font-size:21px}p{margin:0}
+[hidden]{display:none!important}
+header,section,main{padding-inline:max(16px,calc((100vw - 1080px)/2))}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:14px}
+header p{color:var(--soft);text-align:right}
+main{padding-bottom:36px}
+#game{background:var(--panel);color:var(--ink);border-radius:10px;overflow:hidden}
+#stage{position:relative;background:var(--deep)}
+canvas{display:block;image-rendering:pixelated}
+#scene{width:100%;aspect-ratio:200/104}
+#foe{position:absolute;inset:12px 14px auto;color:var(--pale)}
+#foe div{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.bar{height:12px;background:#0f040b;border:2px solid var(--pale);margin-top:6px}
+.bar i{display:block;height:100%;background:var(--red);transition:width .7s}
+#hit{position:absolute;right:20%;top:34%;font-size:52px;color:#fff;text-shadow:3px 3px 0 var(--red);opacity:0}
+#hit.go{animation:hit 1.5s}
+@keyframes hit{0%{opacity:0;transform:translateY(20px)}20%,65%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-30px)}}
+#desk{padding:20px clamp(16px,3vw,30px) 24px}
+#tip{margin-bottom:18px}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:end}
+label,legend{display:block;font-weight:700;margin-bottom:6px;padding:0}
+input[type=text],textarea{width:100%;font:inherit;color:var(--ink);background:#fffaf5;border:2px solid var(--ink);border-radius:6px;padding:10px 12px;min-height:48px}
+textarea{min-height:88px;resize:vertical;display:block}
+fieldset{border:0;padding:0;margin:0;display:flex;gap:6px;flex-wrap:wrap}
+fieldset label{margin:0;position:relative}
+fieldset input{position:absolute;opacity:0;inset:0}
+fieldset span{display:grid;place-items:center;min-height:48px;padding:0 13px;border:2px solid var(--ink);border-radius:6px;cursor:pointer}
+fieldset input:checked+span{background:var(--ink);color:var(--pale)}
+button{font:inherit;font-weight:700;line-height:1.2;min-height:48px;padding:0 20px;border-radius:6px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer}
+button.main{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible,fieldset input:focus-visible+span{outline:3px solid #168c70;outline-offset:2px}
+#time{font-size:clamp(64px,15vw,104px);line-height:1;font-variant-numeric:tabular-nums}
+#run .row{justify-content:space-between;align-items:center}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+#say{margin-top:14px;font-weight:700}
+#tower{background:#7d1f3a;padding-block:44px}
+#floors{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:26px 30px}
+#floors li{display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:start}
+#floors canvas{width:76px;height:76px;background:#4d1025;border-radius:8px}
+#floors .won canvas{background:var(--mint)}#floors .now canvas{background:var(--panel)}
+#floors p{font-size:14px;line-height:1.5}#floors b{color:var(--mint)}
+#log{padding-block:44px 60px}
+#stats{display:flex;flex-wrap:wrap;gap:12px 48px;margin-bottom:24px}
+#stats .num{font-size:52px;color:var(--mint)}
+#days{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;max-width:720px;margin-bottom:28px;text-align:center;font-size:13px;color:var(--soft)}
+#days i{display:block;height:34px;background:#4a1c33;border-radius:4px;margin-bottom:4px}
+#days .part i{background:#a5647a}#days .full i{background:var(--mint)}
+#list{list-style:none;padding:0;margin:20px 0 0}
+#list li{padding:14px 0;border-top:1px solid #6d3a52;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
+#list p{grid-column:1/-1;overflow-wrap:anywhere}#list small{font-size:14px;color:var(--soft)}
+#list button{min-height:44px;padding:0 12px;font-size:14px;border-width:1px}
+.muted{color:var(--soft);font-size:14px}
+@media(max-width:600px){#scene{aspect-ratio:200/150;object-fit:cover}h1{font-size:30px}header p{font-size:14px}#go{width:100%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#hit.go{opacity:1}}
+</style></head><body>
+<header><h1>夜读塔</h1><p id="top"></p></header>
+<main><div id="game">
+ <div id="stage"><canvas id="scene" width="200" height="104" role="img" aria-label="藏书塔里，读书人提着灯面对守关怪物"></canvas>
+  <div id="foe"><div><h3 id="fname"></h3><span id="hp"></span></div><div class="bar" style="display:block"><i id="hpb"></i></div></div>
+  <div id="hit" class="num" aria-hidden="true"></div></div>
+ <div id="desk">
+  <p id="tip"></p>
+  <form id="set"><div class="row">
+   <div style="flex:1 1 220px"><label for="book">今天读什么</label><input type="text" id="book" list="books" maxlength="60" placeholder="书名" required autocomplete="off"><datalist id="books"></datalist></div>
+   <div><div style="font-weight:700;margin-bottom:6px" id="gl">读多久（分钟）</div><fieldset id="goals" aria-labelledby="gl"></fieldset></div>
+   <button class="main" id="go">翻开书</button></div></form>
+  <div id="run" hidden><div class="row"><div><div id="time" class="num" role="timer"></div><p id="now"></p></div>
+   <div class="btns"><button id="pause">暂停</button><button id="stop">提前合上书</button></div></div>
+   <div id="sure" hidden><p style="margin-top:14px" id="sureT"></p><div class="btns"><button class="main" id="keep">继续读</button><button id="quit">确定结束</button></div></div></div>
+  <form id="rep" hidden><label for="note">合上书，不翻看，写下一句你记得或不同意的观点</label>
+   <textarea id="note" maxlength="500"></textarea><p id="cnt" style="margin:6px 0 14px"></p><button class="main" id="atk">攻击</button></form>
+  <p id="say" role="status"></p>
+ </div></div></main>
+<section id="tower"><h2 id="tt"></h2><ol id="floors"></ol></section>
+<section id="log"><h2>阅读记录</h2><div id="stats"></div><div id="days" aria-label="最近十四天"></div>
+ <div class="btns"><button id="copy">复制全部心得</button></div><p class="muted" id="sync" style="margin-top:10px">正在连接你的存档</p><ul id="list"></ul><button id="more" hidden>显示更多</button></section>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+// 每行是左半边，绘制时镜像成完整图案。1 主色 2 暗部 3 亮部 4 眼白 5 瞳孔 6 点缀
+const F=[
+{n:'等一下蜗牛',hp:25,r:'发条钥匙',t:'它总说再等五分钟。先把书翻开放在桌上，开始就赢了一半。',c:['#c98a5b','#8a4f3a','#f0c08c','#7fe3c4'],s:['..6......','..1......','..11..222','...1.2211','...122133','...121132','..1221321','..1121322','.11112133','.14411222','.15411111','111111111','.22222222']},
+{n:'滑滑手机怪',hp:38,r:'静音铃铛',t:'它靠你的拇指活着。把手机放到伸手拿不到的地方再开始。',c:['#5872b8','#2f3d70','#9db8f0','#ff7b93'],s:['..2222222','..2111111','..2133333','..2134443','..2134553','6.2134443','662133333','.62136333','..2133666','..2133333','..2111115','..2222222','...22....']},
+{n:'瞌睡绵羊',hp:50,r:'薄荷灯芯',t:'躺着读就会输给它。坐直，或者站着读前三页。',c:['#f4e6e0','#bd9aa6','#ffffff','#5b3a52'],s:['....11111','..1113331','.11333333','.13333311','113366666','.16666666','116655666','.16666666','.11666644','..1166666','...111111','...22.222','...66..66']},
+{n:'太忙了钟怪',hp:60,r:'偷来的一刻钟',t:'它把日程表塞满。固定一个时间点，别问今天有没有空。',c:['#e0a93f','#94601f','#ffe39a','#c92f4b'],s:['.22...222','2112.2111','.22211133','..2113333','..2133444','.21334554','.21333444','.21333336','.21333366','.21133333','..2113355','...221111','..22.2222']},
+{n:'速成飞蛾',hp:75,r:'慢读放大镜',t:'它劝你看十分钟讲完就好。摘要只给结论，不给推理过程。',c:['#a978c4','#603a7d','#e3bff0','#7fe3c4'],s:['......2..','22.....2.','2112...22','21331..21','213631211','216663214','213631215','.21331211','..2112213','..2112211','.21312.21','.2112..22','..22....2']},
+{n:'囤书龙',hp:85,r:'空书签',t:'买书的快乐被它拿来冒充读书。手上这本读完前，不买下一本。',c:['#4fa37c','#22604e','#a5dfb3','#e0a93f'],s:['..2...2..','..22.2211','...221111','..2114411','..2114511','2.2111111','222113333','.22133535','..2113333','.21113333','211666666','226333333','.26666666']},
+{n:'完美镜妖',hp:100,r:'缺角的镜片',t:'它说状态不好就别读。读得糟糕的十分钟，也胜过没读。',c:['#7cc3d6','#3e6b8d','#dff7fa','#c92f4b'],s:['....22222','..2266666','.22611111','.26113331','.26134411','226134511','.26131111','.26111136','.26111366','..2611111','..2266666','....22222','...222222']},
+{n:'断更幽灵',hp:110,r:'回头路标',t:'它只在你中断后出现。漏一天没关系，别连续漏两天。',c:['#c9b8e8','#8571b5','#f5efff','#2b0f1e'],s:['.....1111','...113333','..1133333','..1366333','.11366333','.11333333','111333366','1.1333366','..1333333','..1133333','..1113311','.11.11.11','.2...2..2']},
+{n:'以后再说塔主',hp:140,r:'今夜之印',t:'它守着所有你说过以后再读的书。以后不会来，今晚会。',c:['#a32845','#571228','#e8637c','#e0a93f'],s:['.6..6...6','.66.66.66','.66666666','..2111111','.21144111','.21145511','221111113','211113333','211135353','211133535','221111111','.21166111','.22222222']}
+];
+const cx=$('scene').getContext('2d');
+const px=(g,x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x|0,y|0,w,h)};
+function sprite(g,f,x,y,k,flat){const m={1:f.c[0],2:f.c[1],3:f.c[2],4:'#fff',5:'#1d0915',6:f.c[3]};
+ f.s.forEach((r,j)=>{for(let i=0;i<9;i++){const v=r[i];if(!v||v==='.')continue;const c=flat||m[v];px(g,x+i*k,y+j*k,k,k,c);px(g,x+(17-i)*k,y+j*k,k,k,c)}})}
+const bg=document.createElement('canvas');bg.width=200;bg.height=104;{
+ const g=bg.getContext('2d');px(g,0,0,200,104,'#451730');
+ for(let y=0;y<80;y+=8)for(let x=(y/8%2)*8;x<200;x+=16)px(g,x,y,15,7,(x*7+y*3)%5?'#4d1b36':'#56203d');
+ px(g,74,24,52,50,'#220a18');for(let i=0;i<13;i++)px(g,74+i*2,22-i,52-i*4,1,'#220a18');
+ px(g,78,26,44,46,'#a74d6c');for(let i=0;i<11;i++)px(g,78+i*2,25-i,44-i*4,1,'#a74d6c');
+ px(g,78,52,44,20,'#c97883');px(g,99,24,12,16,'#ffe9d2');px(g,97,26,16,12,'#ffe9d2');px(g,102,28,3,3,'#eac7b8');px(g,107,33,2,2,'#eac7b8');
+ [[78,60,8],[86,56,6],[94,62,9],[104,58,5],[110,54,7],[117,61,5]].forEach(([x,y,w])=>px(g,x,y,w,72-y,'#6e2a48'));
+ px(g,99,14,2,58,'#220a18');px(g,78,48,44,2,'#220a18');
+ const bc=['#c92f4b','#e8b28a','#5a8f8a','#8a4f7d','#f3d9c4','#7a2b3f','#3f6b78'];
+ for(const x0 of[0,146]){px(g,x0,8,54,72,'#20090f');for(let s=0;s<4;s++){let x=x0+3,i=s*3+x0;while(x<x0+48){const w=2+(i*5%3),h=9+(i*7%5);px(g,x,24+s*17-h,w,h,bc[i*3%7]);px(g,x,26+s*17-h,w,1,'#00000040');x+=w+(i%4?0:1);i++}px(g,x0,24+s*17,54,3,'#8c4a35');px(g,x0,27+s*17,54,1,'#4c2119')}}
+ px(g,0,79,200,25,'#7a3a36');for(let i=0;i<5;i++)px(g,0,82+i*5,200,1,'#5d2829');px(g,28,86,144,14,'#a62c49');px(g,28,86,144,1,'#e8b28a');px(g,28,99,144,1,'#e8b28a')}
+function hero(g,t,read){const y=58+(read?0:Math.round(Math.sin(t/500)));
+ px(g,40,95,28,3,'#4c1424');px(g,47,y,12,4,'#24101c');px(g,45,y+3,15,5,'#24101c');px(g,49,y+5,11,8,'#f1bd98');px(g,54,y+8,2,2,'#1d0915');px(g,58,y+8,2,2,'#1d0915');
+ px(g,45,y+13,16,16,'#2e8f7d');px(g,45,y+13,4,16,'#1f6660');px(g,44,y+13,17,3,'#f3d9c4');px(g,47,y+29,5,8,'#3d1b30');px(g,55,y+29,5,8,'#3d1b30');
+ px(g,58,y+17,8,3,'#1f6660');px(g,60,y+12,7,9,'#c92f4b');px(g,67,y+12,7,9,'#c92f4b');px(g,61,y+11,6,8,'#fff5e6');px(g,67,y+11,6,8,'#ffe3c4');
+ if(read&&t%1800<250)px(g,66,y+9,2,9,'#fff');px(g,34,y+20,9,1,'#e0a93f');px(g,35,y+21,7,9,'#e0a93f');px(g,36,y+22,5,7,Math.sin(t/160)>0?'#fff3b8':'#ffe08a');px(g,34,y+30,9,2,'#8a5a20')}
+let fx=0,fxFoe=null;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function draw(t){const g=cx,s=calc(),a=fx?t-fx:9999,on=a<1500,f=on&&fxFoe?fxFoe:F[s.fl];if(!on){fx=0;fxFoe=null}
+ g.drawImage(bg,0,0);const b=still?0:Math.round(Math.sin(t/420)*1.5),sh=on&&a>450&&a<900?(a/50|0)%2*4-2:0;
+ px(g,114,95,56,4,'#6b1930');const gone=on&&fxFoe&&a>900;
+ if(!gone)sprite(g,f,115+sh,55+b-(f.s.length-13)*3,3,on&&a>450&&a<560?'#fff':0);
+ else for(let i=0;i<26;i++){const q=(a-900)/600;px(g,140+Math.cos(i*2.4)*q*44,74+Math.sin(i*2.4)*q*30-q*8,3,3,f.c[i%4])}
+ hero(g,still?0:t,run&&!run.paused);
+ if(on&&a<500)for(let i=0;i<5;i++)px(g,70+a/500*58-i*7,72+Math.sin(a/60+i)*5,5,4,'#fff5e6');
+}
+// 存档：进度全部由阅读记录重算，所以多台设备合并时不会互相覆盖
+let recs=load('ydt-recs',{}),run=load('ydt-run',null),shown=20,db=null,uid='',cache=null;
+const all=()=>Object.values(recs).filter(r=>!r.del).sort((a,b)=>a.at-b.at);
+const crit=n=>n.trim().length>=10,dmg=r=>r.done?Math.round(r.min*(crit(r.note)?1.5:1)):Math.floor(r.min/2);
+const maxHp=(i,rd)=>Math.round(F[i].hp*(1+rd*.5));
+function calc(){if(cache)return cache;let k=0,hurt=0;for(const r of all()){hurt+=dmg(r);while(hurt>=maxHp(k%9,k/9|0)){hurt-=maxHp(k%9,k/9|0);k++}}
+ const m=maxHp(k%9,k/9|0);return cache={k,fl:k%9,rd:k/9|0,max:m,hp:m-hurt}}
+const dk=d=>{d=new Date(d);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()},back=n=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()-n);return d};
+function streak(){const s=new Set(all().filter(r=>r.done).map(r=>dk(r.at)));let i=s.has(dk(back(0)))?0:1,n=0;while(s.has(dk(back(i++))))n++;return n}
+const elapsed=()=>run?Math.min(run.goal*6e4,run.acc+(run.paused?0:Math.max(0,Date.now()-run.from))):0;
+const saveRun=()=>store('ydt-run',run);
+async function push(r){if(!db)return;try{await db.doc(`data/users/${uid}/${r.id}`).set(r);$('sync').textContent='已保存到你的 Claude 账号，换设备也能接着玩。'}catch{$('sync').textContent='这次没能存到账号，已留在本设备，下次打开会重试。'}}
+function put(r){recs[r.id]=r;cache=null;store('ydt-recs',recs);push(r)}
+function panes(){const e=elapsed(),full=run&&e>=run.goal*6e4,rep=run&&(full||run.ended);
+ $('set').hidden=!!run;$('run').hidden=!run||rep;$('rep').hidden=!rep;if(!run)return;
+ const l=Math.ceil((run.goal*6e4-e)/1e3);$('time').textContent=String(l/60|0).padStart(2,'0')+':'+String(l%60).padStart(2,'0');
+ $('now').textContent=(run.paused?'已暂停：':'正在读：')+run.book;$('pause').textContent=run.paused?'继续':'暂停';
+ if(rep){const m=full?run.goal:Math.floor(e/6e4),n=$('note').value;$('atk').textContent=`攻击，造成 ${dmg({done:full,min:m,note:n})} 点伤害`;
+  $('cnt').textContent=full?(crit(n)?'心得够扎实，暴击 1.5 倍。':`再写 ${10-n.trim().length} 个字就能打出暴击。不写也能攻击。`):`读了 ${m} 分钟，提前结束只有一半伤害，但进度不会倒退。`}
+}
+function paint(){const s=calc(),f=F[s.fl],rs=all(),st=streak(),today=rs.some(r=>r.done&&dk(r.at)===dk(Date.now()));
+ $('top').textContent=(st?`连续 ${st} 天，`:'')+(today?'今天已读':'今天还没读');
+ $('fname').textContent=`第 ${s.k+1} 层　${f.n}`;$('hp').textContent=`${s.hp} / ${s.max}`;$('hpb').style.width=s.hp/s.max*100+'%';$('tip').textContent=f.t;
+ $('tt').textContent=s.rd?`塔的第 ${s.rd+1} 轮，怪物更硬`:'九层守关者';
+ $('floors').innerHTML=F.map((x,i)=>{const w=i<s.fl,n=i===s.fl;return`<li class="${w?'won':n?'now':''}"><canvas width="22" height="22" aria-hidden="true"></canvas><div><h3>${i+1}. ${w||n||s.rd?x.n:'尚未现身'}</h3><p>${w?`已击败，获得 <b>${x.r}</b>`:n?`正在交战，剩 ${s.hp} 血`:`血量 ${maxHp(i,s.rd)}${s.rd?`，持有 <b>${x.r}</b>`:''}`}</p></div></li>`}).join('');
+ document.querySelectorAll('#floors canvas').forEach((c,i)=>sprite(c.getContext('2d'),F[i],2,5,1,i>s.fl&&!s.rd?'#8f3450':0));
+ const mins=rs.reduce((a,r)=>a+r.min,0);$('stats').innerHTML=[[mins,'分钟'],[rs.filter(r=>r.done).length,'次读满'],[rs.filter(r=>crit(r.note)).length,'条心得'],[st,'天连续']].map(([a,b])=>`<div><span class="num">${a}</span> ${b}</div>`).join('');
+ $('days').innerHTML=Array.from({length:14},(_,i)=>{const d=back(13-i),x=rs.filter(r=>dk(r.at)===dk(d));return`<div class="${x.some(r=>r.done)?'full':x.length?'part':''}" title="${d.getMonth()+1}月${d.getDate()}日，${x.reduce((a,r)=>a+r.min,0)} 分钟"><i></i>${d.getDate()}</div>`}).join('');
+ $('list').innerHTML=rs.length?rs.slice().reverse().slice(0,shown).map(r=>{const d=new Date(r.at);return`<li><div><b>${esc(r.book)}</b> <small>${d.getMonth()+1}月${d.getDate()}日，${+r.min} 分钟${r.done?'':'，提前结束'}</small></div><button data-id="${esc(r.id)}">删除</button>${r.note?`<p>${esc(r.note)}</p>`:''}</li>`}).join(''):'<li>还没有记录。读完第一次，这里会出现你的第一条心得。</li>';
+ $('more').hidden=rs.length<=shown;$('copy').disabled=!rs.some(r=>r.note);
+ $('books').innerHTML=[...new Set(rs.map(r=>r.book))].reverse().slice(0,12).map(b=>`<option value="${esc(b)}">`).join('');panes()}
+let ac=null,rung=false,lock=null;
+function chime(){try{[523,659,784].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.22;o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1)})}catch{}}
+const awake=()=>{navigator.wakeLock?.request('screen').then(l=>{lock?.release().catch(()=>{});lock=l;if(!run)l.release()}).catch(()=>{})};
+const last=load('ydt-last',{book:'',goal:25});
+$('goals').innerHTML=[10,15,25,40].map(m=>`<label><input type="radio" name="goal" id="g${m}" value="${m}"${m===last.goal?' checked':''}><span>${m}</span></label>`).join('');
+$('book').value=last.book;
+const setup=()=>({book:$('book').value,goal:+document.querySelector('[name=goal]:checked').value});
+$('set').oninput=()=>store('ydt-last',setup());
+$('set').onsubmit=e=>{e.preventDefault();const s=setup();s.book=s.book.trim();if(!s.book)return $('book').focus();try{ac=ac||new AudioContext();ac.resume()}catch{}
+ run={...s,acc:0,from:Date.now(),paused:false,note:''};rung=false;$('note').value='';$('sure').hidden=true;$('say').textContent='';store('ydt-last',s);saveRun();awake();panes()};
+$('pause').onclick=()=>{if(run.paused){run.from=Date.now();run.paused=false}else{run.acc=elapsed();run.paused=true}saveRun();panes()};
+$('stop').onclick=()=>{const m=Math.floor(elapsed()/6e4);$('sureT').textContent=m<1?'还不到一分钟，现在结束不会留下记录。':`已读 ${m} 分钟。现在结束只有一半伤害，也不算读满。`;$('sure').hidden=false;$('keep').focus()};
+$('keep').onclick=()=>{$('sure').hidden=true};
+$('quit').onclick=()=>{const e=elapsed();if(e<6e4){run=null;lock?.release().catch(()=>{})}else{run.acc=e;run.paused=true;run.ended=true}saveRun();panes()};
+$('note').oninput=()=>{run.note=$('note').value;saveRun();panes()};
+$('rep').onsubmit=e=>{e.preventDefault();if(!run)return;const el=elapsed(),done=el>=run.goal*6e4,b=calc(),old=F[b.fl];
+ const r={id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),book:run.book,min:done?run.goal:Math.floor(el/6e4),done,note:$('note').value.trim()};
+ run=null;saveRun();lock?.release().catch(()=>{});put(r);const a=calc(),d=dmg(r);fx=performance.now();fxFoe=a.k>b.k?old:null;
+ $('hit').textContent='-'+d;$('hit').className='num';void $('hit').offsetWidth;$('hit').className='num go';
+ $('say').textContent=a.k>b.k?`击败${old.n}，获得「${old.r}」。你登上了第 ${a.k+1} 层。`:`造成 ${d} 点伤害，${old.n}还剩 ${a.hp} 血。`;paint()};
+let arm='';
+$('list').onclick=e=>{const id=e.target.dataset?.id;if(!id)return;if(arm!==id){document.querySelectorAll('#list button').forEach(x=>x.textContent='删除');arm=id;e.target.textContent='确定删除？';return}arm='';put({...recs[id],del:true});paint()};
+$('more').onclick=()=>{shown+=50;paint()};
+$('copy').onclick=async()=>{const t=all().filter(r=>r.note).map(r=>`${dk(r.at)}《${r.book}》\n${r.note}`).join('\n\n');try{await navigator.clipboard.writeText(t);$('copy').textContent='已复制'}catch{$('copy').textContent='复制失败，请手动选取'}setTimeout(()=>$('copy').textContent='复制全部心得',2500)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(run)awake();paint()}});
+let day=dk(Date.now()),seen=0;
+function loop(t){if(t-seen>70){seen=t;draw(t)}requestAnimationFrame(loop)}
+function start(d){if(d?.run&&!run)run=d.run;if(run)$('note').value=run.note||'';paint();
+ setInterval(()=>{if(day!==dk(Date.now())){day=dk(Date.now());paint()}if(!run)return;panes();if(elapsed()>=run.goal*6e4&&!rung){rung=true;chime()}},500);requestAnimationFrame(loop)}
+window.claude?.hot?.snapshot(()=>({run}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+(async()=>{const off=()=>$('sync').textContent='目前只保存在这台设备的浏览器里。';try{
+ if(!window.claude?.use)return off();const[d,u]=await Promise.all([claude.use('db'),claude.use('user')]);uid=u&&await u.id();if(!d||!uid)return off();db=d;let first=true;
+ db.collection('data/users/'+uid).onSnapshot(s=>{const got={};s.docs.forEach(x=>{const r=x.data();if(r?.id&&r.at)got[r.id]=r});
+  for(const r of Object.values(got))recs[r.id]=recs[r.id]?.del?recs[r.id]:{...r};
+  if(!s.metadata?.fromCache){if(first){first=false;for(const r of Object.values(recs))if(!got[r.id]||r.del&&!got[r.id].del)push(r)}$('sync').textContent='已保存到你的 Claude 账号，换设备也能接着玩。'}
+  cache=null;store('ydt-recs',recs);if(!arm)paint()},off)}catch{off()}})();
+}</script></body></html>
