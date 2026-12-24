@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <title>夜读塔</title>
-<meta name="claude:search" content="夜读塔是一款把读书变成闯关的奇幻游戏。选一本书、设定时长，读满后回答书中的选择题来攻击守关怪物；写下一句心得会打出暴击，击败怪物收集神器并登上下一层。画面是深夜灯火中的藏书塔与油画风守关者，附按目标挑选的书单、新马与美国经济新闻、阅读记录和连续天数。类似番茄钟、阅读打卡、习惯养成 RPG。">
+<meta name="claude:search" content="夜读塔是一款把读书变成闯关的奇幻游戏。选一本书、设定时长，读满后回答书中的选择题来攻击守关怪物；写下一句心得会打出暴击，击败怪物收集神器并登上下一层。画面是深夜灯火中的藏书塔与油画风守关者，附按目标挑选的书单、书本重点与职场案例、读到第几页的记录、新马与美国经济新闻、阅读记录和连续天数。类似番茄钟、阅读打卡、习惯养成 RPG。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="theme-color" content="#040d1c">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap">
@@ -19,7 +19,7 @@ h2+.orn,.orn{display:flex;align-items:center;gap:10px;max-width:300px;margin:6px
 header,section,main{padding-inline:max(16px,calc((100vw - 760px)/2))}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:14px}
 header p{color:var(--gold);text-align:right;font-size:14px}
-nav{position:sticky;top:0;z-index:5;background:#040d1cf2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-inline:max(0px,calc((100vw - 760px)/2));border-block:1px solid #c9a05a55}
+nav{position:sticky;top:0;z-index:5;background:#040d1c;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-inline:max(0px,calc((100vw - 760px)/2));border-block:1px solid #c9a05a55}
 nav button{border:0;border-radius:0;min-height:50px;padding:0 6px;color:var(--soft);background:none}nav button[aria-selected=true]{color:var(--hi);box-shadow:inset 0 -3px var(--gold)}
 main{padding-block:18px 32px}
 .card{background:linear-gradient(#0d2c38,#071a26);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 14px 40px #0009}
@@ -38,7 +38,7 @@ main{padding-block:18px 32px}
 #desk{margin:16px;padding:18px;background:linear-gradient(135deg,#143c49,#0c2833);border:1px solid #5b8a8a55;border-radius:12px}
 #tip{color:#c5d4d4;margin-bottom:16px}
 label,.lb{display:block;font-weight:700;margin-bottom:7px;color:var(--gold)}
-input[type=text],input[type=time],textarea{width:100%;font:inherit;color:var(--pale);background:#061823;border:1px solid #c9a05a88;border-radius:8px;padding:10px 12px;min-height:48px;color-scheme:dark}
+input[type=text],input[type=time],input[type=number],select,textarea{width:100%;font:inherit;color:var(--pale);background:#061823;border:1px solid #c9a05a88;border-radius:8px;padding:10px 12px;min-height:48px;color-scheme:dark}
 input[type=time]{width:auto}textarea{min-height:92px;resize:vertical;display:block}::placeholder{color:#7f969d}
 fieldset{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 fieldset label{margin:0;position:relative}fieldset input{position:absolute;opacity:0;inset:0}
@@ -60,6 +60,10 @@ button:disabled{opacity:.5;cursor:default}:focus-visible,fieldset input:focus-vi
 #game.qz #stage{height:clamp(210px,50vw,320px);background-position:center 22%}#quiz h3{font-size:20px;line-height:1.5;margin:6px 0 14px}#quiz small{color:var(--gold);font-size:14px}
 #opts{display:grid;gap:9px}#opts button{text-align:start;padding:12px 14px;font-weight:500;line-height:1.5}#opts button:disabled{opacity:1}#opts .ok{background:#17513f;border-color:#7be0ae}#opts .no{background:#5a2229;border-color:#f08a84}
 #why{margin-top:14px;padding:12px 14px;border-radius:9px;background:#061823}#skip{margin-top:12px;width:100%;color:var(--soft);background:none;border-style:dashed}#next{width:100%;margin-top:14px}
+#pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}#pg p{grid-column:1/-1}
+#end{margin:18px 0;padding:20px}#end h2{font-size:27px}#end p+p{margin-top:8px}#end .kc{margin:16px 0 0}
+#keys{padding-block:30px 60px}#ks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}#ks button{padding:0 4px}#ks button[aria-pressed=true]{background:#5a4320;border-color:var(--gold);color:var(--hi)}
+.kc{padding:18px;margin-top:14px}.kc h3{font-size:20px;color:var(--gold);margin-bottom:8px}.kc h4{margin:14px 0 3px;font-size:15px;color:var(--hi)}.kc mark{background:linear-gradient(transparent 58%,#8a641f 58%);color:inherit;font-weight:700}.kc ol{margin:0;padding-inline-start:1.3em}.kc .ex{margin-top:10px;padding:10px 12px;border-radius:8px;background:#061823}.kc blockquote{margin:0;padding:10px 12px;border-radius:8px;background:#5a432066}
 #loot{margin-top:18px;text-align:center;padding:12px}#loot>div{border:1px solid #c9a05a88;border-radius:9px;padding:20px}#loot img{width:200px;max-width:60%;border-radius:10px}#loot small{color:var(--gold);font-size:14px}#loot h3{font-size:26px;margin-top:8px}
 #tower{padding-block:14px 50px}#floors{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 #floors li{background:#0b2430;border:1px solid #c9a05a66;border-radius:11px;overflow:hidden;text-align:center;font-size:14px;line-height:1.4}
@@ -79,26 +83,27 @@ button:disabled{opacity:.5;cursor:default}:focus-visible,fieldset input:focus-vi
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <header><h1>夜读塔</h1><p id="top"></p></header>
-<nav role="tablist" id="tabs"><button role="tab" data-t="read">打怪</button><button role="tab" data-t="shelf">书单</button><button role="tab" data-t="news">新闻</button><button role="tab" data-t="log">记录</button></nav>
+<nav role="tablist" id="tabs"><button role="tab" data-t="read">打怪</button><button role="tab" data-t="shelf">书单</button><button role="tab" data-t="keys">重点</button><button role="tab" data-t="news">新闻</button><button role="tab" data-t="log">记录</button></nav>
 <main data-p="read"><div id="way" class="card"></div><div id="game" class="card">
  <div id="stage" role="img"><div id="foe"><small id="fl"></small><div><h3 id="fname"></h3><span id="hp"></span></div><div class="bar" style="display:block"><i id="hpb"></i></div></div><div id="hit" class="num" aria-hidden="true"></div></div>
  <div id="seals"></div>
  <div id="desk">
   <p id="tip"></p>
-  <form id="set"><div><label for="book">今天读什么</label><input type="text" id="book" list="books" maxlength="60" placeholder="书名" required autocomplete="off"><datalist id="books"></datalist></div>
+  <form id="set"><div><label for="book">今天读什么</label><input type="text" id="book" list="books" maxlength="60" placeholder="书名" required autocomplete="off"><datalist id="books"></datalist><p class="muted" id="last" style="margin-top:6px"></p></div>
    <div><div class="lb" id="gl">读多久（分钟）</div><fieldset id="goals" aria-labelledby="gl"></fieldset></div>
    <button class="main" id="go">开始专注</button></form>
   <div id="run" hidden><div id="dial"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="#04131dd9" stroke="#c9a05a55" stroke-width="2"/><g id="ticks"></g><circle id="arc" cx="100" cy="100" r="92" fill="none" stroke="#ffd98a" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 100 100)"/></svg><div><span id="gl2"></span><span id="time" class="num gold" role="timer"></span><p id="now"></p></div></div>
    <div class="btns"><button id="pause">暂停</button><button id="stop">提前合上书</button></div>
    <div id="sure" hidden><p style="margin-top:14px" id="sureT"></p><div class="btns"><button class="main" id="keep">继续读</button><button id="quit">确定结束</button></div></div></div>
-  <form id="rep" hidden><label for="note" id="nl">合上书，不翻看，写下一句你记得或不同意的观点</label>
+  <form id="rep" hidden><div id="pg"><div><label for="pf">起始页</label><input type="number" id="pf" min="1" max="9999" inputmode="numeric" required></div><div><label for="pt">读到页</label><input type="number" id="pt" min="1" max="9999" inputmode="numeric" required></div><div><label for="tp">总页数</label><input type="number" id="tp" min="1" max="9999" inputmode="numeric" placeholder="可不填"></div><p id="pmsg" role="status" hidden></p></div><label for="note" id="nl">合上书，不翻看，写下一句你记得或不同意的观点</label>
    <textarea id="note" maxlength="500"></textarea><p id="cnt" style="margin:8px 0 14px"></p><button class="main" id="atk">攻击</button></form>
   <div id="quiz" hidden><small id="qn"></small><h3 id="qq"></h3><div id="opts"></div><button id="skip">这部分还没读到，造成一半伤害</button><div id="why" role="status" hidden></div><button class="main" id="next" hidden></button></div>
  </div><p id="say" role="status"></p></div>
- <div id="loot" class="card" hidden></div></main>
+ <div id="end" class="card" hidden></div><div id="loot" class="card" hidden></div></main>
 <section id="tower" data-p="read"><h2 id="tt"></h2><div class="orn"><i></i></div><ol id="floors"></ol></section>
 <section id="shelf" data-p="shelf"><h2>先解决问题，再选书</h2><div class="orn"><i></i></div><p class="lead">每本书都带着一个问题。读完写心得时，直接回答它。一次只读一本，读完再开下一本。</p><div id="cats"></div></section>
-<section id="news" data-p="news"><h2>新闻</h2><div class="orn"><i></i></div><div id="first" class="card"><span>今天还没读书。先读 10 分钟，再回来看新闻。</span><button class="main" data-go="read">先去读书</button></div>
+<section id="keys" data-p="keys"><h2>重点与例子</h2><div class="orn"><i></i></div><div id="ks"></div><div id="kb"><label for="kbk">选一本书</label><select id="kbk"></select></div><p class="muted" id="kn" style="margin-top:12px"></p><div id="kl"></div></section>
+<section id="news" data-p="news"><h2>新闻</h2><div class="orn"><i></i></div><div id="first" class="card"><span>今天的阅读还没结束。读满 20 分钟并答完题，再来看新闻。</span><button class="main" data-go="read">先去读书</button></div>
  <div id="regs"></div><p class="muted" id="nst">正在加载新闻</p><ul id="items" class="card"></ul></section>
 <section id="log" data-p="log"><h2>阅读记录</h2><div class="orn"><i></i></div><div id="stats" class="card"></div><div id="days" aria-label="最近十四天"></div>
  <div class="btns"><button id="copy">复制全部心得</button></div><p class="muted" id="sync" style="margin-top:10px">正在连接你的存档</p><ul id="list"></ul><button id="more" hidden>显示更多</button>
@@ -153,6 +158,9 @@ const saveRun=()=>store('ydt-run',run);
 async function push(r){if(!db)return;try{await db.doc(`data/users/${uid}/${r.id}`).set(r);$('sync').textContent='已保存到你的 Claude 账号，换设备也能接着玩。'}catch{$('sync').textContent='这次没能存到账号，已留在本设备，下次打开会重试。'}}
 function put(r){recs[r.id]=r;cache=null;store('ydt-recs',recs);push(r)}
 $('ticks').innerHTML=Array.from({length:60},(_,i)=>`<path d="M100 ${i%5?18:14}V24" stroke="#f0c872" stroke-width="${i%5?.8:1.8}" transform="rotate(${i*6} 100 100)"/>`).join('');
+const DAY=20,done20=d=>all().filter(r=>r.done&&dk(r.at)===dk(d)).reduce((a,r)=>a+r.min,0),ended=()=>done20(Date.now())>=DAY;
+const lastP=b=>{const k=nb(b||'');return k?all().filter(r=>r.p&&nb(r.book)===k).pop():null};
+let CATS=null;
 let QZ=load('ydt-quiz',{});
 const nb=b=>b.toLowerCase().replace(/[\s\p{P}\p{S}]/gu,''),bank=b=>{const k=nb(b||'');if(k.length<2)return[];const t=Object.keys(QZ).find(x=>nb(x)===k)||Object.keys(QZ).find(x=>k.length>2&&(nb(x).includes(k)||k.includes(nb(x))));return t?QZ[t]:[]};
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -171,48 +179,66 @@ function panes(){const inq=!!run?.quiz;$('game').classList.toggle('on',!!run&&!i
  $('set').hidden=!!run;$('run').hidden=!run||rep;$('rep').hidden=!rep||inq;if(!run||inq)return;
  const l=Math.ceil((run.goal*6e4-e)/1e3);$('arc').setAttribute('stroke-dasharray',e/(run.goal*600)+' 100');$('gl2').textContent=`目标 ${run.goal} 分钟`;$('time').textContent=String(l/60|0).padStart(2,'0')+':'+String(l%60).padStart(2,'0');
  $('now').textContent=(run.paused?'已暂停　':'专注阅读　')+run.book;$('pause').textContent=run.paused?'继续':'暂停';
- if(rep){const q=qOf(run.book);$('nl').textContent=q?`合上书，不翻看，用一句话回答：${q}`:'合上书，不翻看，写下一句你记得或不同意的观点';const m=full?run.goal:Math.floor(e/6e4),n=$('note').value;const w=dmg({done:full,min:m,note:n});$('atk').textContent=bank(run.book).length?`开始答题攻击，全对 ${w} 点伤害`:`攻击，造成 ${w} 点伤害`;
-  $('cnt').textContent=full?(crit(n)?'心得够扎实，暴击 1.5 倍。':`再写 ${10-n.trim().length} 个字，伤害变 1.5 倍。不写也能攻击。`):`读了 ${m} 分钟，提前结束只有一半伤害，但进度不会倒退。`}
+ if(rep){const q=qOf(run.book);const need=!bank(run.book).length&&full;$('nl').textContent=q?`合上书，不翻看，用一句话回答：${q}`:'合上书，不翻看，写下一句你记得或不同意的观点';const m=full?run.goal:Math.floor(e/6e4),n=$('note').value;const w=dmg({done:full,min:m,note:n});$('atk').textContent=bank(run.book).length?`开始答题攻击，全对 ${w} 点伤害`:`攻击，造成 ${w} 点伤害`;
+  $('cnt').textContent=full?(crit(n)?'心得够扎实，暴击 1.5 倍。':`再写 ${10-n.trim().length} 个字，伤害变 1.5 倍。${need?'这本书还没有题库，要写完这句才能结束。':'不写也能攻击。'}`):`读了 ${m} 分钟，提前结束只有一半伤害，但进度不会倒退。`}
 }
-function paint(){const s=calc(),f=F[s.fl],rs=all(),st=streak(),today=rs.some(r=>r.done&&dk(r.at)===dk(Date.now()));
- $('top').textContent=(st?`连续 ${st} 天，`:'')+(today?'今天已读':'今天还没读');
+function paint(){const s=calc(),f=F[s.fl],rs=all(),st=streak(),today=ended(),tm=done20(Date.now());
+ $('top').textContent=(st?`连续 ${st} 天，`:'')+(today?'今日阅读已结束':`今天 ${tm} / ${DAY} 分钟`);
  $('stage').style.backgroundImage=`url(art/g${s.fl+1}.jpg)`;$('stage').setAttribute('aria-label',f.n);$('fl').textContent=`第 ${s.k+1} 层，守关者`;$('fname').textContent=f.n;
  const N=Math.ceil(s.max/25),on=Math.floor((s.max-s.hp)/s.max*N);$('seals').innerHTML=`<span>封印 ${on} / ${N}</span>`+Array.from({length:N},(_,i)=>dia(i<on)).join('');
- $('way').innerHTML=F.map((_,i)=>`<span>${dia(i<s.fl,i===s.fl?'at':'')}</span>`).join('')+`<b>${s.fl} / 9 层</b>`;$('hp').textContent=`HP ${s.hp} / ${s.max}`;$('hpb').style.width=s.hp/s.max*100+'%';$('tip').textContent=f.t;
+ $('way').innerHTML=F.map((_,i)=>`<span>${dia(i<s.fl,i===s.fl?'at':'')}</span>`).join('')+`<b>${s.fl} / 9 层</b>`;$('hp').textContent=`HP ${s.hp} / ${s.max}`;$('hpb').style.width=s.hp/s.max*100+'%';if(CATS)shelf();$('tip').textContent=f.t;
  $('tt').textContent=s.rd?`塔的第 ${s.rd+1} 轮，怪物更硬`:'九层守关者';
  $('floors').innerHTML=F.map((x,i)=>{const w=i<s.fl,n=i===s.fl,k=!w&&!n&&!s.rd;return`<li class="${w?'won':n?'now':'lock'}"><div class="pic" style="background-image:url(art/g${i+1}.jpg)">${w||s.rd?`<img src="art/r${i+1}.jpg" alt="${x.r}">`:''}</div><p>${k?'尚未现身':x.n}<b>${w?x.r:n?`剩 ${s.hp} 血`:`${maxHp(i,s.rd)} 血`}</b></p></li>`}).join('');
  const mins=rs.reduce((a,r)=>a+r.min,0);$('stats').innerHTML=[[mins,'分钟'],[rs.filter(r=>r.done).length,'次读满'],[(q=>q.length?Math.round(q.filter(x=>x[1]===1).length/q.length*100)+'%':'—')(rs.flatMap(r=>r.q||[]).filter(x=>x[1]!==2)),'答对率'],[st,'天连续']].map(([a,b])=>`<div><span class="num">${a}</span> ${b}</div>`).join('');
  $('days').innerHTML=Array.from({length:14},(_,i)=>{const d=back(13-i),x=rs.filter(r=>dk(r.at)===dk(d));return`<div class="${x.some(r=>r.done)?'full':x.length?'part':''}" title="${d.getMonth()+1}月${d.getDate()}日，${x.reduce((a,r)=>a+r.min,0)} 分钟"><i></i>${d.getDate()}</div>`}).join('');
- if(run?.quiz)quiz();$('first').hidden=today;hint(s,f,today);
- $('list').innerHTML=rs.length?rs.slice().reverse().slice(0,shown).map(r=>{const d=new Date(r.at);return`<li><div><b>${esc(r.book)}</b> <small>${d.getMonth()+1}月${d.getDate()}日，${+r.min} 分钟${r.done?'':'，提前结束'}${r.q?`，答对 ${r.q.filter(x=>x[1]===1).length} / ${+r.q.length}`:''}</small></div><button data-id="${esc(r.id)}">删除</button>${r.note?`<p>${esc(r.note)}</p>`:''}</li>`}).join(''):'<li>还没有记录。读完第一次，这里会出现你的第一条心得。</li>';
+ if(run?.quiz)quiz();showLast();$('first').hidden=today;hint(s,f,today);
+ $('list').innerHTML=rs.length?rs.slice().reverse().slice(0,shown).map(r=>{const d=new Date(r.at);return`<li><div><b>${esc(r.book)}</b> <small>${d.getMonth()+1}月${d.getDate()}日，${+r.min} 分钟${r.p?`，第 ${+r.p[0]} 至 ${+r.p[1]} 页`:''}${r.done?'':'，提前结束'}${r.q?`，答对 ${r.q.filter(x=>x[1]===1).length} / ${+r.q.length}`:''}</small></div><button data-id="${esc(r.id)}">删除</button>${r.note?`<p>${esc(r.note)}</p>`:''}</li>`}).join(''):'<li>还没有记录。读完第一次，这里会出现你的第一条心得。</li>';
  $('more').hidden=rs.length<=shown;$('copy').disabled=!rs.some(r=>r.note);
  $('books').innerHTML=[...new Set(rs.map(r=>r.book))].reverse().slice(0,12).map(b=>`<option value="${esc(b)}">`).join('');panes()}
 // 安卓外壳提供 Droid：负责到点通知。网页里没有它，相关按钮不出现
 const app=window.Droid;
 function tick(){try{app?.timer(run&&!run.paused?Date.now()+run.goal*6e4-elapsed():0,run?.book||'')}catch{}}
-function hint(s,f,today){try{app?.text(today?dk(Date.now()):'',`第 ${s.k+1} 层的${f.n}还剩 ${s.hp} 血。`+($('book').value?`《${$('book').value}》，先读 10 分钟。`:'挑一本书，先读 10 分钟。'))}catch{}}
+function hint(s,f,today){try{app?.text(today?dk(Date.now()):'',`第 ${s.k+1} 层的${f.n}还剩 ${s.hp} 血。`+($('book').value?`《${$('book').value}》，读 20 分钟，答完题就结束今天。`:'挑一本书，读 20 分钟，答完题就结束今天。'))}catch{}}
 const qOf=b=>BOOKS.find(x=>x.t===b)?.q;
 let ac=null,rung=false,lock=null;
 function chime(){try{[523,659,784].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.22;o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1)})}catch{}}
 const awake=()=>{navigator.wakeLock?.request('screen').then(l=>{lock?.release().catch(()=>{});lock=l;if(!run)l.release()}).catch(()=>{})};
-const last=load('ydt-last',{book:'',goal:25});
-$('goals').innerHTML=[10,15,25,40].map(m=>`<label><input type="radio" name="goal" id="g${m}" value="${m}"${m===last.goal?' checked':''}><span>${m}</span></label>`).join('');
+const last=load('ydt-last',{book:'',goal:20});if(!last.v)last.goal=20;
+$('goals').innerHTML=[10,20,25,40].map(m=>`<label><input type="radio" name="goal" id="g${m}" value="${m}"${m===last.goal?' checked':''}><span>${m}</span></label>`).join('');
 $('book').value=last.book;
-const setup=()=>({book:$('book').value,goal:+document.querySelector('[name=goal]:checked').value});
-$('set').oninput=()=>store('ydt-last',setup());
+const setup=()=>({v:1,book:$('book').value,goal:+document.querySelector('[name=goal]:checked').value});
+$('set').oninput=()=>{store('ydt-last',setup());showLast()};
 $('set').onsubmit=e=>{e.preventDefault();const s=setup();s.book=s.book.trim();if(!s.book)return $('book').focus();try{ac=ac||new AudioContext();ac.resume()}catch{}
- run={...s,acc:0,from:Date.now(),paused:false,note:''};rung=false;$('note').value='';$('sure').hidden=true;$('loot').hidden=true;tick();$('say').textContent='';store('ydt-last',s);saveRun();awake();panes()};
+ const lp=lastP(s.book);run={...s,pf:lp?lp.p[1]:'',pt:'',tp:lp?.tp||'',acc:0,from:Date.now(),paused:false,note:''};rung=false;$('note').value='';fillP();$('end').hidden=true;$('sure').hidden=true;$('loot').hidden=true;tick();$('say').textContent='';store('ydt-last',s);saveRun();awake();panes()};
 $('pause').onclick=()=>{if(run.paused){run.from=Date.now();run.paused=false}else{run.acc=elapsed();run.paused=true}saveRun();tick();panes()};
 $('stop').onclick=()=>{const m=Math.floor(elapsed()/6e4);$('sureT').textContent=m<1?'还不到一分钟，现在结束不会留下记录。':`已读 ${m} 分钟。现在结束只有一半伤害，也不算读满。`;$('sure').hidden=false;$('keep').focus()};
 $('keep').onclick=()=>{$('sure').hidden=true};
 $('quit').onclick=()=>{const e=elapsed();if(e<6e4){run=null;lock?.release().catch(()=>{})}else{run.acc=e;run.paused=true;run.ended=true}saveRun();tick();panes()};
+const fillP=()=>['pf','pt','tp'].forEach(i=>$(i).value=run?.[i]??'');
+['pf','pt','tp'].forEach(i=>$(i).oninput=()=>{if(!run)return;run[i]=$(i).value;saveRun();$('pmsg').hidden=true});
+const showLast=()=>{const l=lastP($('book').value);$('last').textContent=l?`上次读到第 ${l.p[1]} 页${l.tp?`，共 ${l.tp} 页`:''}，从这里接着读。`:''};
 $('note').oninput=()=>{run.note=$('note').value;saveRun();panes()};
-$('rep').onsubmit=e=>{e.preventDefault();if(!run)return;const B=bank(run.book);if(B.length&&!run.quiz){run.quiz=draw(B);run.qi=0;saveRun();panes();quiz();$('stage').scrollIntoView({block:'start',behavior:'smooth'});return}finish()};
+$('rep').onsubmit=e=>{e.preventDefault();if(!run)return;const B=bank(run.book),bad=+run.pt<+run.pf?'“读到页”要大于或等于起始页。':run.tp&&+run.pt>+run.tp?'“读到页”超过了总页数。':'';
+ if(!run.quiz&&bad){$('pmsg').textContent=bad;$('pmsg').hidden=false;$('pt').focus();return}
+ if(!B.length&&!run.quiz&&rec().done&&!crit(run.note||'')){$('note').focus();return}
+ if(B.length&&!run.quiz){run.quiz=draw(B);run.qi=0;saveRun();panes();quiz();$('stage').scrollIntoView({block:'start',behavior:'smooth'});return}finish()};
 function finish(){const z=run.quiz,el=elapsed(),done=el>=run.goal*6e4,b=calc(),old=F[b.fl];
- const r={id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),book:run.book,min:done?run.goal:Math.floor(el/6e4),done,note:(run.note||'').trim(),...(z?{q:qres(z)}:{})};
+ const r={id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),book:run.book,min:done?run.goal:Math.floor(el/6e4),done,note:(run.note||'').trim(),...(+run.pt>0?{p:[+run.pf||1,+run.pt]}:{}),...(+run.tp>0?{tp:+run.tp}:{}),...(z?{q:qres(z)}:{})};const was=ended(),miss=z?.find(x=>x.a!==0);
  run=null;saveRun();tick();lock?.release().catch(()=>{});put(r);const a=calc(),d=dmg(r);const won=a.k>b.k;
  if(!z)strike(d);$('loot').hidden=!won;if(won)$('loot').innerHTML=`<div><small>第 ${b.k+1} 层，已收藏</small><p><img src="art/r${b.fl+1}.jpg" alt=""></p><h3>${old.r}</h3></div>`;
- const ok=z?`答对 ${qres(z).filter(x=>x[1]===1).length} / ${z.length} 题，`:'';$('say').textContent=ok+(a.k>b.k?`击败${old.n}，获得「${old.r}」。你登上了第 ${a.k+1} 层。`:`造成 ${d} 点伤害，${old.n}还剩 ${a.hp} 血。`);paint();$(won?'loot':'game').scrollIntoView({block:'center',behavior:'smooth'})}
+ const ok=z?`答对 ${qres(z).filter(x=>x[1]===1).length} / ${z.length} 题，`:'';$('say').textContent=ok+(a.k>b.k?`击败${old.n}，获得「${old.r}」。你登上了第 ${a.k+1} 层。`:`造成 ${d} 点伤害，${old.n}还剩 ${a.hp} 血。`);paint();const fin=!was&&ended();if(fin)endCard(r,miss);$(fin?'end':won?'loot':'game').scrollIntoView({block:'center',behavior:'smooth'})}
+// 今日结束：小结加一条重点
+function endCard(r,miss){const K=keysOf(r.book),k=K[r.at/864e5%K.length|0];$('end').innerHTML=`<h2>今日阅读结束</h2><div class="orn"><i></i></div><p>今天读了 ${done20(Date.now())} 分钟${r.p?`，《${esc(r.book)}》从第 ${+r.p[0]} 页读到第 ${+r.p[1]} 页`:''}${r.q?`，答对 ${r.q.filter(x=>x[1]===1).length} / ${r.q.length} 题`:''}。</p>${miss?`<p>明天要留意：${esc(miss.e)}</p>`:''}${k?`<div class="kc card">${keyCard(k)}</div>`:''}`;$('end').hidden=false}
+let NT=load('ydt-notes',{books:{},cases:[],eco:[]}),kt='book';
+const keysOf=b=>{const k=nb(b||'');const t=Object.keys(NT.books).find(x=>nb(x)===k||k.length>2&&(nb(x).includes(k)||k.includes(nb(x))));return t?NT.books[t]:[]};
+const keyCard=k=>`<h3>${esc(k.k)}</h3><p><mark>${esc(k.t)}</mark></p><p class="ex">例子：${esc(k.x)}</p>`;
+function keys(){$('ks').innerHTML=[['book','本书重点'],['case','上下属矛盾'],['eco','经济学例子']].map(([i,n])=>`<button data-k="${i}" aria-pressed="${i===kt}">${n}</button>`).join('');$('kb').hidden=kt!=='book';
+ const o=Object.keys(NT.books),cur=$('kbk').value||o.find(x=>nb(x)===nb($('book').value))||o[0];$('kbk').innerHTML=o.map(b=>`<option${b===cur?' selected':''}>${esc(b)}</option>`).join('');
+ $('kn').textContent=kt==='book'?'按对这本书的了解整理，不是原文摘录。导入原书后会补上页码。':kt==='case'?'心理层面讲的是常见倾向，不是对某个人的诊断。':'例子用来帮助理解概念，数字和政策会变，请以最新消息为准。';
+ $('kl').innerHTML=kt==='book'?(NT.books[cur]||[]).map(k=>`<div class="kc card">${keyCard(k)}</div>`).join(''):kt==='eco'?NT.eco.map(e=>`<div class="kc card"><h3>${esc(e.k)}</h3><p><mark>${esc(e.x)}</mark></p><p class="ex">${esc(e.t)}</p></div>`).join(''):NT.cases.map(c=>`<div class="kc card"><h3>${esc(c.t)}</h3><p>${esc(c.s)}</p><h4>怎么解决</h4><ol>${c.d.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><h4>可以这样说</h4><blockquote>${esc(c.y)}</blockquote><h4>心理层面</h4><p><mark>${esc(c.p.split(/[：:。]/)[0])}</mark>${esc(c.p.slice(c.p.split(/[：:。]/)[0].length))}</p><h4>要注意</h4><p>${esc(c.w)}</p></div>`).join('');
+ if(!$('kl').innerHTML)$('kn').textContent='内容没有加载成功，请联网后重新打开。'}
+$('ks').onclick=e=>{if(e.target.dataset.k){kt=e.target.dataset.k;keys()}};$('kbk').onchange=keys;
+fetch('notes.json',{cache:'no-cache'}).then(x=>x.ok?x.json():Promise.reject()).then(j=>{NT=j;store('ydt-notes',j);if(!$('keys').hidden)keys()}).catch(()=>{});
 function answer(k){const x=run?.quiz?.[run.qi];if(!x||x.a!==null)return;const p=pend();x.a=k;saveRun();quiz();strike(pend()-p);$('next').focus({preventScroll:true})}
 $('opts').onclick=e=>{const k=e.target.dataset?.k;if(k!=null)answer(+k)};$('skip').onclick=()=>answer(-1);
 $('next').onclick=()=>{if(run.qi<run.quiz.length-1){run.qi++;saveRun();quiz();$('stage').scrollIntoView({block:'start',behavior:'smooth'})}else finish()};
@@ -222,12 +248,12 @@ $('more').onclick=()=>{shown+=50;paint()};
 $('copy').onclick=async()=>{const t=all().filter(r=>r.note).map(r=>`${dk(r.at)}《${r.book}》\n${r.note}`).join('\n\n');try{await navigator.clipboard.writeText(t);$('copy').textContent='已复制'}catch{$('copy').textContent='复制失败，请手动选取'}setTimeout(()=>$('copy').textContent='复制全部心得',2500)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(run)awake();paint()}});
 // 分页
-function tab(t){document.querySelectorAll('[data-p]').forEach(e=>e.hidden=e.dataset.p!==t);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));scrollTo(0,0);if(t==='news')news()}
+function tab(t){document.querySelectorAll('[data-p]').forEach(e=>e.hidden=e.dataset.p!==t);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));scrollTo(0,0);if(t==='news')news();if(t==='keys')keys()}
 $('tabs').onclick=e=>e.target.dataset.t&&tab(e.target.dataset.t);
 document.querySelector('[data-go]').onclick=()=>tab('read');
 // 书单
-const CATS=[...new Set(BOOKS.map(b=>b.c))],SP=['#8c2436','#1f5d6b','#8a5a24','#3a3277','#2c5a40'];
-const shelf=()=>$('cats').innerHTML=CATS.map(c=>`<h3>${c}</h3><ol class="books">${BOOKS.map((b,i)=>b.c!==c?'':`<li class="card"><span class="sp" style="background:${SP[i%5]}"></span><div><b>${esc(b.t)}</b> <span class="muted">${esc(b.a)}${b.own?'，已有电子版':''}</span><p>${esc(b.w)}</p><p class="q">带着这个问题读：${esc(b.q)}</p></div><p class="muted">${bank(b.t).length?`题库 ${bank(b.t).length} 题`:'题库准备中，先用心得攻击'}</p><button data-b="${i}">读这本</button></li>`).join('')}</ol>`).join('');shelf();
+CATS=[...new Set(BOOKS.map(b=>b.c))];const SP=['#8c2436','#1f5d6b','#8a5a24','#3a3277','#2c5a40'];
+const shelf=()=>$('cats').innerHTML=CATS.map(c=>`<h3>${c}</h3><ol class="books">${BOOKS.map((b,i)=>b.c!==c?'':`<li class="card"><span class="sp" style="background:${SP[i%5]}"></span><div><b>${esc(b.t)}</b> <span class="muted">${esc(b.a)}${b.own?'，已有电子版':''}</span><p>${esc(b.w)}</p><p class="q">带着这个问题读：${esc(b.q)}</p></div><p class="muted">${bank(b.t).length?`${(l=>l?`读到第 ${+l.p[1]} 页${l.tp?`，完成 ${Math.min(100,Math.round(l.p[1]/l.tp*100))}%`:''}。`:'')(lastP(b.t))}题库 ${bank(b.t).length} 题`:`${(l=>l?`读到第 ${+l.p[1]} 页。`:'')(lastP(b.t))}题库准备中，先用心得攻击`}</p><button data-b="${i}">读这本</button></li>`).join('')}</ol>`).join('');shelf();
 fetch('quiz.json',{cache:'no-cache'}).then(x=>x.ok?x.json():Promise.reject()).then(j=>{QZ=j;store('ydt-quiz',j);shelf();panes()}).catch(()=>{});
 $('cats').onclick=e=>{const i=e.target.dataset.b;if(i==null)return;tab('read');if(run){$('say').textContent='先完成正在进行的这次阅读，再换书。';return}$('book').value=BOOKS[i].t;store('ydt-last',setup());paint();$('go').focus()};
 // 新闻：由仓库的定时任务每天抓三次
@@ -239,15 +265,15 @@ async function news(){if(window.claude)return pNews('每日新闻在安卓 App �
 $('regs').onclick=e=>{if(e.target.dataset.r){reg=e.target.dataset.r;store('ydt-reg',reg);pNews()}};
 // 提醒与备份
 $('rOn').hidden=!app;$('rOff').hidden=!!app;
-function rem(m){if(!app)return;const v=app.reminder();if(v)$('rt').value=v;$('rmsg').textContent=m||(!app.allowed()?'通知权限没有打开，点「试响一次」去允许。':v?`已开启，每天 ${v} 提醒。当天读满过就不打扰。`:'提醒已关闭。')}
+function rem(m){if(!app)return;const v=app.reminder();if(v)$('rt').value=v;$('rmsg').textContent=m||(!app.allowed()?'通知权限没有打开，点「试响一次」去允许。':v?`已开启，每天 ${v} 提醒。当天读满 20 分钟并答完题就不打扰。`:'提醒已关闭。')}
 $('rs').onclick=()=>{app.setReminder($('rt').value||'21:00');rem()};$('rx').onclick=()=>{app.setReminder('');rem()};
 $('rtest').onclick=()=>{rem(app.test()?'已发出，请看通知栏。':'请先允许通知，再试一次。')};window.onDroidPermission=()=>rem();rem();
 $('bk').onclick=async()=>{const t=JSON.stringify(Object.values(recs));try{await navigator.clipboard.writeText(t);$('bmsg').textContent='已复制，粘贴到备忘录保存。'}catch{$('bt').value=t;$('bt').select();$('bmsg').textContent='自动复制失败，请手动复制上面的文字。'}};
-$('br').onclick=()=>{try{const a=JSON.parse($('bt').value);if(!Array.isArray(a))throw 0;let n=0;for(const x of a){if(!/^r[a-z0-9]{6,40}$/.test(x?.id)||!(+x.at>0)||!(+x.min>=0&&+x.min<=600))continue;const o=recs[x.id];if(o&&(o.del||!x.del))continue;put({id:x.id,at:+x.at,book:String(x.book||'').slice(0,60),min:+x.min,done:!!x.done,note:String(x.note||'').slice(0,500),...(Array.isArray(x.q)&&x.q.length?{q:x.q.slice(0,5).map(a=>[String(a?.[0]).slice(0,40),[0,1,2].includes(a?.[1])?a[1]:2])}:{}),...(x.del?{del:true}:{})});n++}$('bt').value='';$('bmsg').textContent=`恢复完成，合并了 ${n} 条记录。`;paint()}catch{$('bmsg').textContent='备份码不完整，请重新复制全部内容。'}};
+$('br').onclick=()=>{try{const a=JSON.parse($('bt').value);if(!Array.isArray(a))throw 0;let n=0;for(const x of a){if(!/^r[a-z0-9]{6,40}$/.test(x?.id)||!(+x.at>0)||!(+x.min>=0&&+x.min<=600))continue;const o=recs[x.id];if(o&&(o.del||!x.del))continue;put({id:x.id,at:+x.at,book:String(x.book||'').slice(0,60),min:+x.min,done:!!x.done,note:String(x.note||'').slice(0,500),...(Array.isArray(x.p)&&+x.p[1]>0?{p:[+x.p[0]||1,+x.p[1]]}:{}),...(+x.tp>0?{tp:+x.tp}:{}),...(Array.isArray(x.q)&&x.q.length?{q:x.q.slice(0,5).map(a=>[String(a?.[0]).slice(0,40),[0,1,2].includes(a?.[1])?a[1]:2])}:{}),...(x.del?{del:true}:{})});n++}$('bt').value='';$('bmsg').textContent=`恢复完成，合并了 ${n} 条记录。`;paint()}catch{$('bmsg').textContent='备份码不完整，请重新复制全部内容。'}};
 if(!window.claude&&location.protocol==='https:')navigator.serviceWorker?.register('sw.js').catch(()=>{});
 tab('read');
 let day=dk(Date.now());
-function start(d){if(d?.run&&!run)run=d.run;if(run)$('note').value=run.note||'';paint();
+function start(d){if(d?.run&&!run)run=d.run;if(run)$('note').value=run.note||'';fillP();paint();
  setInterval(()=>{if(day!==dk(Date.now())){day=dk(Date.now());paint()}if(!run)return;panes();if(elapsed()>=run.goal*6e4&&!rung){rung=true;chime()}},500)}
 window.claude?.hot?.snapshot(()=>({run}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
