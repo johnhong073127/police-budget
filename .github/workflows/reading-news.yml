@@ -1,0 +1,30 @@
+name: 夜读塔新闻
+on:
+  schedule: # UTC；新加坡时间约 06:23、12:23、20:07
+    - cron: '23 22 * * *'
+    - cron: '23 4 * * *'
+    - cron: '7 12 * * *'
+  workflow_dispatch:
+  push:
+    paths: ['reading-tower/tools/fetch_news.py', '.github/workflows/reading-news.yml']
+permissions:
+  contents: write
+  actions: write
+concurrency: reading-news
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p /tmp/out && python3 reading-tower/tools/fetch_news.py /tmp/out/news.json
+      - name: 写到独立的 news-data 分支，只留最新一份
+        run: |
+          cd /tmp/out && git init -q -b news-data && git add news.json
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "更新新闻"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" news-data
+      - name: 防止 60 天无提交后定时任务被停用
+        if: github.event_name == 'schedule'
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/reading-news.yml/enable" || true
+        env:
+          GH_TOKEN: ${{ github.token }}
