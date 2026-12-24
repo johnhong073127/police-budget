@@ -11,10 +11,12 @@ FEEDS = [  # 地区, 来源名（空 = 用条目自带来源）, 地址
     ('sg', '海峡时报', 'https://www.straitstimes.com/news/singapore/rss.xml'),
     ('sg', '商业时报', 'https://www.businesstimes.com.sg/rss/singapore'),
     ('sg', '', g('新加坡 (经济 OR 政府 OR 就业 OR 企业)')),
-    ('my', 'The Star', 'https://www.thestar.com.my/rss/News/Nation'),
+    ('sg', '', g('site:zaobao.com.sg OR site:8world.com 新加坡')),
     ('my', 'Malay Mail', 'https://www.malaymail.com/feed/rss/malaysia'),
     ('my', 'FMT', 'https://www.freemalaysiatoday.com/category/category/nation/feed/'),
-    ('my', '星洲日报', 'https://www.sinchew.com.my/feed/'),
+    ('my', 'Malay Mail', 'https://www.malaymail.com/feed/rss/money'),
+    ('my', 'FMT', 'https://www.freemalaysiatoday.com/category/category/business/feed/'),
+    ('my', '', g('site:sinchew.com.my OR site:enanyang.my OR site:chinapress.com.my OR site:orientaldaily.com.my')),
     ('my', '', g('马来西亚 (经济 OR 政府 OR 就业 OR 企业)')),
     ('us', '美联储', 'https://www.federalreserve.gov/feeds/press_monetary.xml'),
     ('us', 'CNBC', 'https://www.cnbc.com/id/20910258/device/rss/rss.html'),
@@ -22,9 +24,12 @@ FEEDS = [  # 地区, 来源名（空 = 用条目自带来源）, 地址
     ('us', '', g('美国 (经济 OR 美联储 OR 通胀 OR 非农 OR 关税)')),
 ]
 BAD_URL = re.compile(r'/(entertainment|lifestyle|showbiz|celebrit\w*|movies?|music|sports?|football|style|life|ent|yule|tiyu|fashion|travel|food|dining)(/|-|$)', re.I)
-BAD_TXT = re.compile(r'娱乐|明星|艺人|影星|歌手|演唱会|综艺|电影|电视剧|韩剧|偶像|网红|票房|八卦|选美|足球|羽球|羽毛球|世界杯|'
+BAD_TXT = re.compile(r'娱乐|副刊|明星|艺人|影星|歌手|演唱会|综艺|电影|电视剧|韩剧|偶像|网红|票房|八卦|选美|足球|羽球|羽毛球|世界杯|'
                      r'\b(celebrit\w+|actor|actress|singer|concert|k-?pop|drama series|box office|movie|film|netflix|idol|influencer|'
                      r'pageant|football|badminton|fifa|premier league|grand prix|sea games|olympics?|horoscope)\b', re.I)
+# Google 新闻混有大量转载站，只收这些媒体
+TRUST = re.compile(r'联合早报|zaobao|8world|星洲|Sin ?Chew|南洋|中国报|China Press|东方日报|Oriental|财新|财联社|第一财经|华尔街见闻|金十|彭博|Bloomberg|路透|Reuters|BBC|FT中文|日经|德国之声|'
+                   r'中国新闻网|央广|香港電台|RTHK|经济日报|經濟日報|中央社|美国之音|法广|RFI|AP|纽约时报|華爾街日報|华尔街日报', re.I)
 US_OK = re.compile(r'美国|美联储|联储|美元|美债|美股|特朗普|白宫|华尔街|非农|美方|对美|U\.?S', re.I)
 
 def text(e, *names):
@@ -51,12 +56,12 @@ def pull(feed):
             t, l, d = text(e, 'title'), text(e, 'link'), when(text(e, 'pubDate', 'published', 'updated', 'date'))
             src = name or text(e, 'source') or 'Google 新闻'
             if not name and t.endswith(' - ' + src): t = t[:-len(src) - 3]
-            if t and d and l.startswith('https://'): out.append(dict(r=region, t=t[:200], l=l, s=src, d=int(d.timestamp() * 1000)))
+            if t and d and l.startswith('https://'): out.append(dict(r=region, t=t[:200], l=l, s=src, d=int(d.timestamp() * 1000), **({} if name else {'g': 1})))
         return feed, out, None
     except Exception as x:
         return feed, [], f'{type(x).__name__}: {x}'[:160]
 
-def keep(i): return not BAD_URL.search(urllib.parse.urlparse(i['l']).path) and not BAD_TXT.search(i['t'])
+def keep(i): return (not i.pop('g', 0) or bool(TRUST.search(i['s']))) and not BAD_URL.search(urllib.parse.urlparse(i['l']).path) and not BAD_TXT.search(i['t'])
 
 def pick(items, now, n=25, days=3):
     seen, per, out = set(), {}, []
