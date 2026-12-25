@@ -65,6 +65,8 @@ button:disabled{opacity:.5;cursor:default}:focus-visible,fieldset input:focus-vi
 #pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}#pg p{grid-column:1/-1}
 #end{margin:18px 0;padding:20px}#end h2{font-size:27px}#end p+p{margin-top:8px}#end .kc{margin:16px 0 0}
 #mb{margin:16px 0;padding:18px 20px}#mb h3{margin:0 0 12px}#mb h4{margin:18px 0 4px;color:var(--gold)}#mbw{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}#mbw button{min-height:44px;padding:0 6px}#mbw button[aria-pressed=true]{background:#5a4320;border-color:var(--gold);color:var(--hi)}#mbs{width:100%}#mbt{display:flex;align-items:center;min-height:44px;margin-top:8px;color:var(--hi)}#mb #mbh{margin:0}#mbd{margin:10px 0 0}#mb ul{list-style:none;margin:0;padding:0}#mb li{padding:12px 0;border-top:1px solid #ffffff1c;overflow-wrap:anywhere}#mb li.bk{display:flex;gap:12px;align-items:center;justify-content:space-between}#mb li div{min-width:0;flex:1}#mb li p{font-size:14px;margin:4px 0 0}#mb li button{flex:none;min-height:44px}#mb em{font-style:normal;font-weight:700;color:var(--gold)}#mbc{width:100%;margin:12px 0}
+#mi{margin:16px 0;padding:18px 20px}#mi h3{margin:0 0 10px}#mi h4{margin:20px 0 6px;color:var(--gold)}#mi p{margin-top:8px}#mi .btns{margin-top:14px}#mi ul{list-style:none;margin:0;padding:0}#mi li{padding:12px 0;border-top:1px solid #ffffff1c}#mi .mr{display:grid;grid-template-columns:3em minmax(0,1fr) 2.4em;gap:8px;align-items:center;font-size:14px;color:var(--soft);margin-top:4px}#mi .mr i{display:block;height:8px;border-radius:4px;background:#ffffff1c;overflow:hidden}#mi .mr i::before{content:"";display:block;height:100%;width:var(--w);background:#7fa3ad}#mi .mr.o i::before{background:var(--gold)}#mi .mr span:last-child{text-align:end}#mi textarea{width:100%}#mi label{display:block;margin-top:16px}#mi summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--gold)}
+#mif{position:fixed;inset:0;z-index:30;background:#040d1c;overflow:auto;padding:24px 16px}#mif .card{max-width:560px;margin:auto;padding:20px}#mif h3{outline:0;margin:6px 0 14px;line-height:1.45}#mif small{color:var(--gold);font-size:14px}.mio{display:block;width:100%;text-align:start;margin-top:10px;min-height:48px}.mio[aria-pressed=true]{background:#5a4320}.mib,#mifx{margin-top:18px;color:var(--soft)}#mifx{border:0;background:none;padding-inline:0;text-decoration:underline}
 #keys{padding-block:30px 60px}#ks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}#ks button{padding:0 4px}#ks button[aria-pressed=true]{background:#5a4320;border-color:var(--gold);color:var(--hi)}
 .kc{padding:18px;margin-top:14px}.kc h3{font-size:20px;color:var(--gold);margin-bottom:8px}.kc h4{margin:14px 0 3px;font-size:15px;color:var(--hi)}.kc mark{background:linear-gradient(transparent 58%,#8a641f 58%);color:inherit;font-weight:700}.kc ol{margin:0;padding-inline-start:1.3em}.kc .ex{margin-top:10px;padding:10px 12px;border-radius:8px;background:#061823}.kc blockquote{margin:0;padding:10px 12px;border-radius:8px;background:#5a432066}
 #ib{padding:18px;margin-bottom:18px}#ib b{color:var(--gold);font-size:18px}#ib p{margin:8px 0 12px}#ibgo,#ibold a{width:100%}#ibold a{display:block;text-align:center;text-decoration:none;padding:12px}#ibmsg:empty{display:none}#ibl summary{cursor:pointer;min-height:32px;color:var(--soft)}#ibl ul{list-style:none;margin:0;padding:0}#ibl li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid #ffffff1c}#ibl span{min-width:0;overflow-wrap:anywhere}#ibl button{flex:none}
@@ -113,7 +115,7 @@ button:disabled{opacity:.5;cursor:default}:focus-visible,fieldset input:focus-vi
  <div id="end" class="card" hidden></div><div id="loot" class="card" hidden></div><section id="use" class="card" aria-labelledby="ush" hidden></section></main>
 <section id="tower" data-p="read"><h2 id="tt"></h2><div class="orn"><i></i></div><ol id="floors"></ol></section>
 <section id="shelf" data-p="shelf"><h2>我的书单</h2><div class="orn"><i></i></div><p class="lead">你的 50 本书，加上推荐的 9 本，按主题分好了类。读过的会显示进度。</p><div id="ib" class="card"><b id="ibt"></b><p>按“选择 PDF”，长按第一本，再全选其余的书。App 会按文件名认出是哪一本。</p><button class="main" id="ibgo">选择 PDF</button><input type="file" id="ibf" accept="application/pdf,.pdf" multiple hidden>
- <div id="ibold" hidden><p>导入功能需要新版 App。下载后直接安装，会覆盖旧版，记录会保留。</p><a class="main" href="https://github.com/johnhong073127/police-budget/raw/main/reading-tower/yedu.apk">下载新版 App</a></div><p id="ibmsg" role="status"></p><details id="ibl" hidden></details></div><div id="mb" class="card"><h3>按 MBTI 推荐</h3><div id="mbw" role="group" aria-label="给谁推荐"></div><label for="mbs" id="mbl"></label><select id="mbs"></select><a id="mbt" href="https://www.16personalities.com/ch" target="_blank" rel="noopener noreferrer"></a><p class="muted" id="mbh">结果像 ENTJ-A，只选前四个字母。网站会在浏览器打开，做完回来这里选。</p><p id="mbd"></p><div id="mbo"></div><p class="muted">MBTI 只是聊性格的起点，不能预测能力。不要用它来招人、升职或打分。</p></div><div id="cats"></div><p class="muted" style="margin-top:16px">导入的 PDF 只存在这台手机里，不会上传。卸载 App 会一起删除，原文件请自己保留。</p></section>
+ <div id="ibold" hidden><p>导入功能需要新版 App。下载后直接安装，会覆盖旧版，记录会保留。</p><a class="main" href="https://github.com/johnhong073127/police-budget/raw/main/reading-tower/yedu.apk">下载新版 App</a></div><p id="ibmsg" role="status"></p><details id="ibl" hidden></details></div><div id="mb" class="card"><h3>按 MBTI 推荐</h3><div id="mbw" role="group" aria-label="给谁推荐"></div><label for="mbs" id="mbl"></label><select id="mbs"></select><a id="mbt" href="https://www.16personalities.com/ch" target="_blank" rel="noopener noreferrer"></a><p class="muted" id="mbh">结果像 ENTJ-A，只选前四个字母。网站会在浏览器打开，做完回来这里选。</p><p id="mbd"></p><div id="mbo"></div><p class="muted">MBTI 只是聊性格的起点，不能预测能力。不要用它来招人、升职或打分。</p></div><div id="mi" class="card" aria-labelledby="mih" hidden></div><div id="cats"></div><p class="muted" style="margin-top:16px">导入的 PDF 和“别人眼中的你”的回答只存在这台手机里，不会上传。卸载 App 会一起删除，原文件请自己保留。</p></section>
 <section id="keys" data-p="keys"><h2>重点与例子</h2><div class="orn"><i></i></div><div id="ks"></div><div id="kb"><h3 id="kmh">我读过的书</h3><div id="km" role="group" aria-labelledby="kmh"></div><p class="muted" id="kme"></p><label for="kbk">从全部书里选</label><select id="kbk"></select><button id="ksee"></button></div><p class="muted" id="kn" style="margin-top:12px"></p><div id="kl"></div></section>
 <section id="news" data-p="news"><h2>新闻</h2><div class="orn"><i></i></div><div id="first" class="card"><span>今天的阅读还没结束。读满 20 分钟并答完题，再来看新闻。</span><button class="main" data-go="read">先去读书</button></div>
  <div id="regs"></div><p class="muted" id="nst">正在加载新闻</p><ul id="items" class="card"></ul></section>
@@ -123,8 +125,9 @@ button:disabled{opacity:.5;cursor:default}:focus-visible,fieldset input:focus-vi
   <p id="rOff">准时提醒由安卓 App 负责。<a href="https://johnhong073127.github.io/police-budget/reading-tower/yedu.apk">下载安卓安装包</a>，装好后默认每晚 9 点响。</p></div>
  <div class="box card"><h3>备份</h3><p class="muted">记录存在这台设备里。换手机前复制备份码，在新手机粘贴恢复，两边的记录会合并。</p><div class="btns"><button id="bk">复制备份码</button></div>
   <label for="bt" style="margin-top:16px">恢复</label><textarea id="bt" placeholder="在这里粘贴备份码"></textarea><div class="btns"><button id="br">恢复</button></div><p id="bmsg" role="status" style="margin-top:10px"></p></div></section>
+<div id="mif" role="dialog" aria-modal="true" aria-label="别人眼中的你，答题" hidden><div class="card"><div id="mifb"></div><button id="mifx">退出，不保存</button></div></div>
 <div id="rd" role="dialog" aria-label="阅读" hidden><header><button id="rdx">关闭</button><span id="rdt"></span><span id="rdl"></span></header><div id="rdv"><p id="rdm" role="status"></p><canvas id="cv"></canvas></div><button class="main" id="rdq" hidden>去答题，结束这次阅读</button><div id="rdb"><button id="prev">上一页</button><label><input type="number" id="rdp" min="1" inputmode="numeric" aria-label="页码"><span id="rdn"></span></label><button id="nxt">下一页</button><button id="zm" aria-label="放大">100%</button></div></div>
-<script>{
+<script src="mirror.js"></script><script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const F=[
@@ -364,7 +367,36 @@ function mbti(){const own=mt.w==='me',t=own?mt.me:mt.ot;$('mbw').innerHTML=[['me
 $('mbs').onchange=e=>{mt[mt.w]=e.target.value;store('ydt-mbti',mt);mbti()};
 $('mb').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w){mt.w=b.dataset.w;store('ydt-mbti',mt);mbti()}else if(b.dataset.b)pick(b.dataset.b);
  else if(b.id==='mbc'){const{A,B}=mbPick(mt.ot,false);try{await navigator.clipboard.writeText('推荐你读：\n'+[...A,...B.map(x=>x[2])].map(x=>`《${x[0]}》${x[1]}`).join('\n'));b.textContent='已复制'}catch{b.textContent='复制失败，请手动选取'}}};
-CATS=1;shelf();mbti();
+// 别人眼中的你：先自评，再收集别人的答案，满 3 份才显示平均值。只存在这台设备
+const MI=window.Mirror,newRid=()=>Array.from({length:6},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.random()*31|0]).join('');let mi=load('ydt-mirror',null),mim='',mia=false;
+if(!mi?.rid)mi={rid:newRid(),me:null,got:[],past:null};
+const miSave=()=>store('ydt-mirror',mi),avg=(G,i)=>G.reduce((a,g)=>a+g.a[i],0)/G.length;
+// 每次至少多两份才更新，免得从平均值的变化猜出最后一个人的答案
+const miShown=()=>{const n=mi.got.length;return n<3?[]:mi.got.slice(0,n%2?n:n-1)};
+const miMsg=()=>`我想知道自己和别人相处时是什么样子，想请你帮忙填 9 题，大约两分钟。请照实选，不用客气。填好后会有一串码，发回给我就可以。\n${MI.url}${mi.rid}`;
+function miResult(){const G=miShown(),R=MI.Q.map((q,i)=>({q,i,me:mi.me[i],ot:avg(G,i),d:mi.me[i]-avg(G,i)})),blind=R.filter(x=>x.d>=.95).sort((a,b)=>b.d-a.d),hid=R.filter(x=>x.d<=-.95).sort((a,b)=>a.d-b.d),low=[...R].sort((a,b)=>a.ot-b.ot)[0],P=MI.Q.map((q,i)=>[i,G.filter(g=>g.p===i).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),f=blind[0]||low,W=mi.got.length-G.length;
+ const bar=(n,v,c)=>`<div class="mr ${c}"><span>${n}</span><i style="--w:${v*20}%"></i><span>${v.toFixed(1)}</span></div>`;
+ return`<p>根据 ${G.length} 份回答。${W?'另有 1 份已收到，再多 1 份会一起算进去。':''}</p>
+ <h4>${blind.length?'最大的落差':'先从这里改'}</h4><p><b>${f.q.s}：</b>${blind.length?`你给自己 ${f.me} 分，别人平均给你 ${f.ot.toFixed(1)} 分。`:`你和别人的看法差不多，这一项别人给的分最低，平均 ${f.ot.toFixed(1)} 分。`}</p><p><b>明天试一次：</b>${f.q.t}</p><div class="btns"><button type="button" data-b="${esc(f.q.b)}">读《${esc(f.q.b)}》</button></div>
+ ${blind.length>1?`<p>其他你可能没留意到的：${blind.slice(1).map(x=>x.q.s).join('、')}。</p>`:''}${hid.length?`<h4>你低估了自己</h4><p>${hid.map(x=>`${x.q.s}（你 ${x.me}，别人 ${x.ot.toFixed(1)}）`).join('、')}。</p>`:''}
+ ${P.length?`<h4>别人最希望你改的</h4><p>${P.filter(x=>x[1]===P[0][1]).map(x=>MI.Q[x[0]].s).join('、')}，${P[0][1]} 人选。</p>`:''}
+ <details><summary>看全部 8 项</summary><ul>${R.map(x=>`<li><b>${x.q.s}</b>${bar('自己',x.me,'')}${bar('别人',x.ot,'o')}${mi.past?bar('上次',mi.past.ot[x.i],'o'):''}</li>`).join('')}</ul></details>
+ <p class="muted">人数少，也要看你请了谁，所以这是线索，不是结论。先别急着解释，也不要去猜是谁填的。</p>`}
+function mirror(){const el=$('mi');el.hidden=!MI;if(!MI)return;const n=mi.got.length,G=miShown();
+ el.innerHTML='<h3 id="mih">别人眼中的你</h3>'+(!mi.me?`<p>先给自己打分，再请至少 3 个人回答同样的题，看看哪里和你想的不一样。</p>${mi.past?'<p class="muted">上一轮的结果会留着，用来对比有没有进步。</p>':''}<div class="btns"><button class="main" type="button" data-m="self">先给自己打分</button></div>`
+ :(G.length?miResult():`<p>你已经打好分了。收到 ${n} / 3 份，满 3 份才显示结果，也不会列出谁选了什么。</p>`)+`<h4>请人回答</h4><p>可以找下属、同级同事、上司或家人。只找跟你要好的人，结果会偏高。</p><div class="btns"><button type="button" data-m="hand">把手机交给对方填</button><button type="button" data-m="link">复制邀请和链接</button></div>
+ <label for="mic">收到的回复码，可以一次贴几个</label><textarea id="mic" placeholder="例如 YD-XXXXX-XXXXX"></textarea><div class="btns"><button type="button" data-m="add">加入</button></div><p class="muted" id="mis" role="status">${esc(mim)}</p>
+ <p class="muted">对方亲自把码发给你，你就知道对方填过。想让下属放心说真话，请一位大家信任的同事收齐，再一起转给你。</p>
+ ${G.length?`<div class="btns"><button type="button" data-m="new">${mia?'确定，开始新一轮':'改善一个月后，开始新一轮'}</button></div>`:''}`)}
+const miAsk=(self,done)=>{$('mif').hidden=false;$('mif').scrollTop=0;$('mifx').textContent='退出，不保存';MI.form($('mifb'),self,done)},miClose=()=>{$('mif').hidden=true;$('mifb').innerHTML='';mirror()};
+$('mifx').onclick=miClose;
+$('mi').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.b)return pick(b.dataset.b);const m=b.dataset.m;if(m!=='new')mia=false;
+ if(m==='self')miAsk(true,a=>{mi.me=[...a];mim='';miSave();miClose();$('mi').scrollIntoView({block:'start'})});
+ else if(m==='hand')miAsk(false,(a,p)=>{mi.got.push({id:'h'+Date.now().toString(36),a:[...a],p});mim='已收到 1 份当面填的回答。';miSave();$('mifb').innerHTML='<h3 tabindex="-1">谢谢你</h3><p>已经收好了，不会显示你选了什么。请把手机交回去。</p>';$('mifx').textContent='完成';$('mif').scrollTop=0});
+ else if(m==='link'){try{await navigator.clipboard.writeText(miMsg());mim='已复制，到聊天里粘贴给对方。'}catch{$('mic').value=miMsg();$('mic').select();$('mis').textContent='没能自动复制，请手动复制上面的文字，发出后清空。';return}$('mis').textContent=mim}
+ else if(m==='add'){const R=MI.read(mi.rid,$('mic').value);let ok=0,dup=0,bad=0;for(const x of R){if(!x)bad++;else if(mi.got.some(g=>g.id===x.id))dup++;else{mi.got.push(x);ok++}}mim=!R.length?'没有找到回复码，请整段贴上。':[ok?`加入了 ${ok} 份。`:'',dup?`${dup} 份之前已经加过。`:'',bad?`${bad} 个码不对，可能漏了字，或是上一轮的链接。`:''].join('');miSave();if(ok||dup&&!bad)mirror();else $('mis').textContent=mim}
+ else if(m==='new'){if(!mia){mia=true;b.textContent='确定，开始新一轮';return}const G=miShown();mi={rid:newRid(),me:null,got:[],past:{at:Date.now(),ot:MI.Q.map((q,i)=>avg(G,i)),n:G.length}};mia=false;mim='';miSave();mirror()}};
+CATS=1;shelf();mbti();mirror();
 fetch('quiz.json',{cache:'no-cache'}).then(x=>x.ok?x.json():Promise.reject()).then(j=>{QZ=j;store('ydt-quiz',j);shelf();chooser();panes()}).catch(()=>{});
 const pick=t=>{tab('read');if(run){$('say').textContent='先完成正在进行的这次阅读，再换书。';return}$('book').value=t;store('ydt-last',setup());paint();$('go').focus()};
 $('pk').onclick=e=>{const b=e.target.closest('button');if(b){$('book').value=b.dataset.b;store('ydt-last',setup());chooser()}};$('toshelf').onclick=()=>{tab('shelf');scrollTo(0,0)};
@@ -510,7 +542,7 @@ $('rdp').onchange = () => turn((+$('rdp').value || pg) - pg);
 $('zm').onclick = () => { zoom = zoom >= 2 ? 1 : zoom + .5; $('zm').textContent = Math.round(zoom * 100) + '%'; if (doc) draw1().catch(() => {}); };
 $('rdx').onclick = $('rdq').onclick = closeBook;
 window.addEventListener('resize', () => { if (!$('rd').hidden && doc) draw1().catch(() => {}); });
-window.onBack = () => { if ($('rd').hidden) return false; closeBook(); return true; };
+window.onBack = () => { if (!$('mif').hidden) { $('mifx').click(); return true; } if ($('rd').hidden) return false; closeBook(); return true; };
 $('obk').onclick = () => { if (!run) return; if (HAS.has(nb(run.book))) openBook(run.book); };
 // 计时面板与阅读器顶栏
 function rdTick() {

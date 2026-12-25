@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>请你说说真实的感受</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#040d1c"><link rel="icon" href="icon.png">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:linear-gradient(#040d1cb3,#040d1cf2 60%),url(art/desk.jpg) center top/cover fixed #040d1c;color:#f3efe2;font:16px/1.65 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:560px;margin:auto;padding:36px 16px 60px}h1,h3{font-family:"Noto Serif SC","Songti SC",serif;line-height:1.35}h1{font-size:28px;color:#ffe9ae;margin:0 0 12px}h3{font-size:22px;margin:6px 0 16px;outline:0}p{margin:0 0 12px}small,.muted{color:#9fb4bb;font-size:14px}
+.card{background:linear-gradient(#0d2c38,#071a26);border:1px solid #c9a05a;border-radius:14px;padding:20px;margin-top:20px}
+button{font:inherit;color:inherit;min-height:48px;border-radius:10px;border:1px solid #c9a05a;background:#071a26;padding:10px 16px;cursor:pointer}.mio{display:block;width:100%;text-align:start;margin-top:10px}.mio[aria-pressed=true]{background:#5a4320}.mib{margin-top:18px;border-color:#5b8a8a;color:#9fb4bb}.main{width:100%;background:linear-gradient(#ffe1a0,#d99a3a);color:#221503;font-weight:700}
+button:focus-visible{outline:3px solid #8fe3df;outline-offset:2px}#code{font:700 26px/1.4 ui-monospace,monospace;color:#ffe9ae;text-align:center;margin:14px 0;overflow-wrap:anywhere;user-select:all}
+</style></head><body><main>
+<section id="intro"><h1>请你说说真实的感受</h1><p>有人想知道自己平时和别人相处的样子，请你帮忙。一共 9 题，都是点选，大约两分钟。</p><p>请按你真正看到的来选，不用客气。</p>
+<div class="card"><p><b>你的答案会怎样处理</b></p><p>答案不会上传，只会变成一串码，由你自己决定要不要交出去。</p><p>满 3 个人填好，对方的 App 才显示平均分，不会列出每个人选了什么。</p><p class="muted">要留意：如果你亲自把码发给对方，对方会知道你填过，懂技术的人也能解开这串码。想更保密，可以请一位你们都信任的人收齐几份再一起转交。</p></div>
+<p style="margin-top:20px"><button class="main" id="go">开始</button></p></section>
+<section id="q" class="card" hidden></section>
+<section id="fin" hidden><h1>谢谢你</h1><p>这是你的回复码，请发回给请你填的人，或交给负责收齐的人。</p><p id="code"></p><button class="main" id="cp">复制回复码</button><p class="muted" id="msg" role="status" style="margin-top:14px">关掉这一页，答案就不会留下。</p></section>
+<section id="bad" hidden><h1>链接不完整</h1><p>请对方重新发一次链接给你。</p></section>
+</main><script src="mirror.js"></script><script>
+const $=i=>document.getElementById(i),rid=location.hash.slice(1);let c='';
+if(!window.Mirror||!/^[a-z0-9]{6}$/.test(rid)){$('intro').hidden=true;$('bad').hidden=false}
+$('go').onclick=()=>{$('intro').hidden=true;$('q').hidden=false;scrollTo(0,0);Mirror.form($('q'),false,(a,p)=>{c=Mirror.enc(rid,a,p);$('code').textContent=c;$('q').hidden=true;$('fin').hidden=false;scrollTo(0,0)})};
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText(c);$('msg').textContent='已复制，粘贴到聊天里发出去就可以。'}catch{$('msg').textContent='没能自动复制，请长按上面的码复制。'}};
+</script></body></html>
