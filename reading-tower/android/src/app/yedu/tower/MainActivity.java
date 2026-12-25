@@ -5,6 +5,8 @@ import android.content.*;
 import android.net.Uri;
 import android.os.*;
 import android.provider.Settings;
+import android.view.View;
+import android.view.WindowManager;
 import android.webkit.*;
 
 /** 外壳：显示网页版游戏，并把“到点通知”交给手机系统。 */
@@ -12,9 +14,11 @@ public class MainActivity extends Activity {
     static final String HOME = "https://johnhong073127.github.io/police-budget/reading-tower/";
     WebView web;
     ValueCallback<Uri[]> pick;
+    boolean focus;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        quiet(false); // 上次若被系统强行关闭，先把勿扰恢复
         web = new WebView(this);
         web.setBackgroundColor(0xff040d1c);
         WebSettings s = web.getSettings();
@@ -55,6 +59,9 @@ public class MainActivity extends Activity {
 
     @Override public void onRequestPermissionsResult(int c, String[] p, int[] r) { refresh(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); refresh(); }
+    @Override protected void onStart() { super.onStart(); if (focus) quiet(true); }
+    @Override protected void onStop() { quiet(false); super.onStop(); }
+    @Override public void onWindowFocusChanged(boolean has) { super.onWindowFocusChanged(has); if (has) bars(); }
     @Override protected void onPause() { web.onPause(); super.onPause(); }
     @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
     @Override protected void onActivityResult(int c, int result, Intent d) {
@@ -71,9 +78,45 @@ public class MainActivity extends Activity {
     @Override public void onBackPressed() {
         web.evaluateJavascript("!!(window.onBack&&onBack())", new ValueCallback<String>() { @Override public void onReceiveValue(String v) { if (!"true".equals(v)) moveTaskToBack(true); } });
     }
+    NotificationManager notes() { return (NotificationManager) getSystemService(NOTIFICATION_SERVICE); }
+    /** 只在用户给了权限、而且手机原本没开勿扰时才动它；自己开的才由自己关。 */
+    void quiet(boolean on) {
+        NotificationManager m = notes();
+        SharedPreferences p = Alarm.prefs(this);
+        if (!m.isNotificationPolicyAccessGranted()) return;
+        if (on && m.getCurrentInterruptionFilter() == NotificationManager.INTERRUPTION_FILTER_ALL) {
+            p.edit().putBoolean("quiet", true).commit();
+            m.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY);
+        } else if (!on && p.getBoolean("quiet", false)) {
+            m.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL);
+            p.edit().remove("quiet").commit();
+        }
+    }
+    /** 专注时隐藏状态栏和导航栏，从边缘滑动可以暂时叫出来。 */
+    void bars() {
+        getWindow().getDecorView().setSystemUiVisibility(focus ? View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION : 0);
+    }
+    void focus(boolean on, boolean pin) {
+        focus = on;
+        if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        bars();
+        quiet(on);
+        boolean locked = ((ActivityManager) getSystemService(ACTIVITY_SERVICE)).getLockTaskModeState() != ActivityManager.LOCK_TASK_MODE_NONE;
+        try { if (on && pin && !locked) startLockTask(); else if (!on && locked) stopLockTask(); } catch (RuntimeException ignored) { }
+    }
     void refresh() { web.evaluateJavascript("window.onDroidPermission&&onDroidPermission()", null); }
 
     class Bridge {
+        /** 专注模式开关；pin 为真时请系统固定屏幕（系统会自己再问一次）。 */
+        @JavascriptInterface public void focus(final boolean on, final boolean pin) {
+            runOnUiThread(new Runnable() { @Override public void run() { MainActivity.this.focus(on, pin); } });
+        }
+        @JavascriptInterface public boolean quiet() { return notes().isNotificationPolicyAccessGranted(); }
+        @JavascriptInterface public void askQuiet() {
+            runOnUiThread(new Runnable() { @Override public void run() {
+                try { startActivity(new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)); } catch (ActivityNotFoundException ignored) { }
+            } });
+        }
         /** 有这个方法，网页就知道外壳支持选文件。 */
         @JavascriptInterface public boolean files() { return true; }
         @JavascriptInterface public String reminder() { return Alarm.prefs(MainActivity.this).getString("time", "21:00"); }
