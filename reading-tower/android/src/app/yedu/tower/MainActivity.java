@@ -14,7 +14,7 @@ public class MainActivity extends Activity {
     static final String HOME = "https://johnhong073127.github.io/police-budget/reading-tower/";
     WebView web;
     ValueCallback<Uri[]> pick;
-    boolean focus;
+    boolean focus, busy;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -27,7 +27,11 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         web.addJavascriptInterface(new Bridge(), "Droid");
+        try { ServiceWorkerController.getInstance().setServiceWorkerClient(new ServiceWorkerClient() {
+            @Override public WebResourceResponse shouldInterceptRequest(WebResourceRequest r) { return Drive.answer(r.getUrl()); }
+        }); } catch (RuntimeException ignored) { } // 极少数系统没有这个接口，网页那边不靠它
         web.setWebViewClient(new WebViewClient() {
+            @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return Drive.answer(r.getUrl()); }
             // 只有游戏自己的页面留在 App 里（也只有它能用 Droid），新闻等外部链接交给浏览器
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 String u = r.getUrl().toString();
@@ -96,9 +100,13 @@ public class MainActivity extends Activity {
     void bars() {
         getWindow().getDecorView().setSystemUiVisibility(focus ? View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION : 0);
     }
+    /** 专注或下载书本时，屏幕保持亮着。 */
+    void lit() {
+        if (focus || busy) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    }
     void focus(boolean on, boolean pin) {
         focus = on;
-        if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        lit();
         bars();
         quiet(on);
         boolean locked = ((ActivityManager) getSystemService(ACTIVITY_SERVICE)).getLockTaskModeState() != ActivityManager.LOCK_TASK_MODE_NONE;
@@ -116,6 +124,10 @@ public class MainActivity extends Activity {
             runOnUiThread(new Runnable() { @Override public void run() {
                 try { startActivity(new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)); } catch (ActivityNotFoundException ignored) { }
             } });
+        }
+        /** 有这个方法，网页就知道外壳能代取 Google Drive；on 表示正在下载。 */
+        @JavascriptInterface public void drive(final boolean on) {
+            runOnUiThread(new Runnable() { @Override public void run() { busy = on; lit(); } });
         }
         /** 有这个方法，网页就知道外壳支持选文件。 */
         @JavascriptInterface public boolean files() { return true; }
