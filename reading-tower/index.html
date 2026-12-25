@@ -66,6 +66,7 @@ button:disabled{opacity:.5;cursor:default}:focus-visible,fieldset input:focus-vi
 #end{margin:18px 0;padding:20px}#end h2{font-size:27px}#end p+p{margin-top:8px}#end .kc{margin:16px 0 0}
 #mb{margin:16px 0;padding:18px 20px}#mb h3{margin:0 0 12px}#mb h4{margin:18px 0 4px;color:var(--gold)}#mbw{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}#mbw button{min-height:44px;padding:0 6px}#mbw button[aria-pressed=true]{background:#5a4320;border-color:var(--gold);color:var(--hi)}#mbs{width:100%}#mbt{display:flex;align-items:center;min-height:44px;margin-top:8px;color:var(--hi)}#mb #mbh{margin:0}#mbd{margin:10px 0 0}#mb ul{list-style:none;margin:0;padding:0}#mb li{padding:12px 0;border-top:1px solid #ffffff1c;overflow-wrap:anywhere}#mb li.bk{display:flex;gap:12px;align-items:center;justify-content:space-between}#mb li div{min-width:0;flex:1}#mb li p{font-size:14px;margin:4px 0 0}#mb li button{flex:none;min-height:44px}#mb em{font-style:normal;font-weight:700;color:var(--gold)}#mbc{width:100%;margin:12px 0}
 #cl ol{margin:12px 0 0;padding-inline-start:1.3em}#cl li{margin-top:12px}#cl input{width:100%;margin-top:6px;font:inherit;color:var(--pale);background:#071a26;border:1px solid var(--line);border-radius:9px;min-height:48px;padding:0 14px}#cl p{margin-top:8px}#cl .btns{margin-top:14px}
+.pdfc{margin:12px 0;padding:14px;border:1px dashed var(--line);border-radius:10px;background:#061823d9}.pdfc p{font-size:15px}.pdfc button{width:100%;margin-top:10px}.pdfc small{display:block;color:var(--gold);font-size:14px}.pdfc small:not(:empty){margin-top:8px}#now{max-width:62%;margin-inline:auto;overflow-wrap:anywhere}#now b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:500}
 #sf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:20px}#sf button{padding:4px;min-height:52px}#sf button[aria-pressed=true]{background:#5a4320;border-color:var(--gold);color:var(--hi)}
 #bf{margin:16px 0;padding:18px 20px}#bf h3{margin:0 0 10px}#bf h4{margin:20px 0 4px;color:var(--gold)}#bf p{margin-top:8px}#bf .btns{margin-top:14px}#bf .tr{padding:14px 0;border-top:1px solid #ffffff1c}#bf .tr>div:first-child{display:flex;justify-content:space-between;gap:10px;font-weight:700}#bf .tr>div:first-child span{color:var(--gold)}#bf .ln{position:relative;height:8px;border-radius:4px;margin:10px 0 4px;background:linear-gradient(90deg,#ffffff1c 40%,#ffffff38 40% 60%,#ffffff1c 60%)}#bf .ln i{position:absolute;top:-4px;left:var(--w);width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--gold)}#bf .ln i.old{background:none;border:2px solid #7fa3ad}#bf .en{display:flex;justify-content:space-between;font-size:14px;color:var(--soft)}
 #fm{position:fixed;inset:0;z-index:25;background:#040d1ce6;overflow:auto;padding:24px 16px;display:grid}#fm .card{width:100%;max-width:480px;margin:auto;padding:22px 20px}#fm ul{margin:12px 0;padding-inline-start:1.2em}#fm li{margin-top:6px}#fm button{width:100%;margin-top:10px}#fm label{display:flex;gap:12px;align-items:center;min-height:48px;margin:10px 0 0;color:inherit}#fm input{width:22px;height:22px;flex:none;min-height:0;accent-color:var(--gold)}
@@ -109,11 +110,11 @@ body.fo>header,body.fo #tabs,body.fo #way,body.fo #tower,body.fo #use,body.fo #l
  <div id="me"><div><span>我</span><span id="mhp"></span></div><div class="bar"><i id="mhb"></i></div><p id="bite" role="status"></p></div>
  <div id="desk">
   <p id="tip"></p>
-  <form id="set"><div><label id="lbk">今天读什么</label><div id="pk"></div><p class="muted" id="last" role="status"></p><button type="button" id="toshelf">从书单选一本</button><details id="own"><summary>书单里没有，自己输入书名</summary><input type="text" id="book" maxlength="60" placeholder="书名" aria-label="书名" autocomplete="off"></details></div>
+  <form id="set"><div><label id="lbk">今天读什么</label><div id="pk"></div><p class="muted" id="last" role="status"></p><div class="pdfc" id="pdS" hidden><p></p><button type="button">导入 PDF</button><small role="status"></small></div><button type="button" id="toshelf">从书单选一本</button><details id="own"><summary>书单里没有，自己输入书名</summary><input type="text" id="book" maxlength="60" placeholder="书名" aria-label="书名" autocomplete="off"></details></div>
    <div><div class="lb" id="gl">读多久（分钟）</div><fieldset id="goals" aria-labelledby="gl"></fieldset></div>
    <button class="main" id="go">开始专注</button></form>
   <div id="run" hidden><div id="dial"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="#04131dd9" stroke="#c9a05a55" stroke-width="2"/><g id="ticks"></g><circle id="arc" cx="100" cy="100" r="92" fill="none" stroke="#ffd98a" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 100 100)"/></svg><div><span id="gl2"></span><span id="time" class="num gold" role="timer"></span><p id="now"></p></div></div>
-   <div id="foc" hidden><span id="fos"></span><br><button type="button" id="fofs" hidden>回到全屏</button><button type="button" id="foq">退出专注模式</button></div><button class="main" id="obk" hidden style="width:100%;margin-top:14px">打开书</button><div class="btns"><button id="pause">暂停</button><button id="stop">提前合上书</button></div>
+   <div id="foc" hidden><span id="fos"></span><br><button type="button" id="fofs" hidden>回到全屏</button><button type="button" id="foq">退出专注模式</button></div><div class="pdfc" id="pdR" hidden><p></p><button type="button">导入 PDF</button><small role="status"></small></div><button class="main" id="obk" hidden style="width:100%;margin-top:14px">打开书</button><div class="btns"><button id="pause">暂停</button><button id="stop">提前合上书</button></div>
    <div id="sure" hidden><p style="margin-top:14px" id="sureT"></p><div class="btns"><button class="main" id="keep">继续读</button><button id="quit">确定结束</button></div></div></div>
   <form id="rep" hidden><div id="pg"><div><label for="pf">起始页</label><input type="number" id="pf" min="1" max="9999" inputmode="numeric" required></div><div><label for="pt">读到页</label><input type="number" id="pt" min="1" max="9999" inputmode="numeric" required></div><div><label for="tp">总页数</label><input type="number" id="tp" min="1" max="9999" inputmode="numeric" placeholder="可不填"></div><p id="pmsg" role="status" hidden></p></div><label for="note" id="nl">合上书，不翻看，写下一句你记得或不同意的观点</label>
    <textarea id="note" maxlength="500"></textarea><p id="cnt" style="margin:8px 0 14px"></p><button class="main" id="atk">攻击</button></form>
@@ -121,7 +122,7 @@ body.fo>header,body.fo #tabs,body.fo #way,body.fo #tower,body.fo #use,body.fo #l
  </div><p id="say" role="status"></p></div>
  <div id="end" class="card" hidden></div><div id="loot" class="card" hidden></div><section id="use" class="card" aria-labelledby="ush" hidden></section></main>
 <section id="tower" data-p="read"><h2 id="tt"></h2><div class="orn"><i></i></div><ol id="floors"></ol></section>
-<section id="shelf" data-p="shelf"><h2>我的书单</h2><div class="orn"><i></i></div><p class="lead">你的 50 本书，加上推荐的 9 本，按主题分好了类。读过的会显示进度。</p><div id="ib" class="card"><b id="ibt"></b><p>按“选择 PDF”，长按第一本，再全选其余的书。App 会按文件名认出是哪一本。</p><button class="main" id="ibgo">选择 PDF</button><input type="file" id="ibf" accept="application/pdf,.pdf" multiple hidden>
+<section id="shelf" data-p="shelf"><h2>我的书单</h2><div class="orn"><i></i></div><p class="lead">你的 50 本书，加上推荐的 9 本，按主题分好了类。读过的会显示进度。</p><div id="ib" class="card"><b id="ibt"></b><p>按“选择 PDF”，长按第一本，再全选其余的书。App 会按文件名认出是哪一本。书在 Google Drive 的话，选文件时打开左上角菜单，可以直接选 Drive，不用先下载。</p><button class="main" id="ibgo">选择 PDF</button><input type="file" id="ibf" accept="application/pdf,.pdf" multiple hidden>
  <div id="ibold" hidden><p>导入功能需要新版 App。下载后直接安装，会覆盖旧版，记录会保留。</p><a class="main" href="https://github.com/johnhong073127/police-budget/raw/main/reading-tower/yedu.apk">下载新版 App</a></div><p id="ibmsg" role="status"></p><details id="ibl" hidden></details></div><div id="sf" role="group" aria-label="了解自己"></div><div id="mb" class="card"><h3>按 MBTI 推荐</h3><div id="mbw" role="group" aria-label="给谁推荐"></div><label for="mbs" id="mbl"></label><select id="mbs"></select><a id="mbt" href="https://www.16personalities.com/ch" target="_blank" rel="noopener noreferrer"></a><p class="muted" id="mbh">结果像 ENTJ-A，只选前四个字母。网站会在浏览器打开，做完回来这里选。</p><p id="mbd"></p><div id="mbo"></div><p class="muted">MBTI 只是聊性格的起点，不能预测能力。不要用它来招人、升职或打分。</p></div><div id="bf" class="card" hidden></div><div id="mi" class="card" aria-labelledby="mih" hidden></div><div id="cats"></div><p class="muted" style="margin-top:16px">导入的 PDF、性格测试和“别人眼中的你”的回答只存在这台手机里，不会上传。卸载 App 会一起删除，原文件请自己保留。</p></section>
 <section id="keys" data-p="keys"><h2>重点与例子</h2><div class="orn"><i></i></div><div id="ks"></div><div id="kb"><h3 id="kmh">我读过的书</h3><div id="km" role="group" aria-labelledby="kmh"></div><p class="muted" id="kme"></p><label for="kbk">从全部书里选</label><select id="kbk"></select><button id="ksee"></button></div><p class="muted" id="kn" style="margin-top:12px"></p><div id="kl"></div></section>
 <section id="news" data-p="news"><h2>新闻</h2><div class="orn"><i></i></div><div id="first" class="card"><span>今天的阅读还没结束。读满 20 分钟并答完题，再来看新闻。</span><button class="main" data-go="read">先去读书</button></div>
@@ -137,6 +138,7 @@ body.fo>header,body.fo #tabs,body.fo #way,body.fo #tower,body.fo #use,body.fo #l
 <div id="fm" role="dialog" aria-modal="true" aria-labelledby="fmh" hidden><div class="card"><h3 id="fmh" tabindex="-1">要打开专注模式吗？</h3><ul id="fml"></ul><button type="button" id="fmq" hidden>允许读书时自动勿扰</button><label id="fmpl" hidden><input type="checkbox" id="fmp"><span>固定屏幕，读完前不能切换到别的 App</span></label><p class="muted" id="fmt"></p><button class="main" type="button" id="fmy">打开专注模式</button><button type="button" id="fmn">不用，直接开始</button><button type="button" id="fmx" style="border:0;background:none">返回</button></div></div>
 <div id="fot" role="status" hidden></div>
 <div id="mif" role="dialog" aria-modal="true" aria-label="答题" hidden><div class="card"><div id="mifb"></div><button id="mifx">退出，不保存</button></div></div>
+<input type="file" id="ibo" accept="application/pdf,.pdf" multiple hidden>
 <div id="rd" role="dialog" aria-label="阅读" hidden><header><button id="rdx">关闭</button><span id="rdt"></span><span id="rdl"></span></header><div id="rdv"><p id="rdm" role="status"></p><canvas id="cv"></canvas></div><button class="main" id="rdq" hidden>去答题，结束这次阅读</button><div id="rdb"><button id="prev">上一页</button><label><input type="number" id="rdp" min="1" inputmode="numeric" aria-label="页码"><span id="rdn"></span></label><button id="nxt">下一页</button><button id="zm" aria-label="放大">100%</button></div></div>
 <script src="mirror.js"></script><script src="big5.js"></script><script src="sync.js"></script><script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
@@ -229,7 +231,7 @@ function strike(n){$('hit').textContent='-'+n;$('hit').className='num';void $('h
 function panes(){document.body.classList.toggle('fo',!!run?.fo);$('foc').hidden=!run?.fo;if(run?.fo){$('fos').textContent=`专注模式，离开 ${run.lv||0} 次`;$('fofs').hidden=!fsOk()||!!document.fullscreenElement}const inq=!!run?.quiz;$('game').classList.toggle('on',!!run&&!inq);$('game').classList.toggle('qz',inq);$('quiz').hidden=!inq;$('tip').hidden=inq;const e=elapsed(),full=run&&e>=run.goal*6e4,rep=run&&(full||run.ended);
  $('set').hidden=!!run;$('run').hidden=!run||rep;$('rep').hidden=!rep||inq;if(!run||inq)return;
  const l=Math.ceil((run.goal*6e4-e)/1e3);$('arc').setAttribute('stroke-dasharray',e/(run.goal*600)+' 100');$('gl2').textContent=`目标 ${run.goal} 分钟`;$('time').textContent=String(l/60|0).padStart(2,'0')+':'+String(l%60).padStart(2,'0');
- $('now').textContent=(run.paused?'已暂停　':'专注阅读　')+run.book;$('pause').textContent=run.paused?'继续':'暂停';
+ $('now').innerHTML=(run.paused?'已暂停':'专注阅读')+`<b>${esc(run.book)}</b>`;$('pause').textContent=run.paused?'继续':'暂停';
  if(rep){const q=qOf(run.book);const need=!bank(run.book).length&&full;$('nl').textContent=q?`合上书，不翻看，用一句话回答：${q}`:'合上书，不翻看，写下一句你记得或不同意的观点';const m=full?run.goal:Math.floor(e/6e4),n=$('note').value;const w=dmg({done:full,min:m,note:n});$('atk').textContent=bank(run.book).length?`开始答题攻击，全对 ${w} 点伤害`:`攻击，造成 ${w} 点伤害`;
   $('cnt').textContent=full?(crit(n)?'心得够扎实，暴击 1.5 倍。':`再写 ${10-n.trim().length} 个字，伤害变 1.5 倍。${need?'这本书还没有题库，要写完这句才能结束。':'不写也能攻击。'}`):`读了 ${m} 分钟，提前结束只有一半伤害，但照样回 ${m} 血。`}
 }
@@ -284,7 +286,7 @@ $('set').onsubmit=e=>{e.preventDefault();const s=setup();s.book=s.book.trim();if
 function begin(s,fo){try{ac=ac||new AudioContext();ac.resume()}catch{}
  const lp=lastP(s.book);run={...s,pf:lp?lp.p[1]:'',pt:'',tp:lp?.tp||lb(s.book)?.n||'',acc:0,from:Date.now(),paused:false,note:'',...(fo?{fo:true,lv:0}:{})};rung=false;$('note').value='';fillP();$('end').hidden=true;$('sure').hidden=true;$('loot').hidden=true;tick();$('say').textContent='';store('ydt-last',s);saveRun();awake();panes();if(HAS.has(nb(s.book)))openBook(s.book)}
 // 专注模式：电脑全屏；新版安卓 App 会勿扰、全屏、可固定屏幕；离开超过 5 秒就暂停计时并记一次
-const desk=()=>!app&&matchMedia('(hover:hover) and (pointer:fine)').matches,fsOk=()=>!app&&!!document.documentElement.requestFullscreen;let fmS=null,fotT=0;
+const desk=()=>!app&&matchMedia('(hover:hover) and (pointer:fine)').matches,fsOk=()=>!app&&!!document.documentElement.requestFullscreen;let picking=false,fmS=null,fotT=0;
 const toast=t=>{$('fot').textContent=t;$('fot').hidden=false;clearTimeout(fotT);fotT=setTimeout(()=>$('fot').hidden=true,7000)};
 const full=()=>{document.documentElement.requestFullscreen?.().catch(()=>{})};
 function fmPaint(){const n=!!app?.focus,q=n&&app.quiet();$('fml').innerHTML=['画面只留下书和计时。'+(n||fsOk()?'会自动全屏。':''),'离开超过 5 秒，计时会暂停，并记下一次。',n?(q?'自动开启勿扰，离开或读完就恢复。':'允许后，读书时会自动勿扰。'):''].filter(Boolean).map(x=>`<li>${x}</li>`).join('');$('fmq').hidden=!n||q;$('fmpl').hidden=!n;
@@ -294,7 +296,7 @@ $('fmy').onclick=()=>{const pin=!$('fmpl').hidden&&$('fmp').checked;store('ydt-p
 $('fmn').onclick=()=>{$('fm').hidden=true;begin(fmS,false)};$('fmx').onclick=()=>{$('fm').hidden=true;$('go').focus()};$('fmq').onclick=()=>app.askQuiet();
 function unfocus(){try{app?.focus?.(false,false)}catch{}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});document.body.classList.remove('fo');document.title='夜读塔'}
 function leave(){if(!run?.fo||run.away||run.paused||run.ended||run.quiz||elapsed()>=run.goal*6e4)return;run.acc=elapsed();run.paused=true;run.away=Date.now();saveRun();tick();document.title='回来读书'}
-function back2(){if(!run?.away||document.hidden)return;const g=Date.now()-run.away;delete run.away;run.paused=false;run.from=Date.now();document.title='夜读塔';if(g<=5e3)run.acc+=Math.max(0,g);else{run.lv=(run.lv||0)+1;const m=g/6e4|0;toast(`你离开了${m?` ${m} 分`:''} ${Math.round(g/1e3)%60} 秒，这段时间不算。先把这一页读完。`)}saveRun();tick();awake();panes()}
+function back2(){if(!run?.away||document.hidden)return;const g=Date.now()-run.away;delete run.away;run.paused=false;run.from=Date.now();document.title='夜读塔';const pk=picking;picking=false;if(pk){}else if(g<=5e3)run.acc+=Math.max(0,g);else{run.lv=(run.lv||0)+1;const m=g/6e4|0;toast(`你离开了${m?` ${m} 分`:''} ${Math.round(g/1e3)%60} 秒，这段时间不算。先把这一页读完。`)}saveRun();tick();awake();panes()}
 document.addEventListener('visibilitychange',()=>document.hidden?leave():back2());addEventListener('blur',()=>{if(desk())leave()});addEventListener('focus',back2);
 document.addEventListener('fullscreenchange',()=>panes());$('fofs').onclick=full;
 $('foq').onclick=()=>{if(!run)return;run.fo=false;saveRun();unfocus();panes()};
@@ -522,14 +524,16 @@ function bookOf(name) {
 }
 const mb = n => n > 1e9 ? (n / 1e9).toFixed(1) + ' GB' : Math.max(1, Math.round(n / 1e6)) + ' MB';
 
-async function addFiles(list) {
+// as：从选书或计时画面导入时，指定这份 PDF 就是哪一本书
+const ibSay = t => { $('ibmsg').textContent = t; for (const i of ['pdS', 'pdR']) $(i).querySelector('small').textContent = t; };
+async function addFiles(list, as) {
   const files = [...list], bad = [], other = []; let ok = 0;
   const db = await bopen(); navigator.storage?.persist?.().catch(() => {});
   for (const [i, f] of files.entries()) {
-    $('ibmsg').textContent = `正在导入第 ${i + 1} / ${files.length} 本：${f.name}`;
+    ibSay(`正在导入第 ${i + 1} / ${files.length} 本：${f.name}`);
     try {
       if (!(await f.slice(0, 1024).text()).includes('%PDF-')) { bad.push(`${f.name}：不是 PDF`); continue; }
-      const t = bookOf(f.name), k = nb(t), m = { t, name: f.name, size: f.size };
+      const g = bookOf(f.name), t = as && files.length === 1 && (!lb(g) || nb(g) === nb(as)) ? as : g, k = nb(t), m = { t, name: f.name, size: f.size };
       if (HAS.has(k) && HAS.get(k).name !== f.name) other.push(`《${t}》换成了 ${f.name}`);
       const x = db.transaction(['meta', 'file'], 'readwrite');
       x.objectStore('file').put(f, k); x.objectStore('meta').put(m, k);
@@ -540,8 +544,9 @@ async function addFiles(list) {
       if (e?.name === 'QuotaExceededError') break;
     }
   }
-  $('ibf').value = '';
-  $('ibmsg').textContent = [`导入成功 ${ok} 本。`, bad.length ? `没有导入：${bad.join('；')}。` : '', other.join('；')].filter(Boolean).join('');
+  $('ibf').value = $('ibo').value = '';
+  if (as && ok && !HAS.has(nb(as))) other.push(`选到的文件是《${bookOf(files[0].name)}》，不是《${as}》`);
+  ibSay([`导入成功 ${ok} 本。`, bad.length ? `没有导入：${bad.join('；')}。` : '', other.join('；')].filter(Boolean).join(''));
   ibox(); paint();
 }
 function ibox() {
@@ -562,6 +567,17 @@ $('ibl').onclick = async e => {
   armX = ''; const x = (await bopen()).transaction(['meta', 'file'], 'readwrite');
   x.objectStore('meta').delete(k); x.objectStore('file').delete(k); x.oncomplete = () => { HAS.delete(k); ibox(); paint(); };
 };
+
+// 选书和计时画面：这本书能不能直接在 App 里看，不能就在这里导入
+let pdLast = '';
+function pdfCard(id, t) {
+  const el = $(id), b = lb(t), show = LOCAL && !!t && !HAS.has(nb(t)); el.hidden = !show; if (!show) return;
+  if (id + t !== pdLast) { pdLast = id + t; el.querySelector('small').textContent = ''; }
+  el.querySelector('p').textContent = b?.n ? '这本书的 PDF 还没导入手机，导入后就能在这里看。'.replace('手机', desk() ? '这台电脑' : '手机') : '你的 50 本里没有这一本。有它的 PDF 就导入，没有就看纸书，或换一本。';
+  el.querySelector('button').textContent = OLDAPP ? '先下载新版 App，才能导入' : '导入这本书的 PDF'; el.dataset.t = t;
+}
+for (const id of ['pdS', 'pdR']) $(id).querySelector('button').onclick = () => { if (OLDAPP) { location.href = 'https://github.com/johnhong073127/police-budget/raw/main/reading-tower/yedu.apk'; return; } picking = !!run?.fo; $('ibo').dataset.t = $(id).dataset.t; $('ibo').click(); };
+$('ibo').onchange = async e => { const t = e.target.dataset.t; if (!e.target.files.length) return; try { await addFiles(e.target.files, t); } catch { ibSay('导入失败，请重试。'); } if (run && !run.quiz && !run.ended && nb(run.book) === nb(t) && HAS.has(nb(t))) openBook(t); };
 
 // 阅读器
 let lib = null, doc = null, rb = '', pg = 1, zoom = 1, job = null, seq = 0;
@@ -619,6 +635,7 @@ $('obk').onclick = () => { if (!run) return; if (HAS.has(nb(run.book))) openBook
 // 计时面板与阅读器顶栏
 function rdTick() {
   $('obk').hidden = !(run && HAS.has(nb(run.book)));
+  pdfCard('pdS', run ? '' : $('book').value.trim()); pdfCard('pdR', run ? run.book : '');
   if ($('rd').hidden) return;
   const m = run && nb(run.book) === rb, left = m ? Math.max(0, Math.ceil((run.goal * 6e4 - elapsed()) / 1e3)) : 0;
   $('rdl').textContent = !m ? '没有计时' : run.paused && left ? '已暂停' : left ? `还剩 ${left / 60 | 0}:${String(left % 60).padStart(2, '0')}` : '时间到';
