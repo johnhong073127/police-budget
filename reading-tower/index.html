@@ -65,6 +65,7 @@ button:disabled{opacity:.5;cursor:default}:focus-visible,fieldset input:focus-vi
 #pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}#pg p{grid-column:1/-1}
 #end{margin:18px 0;padding:20px}#end h2{font-size:27px}#end p+p{margin-top:8px}#end .kc{margin:16px 0 0}
 #mb{margin:16px 0;padding:18px 20px}#mb h3{margin:0 0 12px}#mb h4{margin:18px 0 4px;color:var(--gold)}#mbw{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}#mbw button{min-height:44px;padding:0 6px}#mbw button[aria-pressed=true]{background:#5a4320;border-color:var(--gold);color:var(--hi)}#mbs{width:100%}#mbt{display:flex;align-items:center;min-height:44px;margin-top:8px;color:var(--hi)}#mb #mbh{margin:0}#mbd{margin:10px 0 0}#mb ul{list-style:none;margin:0;padding:0}#mb li{padding:12px 0;border-top:1px solid #ffffff1c;overflow-wrap:anywhere}#mb li.bk{display:flex;gap:12px;align-items:center;justify-content:space-between}#mb li div{min-width:0;flex:1}#mb li p{font-size:14px;margin:4px 0 0}#mb li button{flex:none;min-height:44px}#mb em{font-style:normal;font-weight:700;color:var(--gold)}#mbc{width:100%;margin:12px 0}
+#cl ol{margin:12px 0 0;padding-inline-start:1.3em}#cl li{margin-top:12px}#cl input{width:100%;margin-top:6px;font:inherit;color:var(--pale);background:#071a26;border:1px solid var(--line);border-radius:9px;min-height:48px;padding:0 14px}#cl p{margin-top:8px}#cl .btns{margin-top:14px}
 #sf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:20px}#sf button{padding:4px;min-height:52px}#sf button[aria-pressed=true]{background:#5a4320;border-color:var(--gold);color:var(--hi)}
 #bf{margin:16px 0;padding:18px 20px}#bf h3{margin:0 0 10px}#bf h4{margin:20px 0 4px;color:var(--gold)}#bf p{margin-top:8px}#bf .btns{margin-top:14px}#bf .tr{padding:14px 0;border-top:1px solid #ffffff1c}#bf .tr>div:first-child{display:flex;justify-content:space-between;gap:10px;font-weight:700}#bf .tr>div:first-child span{color:var(--gold)}#bf .ln{position:relative;height:8px;border-radius:4px;margin:10px 0 4px;background:linear-gradient(90deg,#ffffff1c 40%,#ffffff38 40% 60%,#ffffff1c 60%)}#bf .ln i{position:absolute;top:-4px;left:var(--w);width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--gold)}#bf .ln i.old{background:none;border:2px solid #7fa3ad}#bf .en{display:flex;justify-content:space-between;font-size:14px;color:var(--soft)}
 #fm{position:fixed;inset:0;z-index:25;background:#040d1ce6;overflow:auto;padding:24px 16px;display:grid}#fm .card{width:100%;max-width:480px;margin:auto;padding:22px 20px}#fm ul{margin:12px 0;padding-inline-start:1.2em}#fm li{margin-top:6px}#fm button{width:100%;margin-top:10px}#fm label{display:flex;gap:12px;align-items:center;min-height:48px;margin:10px 0 0;color:inherit}#fm input{width:22px;height:22px;flex:none;min-height:0;accent-color:var(--gold)}
@@ -129,14 +130,15 @@ body.fo>header,body.fo #tabs,body.fo #way,body.fo #tower,body.fo #use,body.fo #l
  <div class="btns"><button id="copy">复制全部心得</button></div><p class="muted" id="sync" style="margin-top:10px">正在连接你的存档</p><ul id="list"></ul><button id="more" hidden>显示更多</button>
  <div class="box card" id="remind"><h3>每日阅读提醒</h3><div id="rOn"><div class="row"><input type="time" id="rt" aria-label="提醒时间" value="21:00"><button id="rs">保存并开启</button><button id="rx">关闭</button><button id="rtest">试响一次</button></div><p id="rmsg" role="status" style="margin-top:12px"></p></div>
   <p id="rOff">准时提醒由安卓 App 负责。<a href="https://johnhong073127.github.io/police-budget/reading-tower/yedu.apk">下载安卓安装包</a>，装好后默认每晚 9 点响。</p></div>
- <div class="box card"><h3>在电脑上读</h3><p class="muted">电脑浏览器打开 <b style="overflow-wrap:anywhere">johnhong073127.github.io/police-budget/reading-tower</b>，功能和手机一样，也有专注模式。两边的记录分开存，用下面的备份码合并。</p></div>
- <div class="box card"><h3>备份</h3><p class="muted">记录存在这台设备里。换手机前复制备份码，在新手机粘贴恢复，两边的记录会合并。</p><div class="btns"><button id="bk">复制备份码</button></div>
+ <div class="box card"><h3>在电脑上读</h3><p class="muted">电脑浏览器打开 <b style="overflow-wrap:anywhere">johnhong073127.github.io/police-budget/reading-tower</b>，功能和手机一样，也有专注模式。</p></div>
+ <div class="box card" id="cl"><h3>手机和电脑同步</h3><div id="clb"></div><p id="clm" role="status" style="margin-top:12px"></p></div>
+ <div class="box card"><h3>备份</h3><p class="muted">没有打开同步时，换手机前复制备份码，在新手机粘贴恢复，两边的记录会合并。</p><div class="btns"><button id="bk">复制备份码</button></div>
   <label for="bt" style="margin-top:16px">恢复</label><textarea id="bt" placeholder="在这里粘贴备份码"></textarea><div class="btns"><button id="br">恢复</button></div><p id="bmsg" role="status" style="margin-top:10px"></p></div></section>
 <div id="fm" role="dialog" aria-modal="true" aria-labelledby="fmh" hidden><div class="card"><h3 id="fmh" tabindex="-1">要打开专注模式吗？</h3><ul id="fml"></ul><button type="button" id="fmq" hidden>允许读书时自动勿扰</button><label id="fmpl" hidden><input type="checkbox" id="fmp"><span>固定屏幕，读完前不能切换到别的 App</span></label><p class="muted" id="fmt"></p><button class="main" type="button" id="fmy">打开专注模式</button><button type="button" id="fmn">不用，直接开始</button><button type="button" id="fmx" style="border:0;background:none">返回</button></div></div>
 <div id="fot" role="status" hidden></div>
 <div id="mif" role="dialog" aria-modal="true" aria-label="答题" hidden><div class="card"><div id="mifb"></div><button id="mifx">退出，不保存</button></div></div>
 <div id="rd" role="dialog" aria-label="阅读" hidden><header><button id="rdx">关闭</button><span id="rdt"></span><span id="rdl"></span></header><div id="rdv"><p id="rdm" role="status"></p><canvas id="cv"></canvas></div><button class="main" id="rdq" hidden>去答题，结束这次阅读</button><div id="rdb"><button id="prev">上一页</button><label><input type="number" id="rdp" min="1" inputmode="numeric" aria-label="页码"><span id="rdn"></span></label><button id="nxt">下一页</button><button id="zm" aria-label="放大">100%</button></div></div>
-<script src="mirror.js"></script><script src="big5.js"></script><script>{
+<script src="mirror.js"></script><script src="big5.js"></script><script src="sync.js"></script><script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const F=[
@@ -180,7 +182,7 @@ const SHELF={'上下属沟通':`OKR：做最重要的事#297|原则#447|哈佛�
 '心理与自我成长':`管理你的每个潜能#241|如何成为一个很厉害的人#652|一亿赞#275|奇葩心理学#245|Don't Feed the Monkey Mind#193|Limitless#374|超级大脑的七个习惯#141|格局决定你的人生上#269|世界上最神奇的24堂课#149|成功人士99个做人细节#99`,
 '人物传记':`史蒂夫·乔布斯传#732|硅谷钢铁侠：马斯克的冒险人生#354|Grinding It Out（麦当劳创业史）#189|A Promised Land#893`,
 '其他':`刘君祖完全破解易经密码#2583|Windows Sockets 网络编程#443*`};
-let recs=load('ydt-recs',{}),run=load('ydt-run',null),shown=20,db=null,uid='',cache=null;
+let cl=load('ydt-cloud',null),recs=load('ydt-recs',{}),run=load('ydt-run',null),shown=20,db=null,uid='',cache=null;
 const all=()=>Object.values(recs).filter(r=>!r.del).sort((a,b)=>a.at-b.at);
 const crit=n=>n.trim().length>=10,
  // 答题：r.q = [[题号, 1 答对 | 0 答错 | 2 还没读到]]，每题分到等份的伤害，没答对只有一半
@@ -198,7 +200,7 @@ function streak(){const s=new Set(all().filter(r=>r.done).map(r=>dk(r.at)));let 
 const elapsed=()=>run?Math.min(run.goal*6e4,run.acc+(run.paused?0:Math.max(0,Date.now()-run.from))):0;
 const saveRun=()=>store('ydt-run',run);
 async function push(r){if(!db)return;try{await db.doc(`data/users/${uid}/${r.id}`).set(r);$('sync').textContent='已保存到你的 Claude 账号，换设备也能接着玩。'}catch{$('sync').textContent='这次没能存到账号，已留在本设备，下次打开会重试。'}}
-function put(r){recs[r.id]=r;cache=null;store('ydt-recs',recs);push(r)}
+function put(r){recs[r.id]=r;cache=null;store('ydt-recs',recs);push(r);cloudSoon()}
 $('ticks').innerHTML=Array.from({length:60},(_,i)=>`<path d="M100 ${i%5?18:14}V24" stroke="#f0c872" stroke-width="${i%5?.8:1.8}" transform="rotate(${i*6} 100 100)"/>`).join('');
 const DAY=20,done20=d=>all().filter(r=>r.done&&dk(r.at)===dk(d)).reduce((a,r)=>a+r.min,0),ended=()=>done20(Date.now())>=DAY;
 const lastP=b=>{const k=nb(b||'');return k?all().filter(r=>r.p&&nb(r.book)===k).pop():null};
@@ -330,7 +332,7 @@ function keys(){$('ks').innerHTML=[['book','本书重点'],['case','上下属矛
  $('kl').innerHTML=kt==='book'?(NT.books[cur]||[]).map(k=>`<div class="kc card">${keyCard(k)}</div>`).join(''):kt==='eco'?NT.eco.map(e=>`<div class="kc card"><h3>${esc(e.k)}</h3><p><mark>${esc(e.x)}</mark></p><p class="ex">${esc(e.t)}</p></div>`).join(''):NT.cases.map(c=>`<div class="kc card"><h3>${esc(c.t)}</h3><p>${esc(c.s)}</p><h4>怎么解决</h4><ol>${c.d.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><h4>可以这样说</h4><blockquote>${esc(c.y)}</blockquote><h4>心理层面</h4><p><mark>${esc(c.p.split(/[：:。]/)[0])}</mark>${esc(c.p.slice(c.p.split(/[：:。]/)[0].length))}</p><h4>要注意</h4><p>${esc(c.w)}</p></div>`).join('');
  if(!$('kl').innerHTML)$('kn').textContent='内容没有加载成功，请联网后重新打开。'}
 $('ks').onclick=e=>{if(e.target.dataset.k){kt=e.target.dataset.k;keys()}};$('kbk').onchange=e=>{kbk=e.target.value;keys()};$('km').onclick=e=>{const t=e.target.closest('button')?.dataset.b;if(t){kbk=t;keys()}};
-$('ksee').onclick=e=>{const t=e.target.dataset.b,k=nb(t);seen=seen.some(x=>nb(x)===k)?seen.filter(x=>nb(x)!==k):[t,...seen];store('ydt-seen',seen);kbk=t;keys();shelf()};
+$('ksee').onclick=e=>{const t=e.target.dataset.b,k=nb(t);seen=seen.some(x=>nb(x)===k)?seen.filter(x=>nb(x)!==k):[t,...seen];store('ydt-seen',seen);store('ydt-seen-t',Date.now());cloudSoon();kbk=t;keys();shelf()};
 fetch('notes.json',{cache:'no-cache'}).then(x=>x.ok?x.json():Promise.reject()).then(j=>{NT=j;store('ydt-notes',j);if(!$('keys').hidden)keys()}).catch(()=>{});
 function answer(k){const x=run?.quiz?.[run.qi];if(!x||x.a!==null)return;const p=pend();x.a=k;saveRun();quiz();strike(pend()-p);$('next').focus({preventScroll:true})}
 $('opts').onclick=e=>{const k=e.target.dataset?.k;if(k!=null)answer(+k)};$('skip').onclick=()=>answer(-1);
@@ -462,13 +464,42 @@ function start(d){if(d?.run&&!run)run=d.run;if(run)$('note').value=run.note||'';
  setInterval(()=>{if(day!==dk(Date.now())){day=dk(Date.now());paint()}if(!run)return;panes();if(elapsed()>=run.goal*6e4&&!rung){rung=true;chime()}},500)}
 window.claude?.hot?.snapshot(()=>({run}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
-(async()=>{const off=()=>$('sync').textContent='目前只保存在这台设备的浏览器里。';try{
+(async()=>{const off=()=>{if(!cl)$('sync').textContent='目前只保存在这台设备里。可以在下面打开手机和电脑同步。'};try{
  if(!window.claude?.use)return off();const[d,u]=await Promise.all([claude.use('db'),claude.use('user')]);uid=u&&await u.id();if(!d||!uid)return off();db=d;let first=true;
  db.collection('data/users/'+uid).onSnapshot(s=>{const got={};s.docs.forEach(x=>{const r=x.data();if(r?.id&&r.at)got[r.id]=r});
   for(const r of Object.values(got))recs[r.id]=recs[r.id]?.del||(recs[r.id]?.u?.t||0)>(r.u?.t||0)?recs[r.id]:{...r};
   if(!s.metadata?.fromCache){if(first){first=false;for(const r of Object.values(recs))if(!got[r.id]||r.del&&!got[r.id].del||(r.u?.t||0)>(got[r.id].u?.t||0))push(r)}$('sync').textContent='已保存到你的 Claude 账号，换设备也能接着玩。'}
   cache=null;store('ydt-recs',recs);if(!arm)paint()},off)}catch{off()}})();
 
+// 手机和电脑同步：拉下来合并，再把对方没有的推上去。两边同时改也不会丢，因为每台都保留自己的全部记录
+const newer=(a,b)=>!b||!b.del&&(a.del||(a.u?.t||0)>(b.u?.t||0)); // a 是否应该盖过 b
+let clBusy=null,clAgain=false,clT=0,clAt=0,clSay='',clSet=false;
+const clOk=()=>!!window.Cloud&&!window.claude&&!!window.crypto?.subtle;
+function cloudSoon(){if(!cl)return;clearTimeout(clT);clT=setTimeout(()=>cloud().catch(()=>{}),2500)}
+const clMsg=t=>{clSay=t;$('clm').textContent=t;if(cl)$('sync').textContent=t};
+const clText=()=>`已同步，${new Date(clAt).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}。`;
+function cloud(){if(!cl||!clOk())return Promise.resolve();if(clBusy){clAgain=true;return clBusy}return clBusy=cloud1().finally(()=>{clBusy=null;if(clAgain){clAgain=false;cloudSoon()}})}
+async function cloud1(force){const c=cl;clMsg('正在同步');try{if(!c.id)c.id=await Cloud.find(c.tok);let got={},salt,sn=null;
+  if(c.id&&!force)try{const o=await Cloud.open(c.pw,await Cloud.pull(c.tok,c.id));salt=o.salt;sn=o.data.seen;for(const x of o.data.recs||[])if(/^r[a-z0-9]{6,40}$/.test(x?.id)&&+x.at>0)got[x.id]=x}catch(e){if(e.code!=='none')throw e;c.id=''}
+  if(cl!==c)return;
+  let ch=false,up=!c.id||force;for(const x of Object.values(got))if(newer(x,recs[x.id])){recs[x.id]=x;ch=true}for(const x of Object.values(recs))if(newer(x,got[x.id]))up=true;
+  const mt0=load('ydt-seen-t',0);if(sn&&sn.t>mt0&&Array.isArray(sn.v)){seen=sn.v.map(String);store('ydt-seen',seen);store('ydt-seen-t',sn.t);ch=true}else if(mt0>(sn?.t||0))up=true;
+  if(ch){cache=null;store('ydt-recs',recs);if(!arm)paint()}
+  if(!c.id)c.first=true;if(up)c.id=await Cloud.save(c.tok,c.id,await Cloud.seal(c.pw,{recs:Object.values(recs),seen:{v:seen,t:load('ydt-seen-t',0)}},salt));
+  if(cl!==c)return;store('ydt-cloud',c);clAt=Date.now();clMsg(clText())
+ }catch(e){if(cl===c){clMsg(e.code==='none'?'钥匙没有写入权限，请重新建一把，只勾 gist。':e.code?e.message:'同步失败，稍后会自动再试。');clBox(e.code)}throw e}}
+let clArm=false;
+function clBox(err){const el=$('clb');if(!clOk()){$('cl').hidden=true;return}
+ if(cl){el.innerHTML=`<p>读完一次，或打开 App 时，会自动合并两台的阅读记录。要两台都设定才有用。</p><div class="btns"><button type="button" data-l="now">立即同步</button><button type="button" data-l="off">在这台停止同步</button>${err==='pw'?`<button type="button" data-l="re">重新输入密码</button><button type="button" data-l="new">${clArm?'确定，覆盖云端存档':'忘了密码，用这台的记录重新建立'}</button>`:''}</div><p class="muted">PDF、性格测试和“别人眼中的你”不会同步。</p>`;return}
+ el.innerHTML=clSet?`<ol><li><a href="${Cloud.link}" target="_blank" rel="noopener noreferrer">打开 GitHub 建一把钥匙</a>。权限已经勾好，只有 gist。Expiration 选期限，然后按最底下的 Generate token，复制 ghp_ 开头的那串。</li><li><label for="clk">贴上钥匙</label><input type="password" id="clk" autocomplete="off" placeholder="ghp_"></li><li><label for="clp">定一个同步密码，至少 8 个字</label><input type="password" id="clp" autocomplete="off"><span class="muted">两台要一样。记录会先用它加密再上传，请记住它，忘了没人能找回。</span></li></ol><div class="btns"><button class="main" type="button" data-l="on">开始同步</button><button type="button" data-l="back">返回</button></div><p class="muted">钥匙只能读写你的 Gist，碰不到别的东西。钥匙和密码只存在这台设备里，不要发给别人。</p>`
+ :'<p>用你自己的 GitHub 账号保存一份加密的记录，手机和电脑会自动合并。每台设定一次，大约三分钟。</p><div class="btns"><button class="main" type="button" data-l="set">开始设定</button></div>'}
+$('cl').onclick=async e=>{const b=e.target.closest('button'),l=b?.dataset.l;if(!l)return;if(l!=='new')clArm=false;
+ if(l==='set'||l==='back'){clSet=l==='set';clMsg('');clBox()}else if(l==='re'){const k=cl.tok;cl=null;localStorage.removeItem('ydt-cloud');clSet=true;clMsg('');clBox();$('clk').value=k;$('clp').focus()}else if(l==='now')cloud().catch(()=>{});
+ else if(l==='off'){clearTimeout(clT);cl=null;localStorage.removeItem('ydt-cloud');clSet=false;clBox();clMsg('这台已停止同步，记录都还在。云端那份在你 GitHub 的 Gist 里，可以自己删除。');$('sync').textContent='目前只保存在这台设备里。'}
+ else if(l==='new'){if(!clArm){clArm=true;return clBox('pw')}clArm=false;b.disabled=true;await(clBusy||0);cloud1(true).then(()=>clBox()).catch(()=>{})}
+ else if(l==='on'){const tok=$('clk').value.trim(),pw=$('clp').value;if(!/^gh[a-z]_[A-Za-z0-9]{20,}$/.test(tok))return clMsg('钥匙应该是 ghp_ 开头的一长串，请重新复制。');if(pw.length<8)return clMsg('同步密码至少要 8 个字。');
+  b.disabled=true;clMsg('正在连接');try{await Cloud.check(tok);const c={tok,pw,id:''};cl=c;try{await cloud1()}catch(x){if(x.code==='pw'){clBox('pw')}else{cl=null;clBox();$('clk')&&($('clk').value=tok)}clMsg(clSay);return}clSet=false;clBox();clMsg(clText()+(c.first?'接着在另一台做同样的设定。':'找到了另一台的存档，两边已经合并。'))}catch(x){clMsg(x.code?x.message:'连接失败，请重试。');b.disabled=false}}};
+if(clOk()){clBox();cloud().catch(()=>{});const again=()=>{if(cl&&!document.hidden&&Date.now()-clAt>3e4)cloud().catch(()=>{})};document.addEventListener('visibilitychange',again);addEventListener('online',again);setInterval(again,18e4)}else clBox();
 // 导入与阅读：PDF 只存在这台设备的 IndexedDB 里，不会上传。
 let bdb = null;
 const LOCAL = /github\.io$|^localhost$/.test(location.hostname) && !!window.indexedDB;
