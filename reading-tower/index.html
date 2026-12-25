@@ -62,6 +62,7 @@ button:disabled{opacity:.5;cursor:default}:focus-visible,fieldset input:focus-vi
 #why{margin-top:14px;padding:12px 14px;border-radius:9px;background:#061823}#skip{margin-top:12px;width:100%;color:var(--soft);background:none;border-style:dashed}#next{width:100%;margin-top:14px}
 #pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}#pg p{grid-column:1/-1}
 #end{margin:18px 0;padding:20px}#end h2{font-size:27px}#end p+p{margin-top:8px}#end .kc{margin:16px 0 0}
+#mb{margin:16px 0;padding:18px 20px}#mb h3{margin:0 0 12px}#mb h4{margin:18px 0 4px;color:var(--gold)}#mbw{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}#mbw button{min-height:44px;padding:0 6px}#mbw button[aria-pressed=true]{background:#5a4320;border-color:var(--gold);color:var(--hi)}#mbs{width:100%}#mbd{margin:10px 0 0}#mb ul{list-style:none;margin:0;padding:0}#mb li{padding:12px 0;border-top:1px solid #ffffff1c;overflow-wrap:anywhere}#mb li.bk{display:flex;gap:12px;align-items:center;justify-content:space-between}#mb li div{min-width:0;flex:1}#mb li p{font-size:14px;margin:4px 0 0}#mb li button{flex:none;min-height:44px}#mb em{font-style:normal;font-weight:700;color:var(--gold)}#mbc{width:100%;margin:12px 0}
 #keys{padding-block:30px 60px}#ks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}#ks button{padding:0 4px}#ks button[aria-pressed=true]{background:#5a4320;border-color:var(--gold);color:var(--hi)}
 .kc{padding:18px;margin-top:14px}.kc h3{font-size:20px;color:var(--gold);margin-bottom:8px}.kc h4{margin:14px 0 3px;font-size:15px;color:var(--hi)}.kc mark{background:linear-gradient(transparent 58%,#8a641f 58%);color:inherit;font-weight:700}.kc ol{margin:0;padding-inline-start:1.3em}.kc .ex{margin-top:10px;padding:10px 12px;border-radius:8px;background:#061823}.kc blockquote{margin:0;padding:10px 12px;border-radius:8px;background:#5a432066}
 #ib{padding:18px;margin-bottom:18px}#ib b{color:var(--gold);font-size:18px}#ib p{margin:8px 0 12px}#ibgo,#ibold a{width:100%}#ibold a{display:block;text-align:center;text-decoration:none;padding:12px}#ibmsg:empty{display:none}#ibl summary{cursor:pointer;min-height:32px;color:var(--soft)}#ibl ul{list-style:none;margin:0;padding:0}#ibl li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid #ffffff1c}#ibl span{min-width:0;overflow-wrap:anywhere}#ibl button{flex:none}
@@ -109,7 +110,7 @@ button:disabled{opacity:.5;cursor:default}:focus-visible,fieldset input:focus-vi
  <div id="end" class="card" hidden></div><div id="loot" class="card" hidden></div></main>
 <section id="tower" data-p="read"><h2 id="tt"></h2><div class="orn"><i></i></div><ol id="floors"></ol></section>
 <section id="shelf" data-p="shelf"><h2>我的书单</h2><div class="orn"><i></i></div><p class="lead">你的 50 本书，加上推荐的 9 本，按主题分好了类。读过的会显示进度。</p><div id="ib" class="card"><b id="ibt"></b><p>按“选择 PDF”，长按第一本，再全选其余的书。App 会按文件名认出是哪一本。</p><button class="main" id="ibgo">选择 PDF</button><input type="file" id="ibf" accept="application/pdf,.pdf" multiple hidden>
- <div id="ibold" hidden><p>导入功能需要新版 App。下载后直接安装，会覆盖旧版，记录会保留。</p><a class="main" href="https://github.com/johnhong073127/police-budget/raw/main/reading-tower/yedu.apk">下载新版 App</a></div><p id="ibmsg" role="status"></p><details id="ibl" hidden></details></div><div id="cats"></div><p class="muted" style="margin-top:16px">导入的 PDF 只存在这台手机里，不会上传。卸载 App 会一起删除，原文件请自己保留。</p></section>
+ <div id="ibold" hidden><p>导入功能需要新版 App。下载后直接安装，会覆盖旧版，记录会保留。</p><a class="main" href="https://github.com/johnhong073127/police-budget/raw/main/reading-tower/yedu.apk">下载新版 App</a></div><p id="ibmsg" role="status"></p><details id="ibl" hidden></details></div><div id="mb" class="card"><h3>按 MBTI 推荐</h3><div id="mbw" role="group" aria-label="给谁推荐"></div><label for="mbs" id="mbl"></label><select id="mbs"></select><p id="mbd"></p><div id="mbo"></div><p class="muted">MBTI 只是聊性格的起点，不能预测能力。不要用它来招人、升职或打分。</p></div><div id="cats"></div><p class="muted" style="margin-top:16px">导入的 PDF 只存在这台手机里，不会上传。卸载 App 会一起删除，原文件请自己保留。</p></section>
 <section id="keys" data-p="keys"><h2>重点与例子</h2><div class="orn"><i></i></div><div id="ks"></div><div id="kb"><h3 id="kmh">我读过的书</h3><div id="km" role="group" aria-labelledby="kmh"></div><p class="muted" id="kme"></p><label for="kbk">从全部书里选</label><select id="kbk"></select><button id="ksee"></button></div><p class="muted" id="kn" style="margin-top:12px"></p><div id="kl"></div></section>
 <section id="news" data-p="news"><h2>新闻</h2><div class="orn"><i></i></div><div id="first" class="card"><span>今天的阅读还没结束。读满 20 分钟并答完题，再来看新闻。</span><button class="main" data-go="read">先去读书</button></div>
  <div id="regs"></div><p class="muted" id="nst">正在加载新闻</p><ul id="items" class="card"></ul></section>
@@ -277,7 +278,7 @@ $('more').onclick=()=>{shown+=50;paint()};
 $('copy').onclick=async()=>{const t=all().filter(r=>r.note).map(r=>`${dk(r.at)}《${r.book}》\n${r.note}`).join('\n\n');try{await navigator.clipboard.writeText(t);$('copy').textContent='已复制'}catch{$('copy').textContent='复制失败，请手动选取'}setTimeout(()=>$('copy').textContent='复制全部心得',2500)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(run)awake();paint()}});
 // 分页
-function tab(t){document.querySelectorAll('[data-p]').forEach(e=>e.hidden=e.dataset.p!==t);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));scrollTo(0,0);if(t==='news')news();if(t==='keys')keys()}
+function tab(t){document.querySelectorAll('[data-p]').forEach(e=>e.hidden=e.dataset.p!==t);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));scrollTo(0,0);if(t==='news')news();if(t==='keys')keys();if(t==='shelf')mbti()}
 $('tabs').onclick=e=>e.target.dataset.t&&tab(e.target.dataset.t);
 document.querySelector('[data-go]').onclick=()=>tab('read');
 // 书单
@@ -298,7 +299,37 @@ $('cats').addEventListener('toggle',e=>{const c=e.target.dataset?.c;if(c)open[e.
 const chooser=()=>{const cur=$('book').value.trim(),M=mine().filter(t=>prog(t).pc<100).slice(0,5);if(cur&&!M.some(t=>nb(t)===nb(cur)))M.unshift(cur);
  $('pk').innerHTML=M.map(t=>{const g=prog(t);return`<button type="button" data-b="${esc(t)}" aria-pressed="${nb(t)===nb(cur)}"><b>${esc(t)}</b><em>${g.far&&g.n?g.pc+'%':g.read?'':'新书'}</em>${bar(g)}<small>${ptxt(g)}</small></button>`}).join('');
  const g=prog(cur);$('last').textContent=!cur?(M.length?'点一本接着读。':'还没有读过的书，先从书单选一本。'):g.far?`从第 ${lastP(cur).p[1]} 页接着读。`:'如果之前已经读过一部分，读完时把“起始页”改成你原来的页数，百分比就会算进去。'};
-CATS=1;shelf();
+// 按 MBTI 推荐：两本顺着强项，四个字母各补一本；读完的自动换下一本
+const MT={INTJ:'建筑师',INTP:'逻辑学家',ENTJ:'指挥官',ENTP:'辩论家',INFJ:'提倡者',INFP:'调停者',ENFJ:'主人公',ENFP:'竞选者',ISTJ:'物流师',ISFJ:'守卫者',ESTJ:'总经理',ESFJ:'执政官',ISTP:'鉴赏家',ISFP:'探险家',ESTP:'企业家',ESFP:'表演者'};
+const MS={NT:[['原则','把你做决定的方法写成规则，下次直接用。'],['OKR：做最重要的事','把大目标变成团队看得懂、量得到的结果。'],['重塑商业模式（英文）','拆开看一门生意到底靠什么赚钱。']],
+NF:[['A Promised Land','看一个有理想的人怎样在现实里做取舍。'],['奇葩心理学','把关心人的本能，变成有方法的沟通。'],['Limitless','帮你找到学习的理由，再给方法。']],
+SJ:[['哈佛大学危机管理课','你重视准备，这本教你准备意料之外的事。'],['聪明的投资者','讲纪律和安全边际，适合稳扎稳打的人。'],['华为管理法','看制度怎样支撑一家大公司。']],
+SP:[['The 4-Hour Workweek','先动手试，再调整，正合你的做事方式。'],['副业赚钱之道','从已经会的事做起，很快能看到结果。'],['Sell It Like Serhant','临场反应也能练成一套做法。']]};
+const MB={E:['说得快，容易听得少',[['奇葩心理学','练习把话题的主导权交给对方。'],['一本书读懂销售心理学','练习听完，再复述一次。']]],
+I:['想清楚了却没说出来',[['高情商聊天术','给你开口和接话的具体说法。'],['一亿赞','练习三十秒讲清楚一件事。']]],
+S:['盯着眼前，少看大方向',[['经济学原理','学会从一件小事看到背后的规律。'],['重塑商业模式（英文）','练习想象还没有出现的做法。']]],
+N:['看得远，落地的细节容易漏',[['格鲁夫给经理人的第一课','把远大的想法变成每天的产出和检查。'],['30天精读MBA','补上现金流、保本点这些基本功。']]],
+T:['讲道理时，容易忽略对方的感受',[['非暴力沟通','先听见感受和需要，再谈解决办法。'],['关键对话','意见不同时，仍然让对方敢说话。']]],
+F:['怕伤感情，难开口、难拒绝',[['原则','练习把事实和感受分开看。'],['金融思维','用数字帮自己做决定。']]],
+J:['太早下结论，不喜欢变数',[["Don't Feed the Monkey Mind",'放下“一定要百分百确定”。'],['金钱心理学','学会给意外留余地。']]],
+P:['选择开放，容易拖着不收尾',[['超级大脑的七个习惯','把目标切小，每天都能完成。'],['OKR：做最重要的事','用少数几个目标帮自己收尾。']]]};
+// 和对方相处：[对方多半的习惯, 怎么做]
+const MC={E:['边说边想','给对方时间当面讨论，会后再用文字确认。'],I:['想好了才说','提前把问题发给对方，不要当场逼答案。'],S:['先看事实和步骤','讲清楚做什么、什么时候、照哪个例子。'],N:['先看方向和可能','先讲为什么，再讲细节。'],T:['先问合不合理','直接给理由和依据，就事论事。'],F:['先问对人有什么影响','先肯定付出、问感受，再谈要改什么。'],J:['喜欢早点定下来','尽早给期限，有变动马上通知。'],P:['喜欢留着弹性','给最后期限和一个中途检查点，过程让对方安排。']};
+let mt=load('ydt-mbti',{w:'me',me:'ENTJ',ot:''});
+const mbPick=(t,own)=>{const g=t[1]==='N'?'N'+t[2]:'S'+t[3],u=new Set(),take=L=>{const F=L.filter(x=>!u.has(x[0])),x=F.find(x=>!own||prog(x[0]).pc<100)||F[0];if(x)u.add(x[0]);return x};
+ const B=[...t].map(c=>[c,MB[c][0],take(MB[c][1])]);return{A:[take(MS[g]),take(MS[g])],B}};
+function mbti(){const own=mt.w==='me',t=own?mt.me:mt.ot;$('mbw').innerHTML=[['me','我自己'],['ot','对方']].map(([i,n])=>`<button type="button" data-w="${i}" aria-pressed="${i===mt.w}">${n}</button>`).join('');$('mbl').textContent=own?'我的 MBTI':'对方的 MBTI';
+ $('mbs').innerHTML=(t?'':'<option value="">请选择</option>')+Object.keys(MT).map(k=>`<option value="${k}"${k===t?' selected':''}>${k} ${MT[k]}</option>`).join('');
+ if(!MT[t]){$('mbd').textContent='选好对方的类型，就会看到适合对方的书，以及怎样跟对方沟通。';$('mbo').innerHTML='';return}
+ const{A,B}=mbPick(t,own),li=(x,h)=>`<li class="bk"><div><b>${esc(x[0])}</b>${own&&prog(x[0]).pc?` <em>${prog(x[0]).pc}%</em>`:''}<p>${h}${esc(x[1])}</p></div>${own?`<button type="button" data-b="${esc(x[0])}" aria-label="读${esc(x[0])}">读</button>`:''}</li>`;
+ $('mbd').textContent=own?'前两本顺着你的强项，后四本补容易忽略的地方。':'书是推荐给对方读的。沟通建议是常见倾向，最准的还是直接问对方。';
+ const df=[...t].filter((c,i)=>c!==mt.me[i]).length;
+ $('mbo').innerHTML=(own?'':`<h4>怎样跟 ${t} 沟通</h4><p>${df?`你是 ${mt.me}，你们有 ${df} 个字母不同，标出来的地方最容易误会。`:`你也是 ${mt.me}，习惯相近，要留意你们会一起漏掉的地方。`}</p><ul>${[...t].map((c,i)=>`<li>${c!==mt.me[i]?`<em>${mt.me[i]} 对 ${c}</em>`:`<b>同是 ${c}</b>`}<p>${own?'':'对方多半'}${MC[c][0]}。${MC[c][1]}</p></li>`).join('')}</ul>`)
+ +`<h4>${own?'顺着你的强项':'顺着对方的强项'}</h4><ul>${A.map(x=>li(x,'')).join('')}</ul><h4>${own?'补你的盲点':'补对方的盲点'}</h4><ul>${B.map(([c,w,x])=>li(x,`${c}：${w}。`)).join('')}</ul>`+(own?'':'<button type="button" id="mbc">复制这份书单给对方</button>')}
+$('mbs').onchange=e=>{mt[mt.w]=e.target.value;store('ydt-mbti',mt);mbti()};
+$('mb').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w){mt.w=b.dataset.w;store('ydt-mbti',mt);mbti()}else if(b.dataset.b)pick(b.dataset.b);
+ else if(b.id==='mbc'){const{A,B}=mbPick(mt.ot,false);try{await navigator.clipboard.writeText('推荐你读：\n'+[...A,...B.map(x=>x[2])].map(x=>`《${x[0]}》${x[1]}`).join('\n'));b.textContent='已复制'}catch{b.textContent='复制失败，请手动选取'}}};
+CATS=1;shelf();mbti();
 fetch('quiz.json',{cache:'no-cache'}).then(x=>x.ok?x.json():Promise.reject()).then(j=>{QZ=j;store('ydt-quiz',j);shelf();chooser();panes()}).catch(()=>{});
 const pick=t=>{tab('read');if(run){$('say').textContent='先完成正在进行的这次阅读，再换书。';return}$('book').value=t;store('ydt-last',setup());paint();$('go').focus()};
 $('pk').onclick=e=>{const b=e.target.closest('button');if(b){$('book').value=b.dataset.b;store('ydt-last',setup());chooser()}};$('toshelf').onclick=()=>{tab('shelf');scrollTo(0,0)};
